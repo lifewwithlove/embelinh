@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sinh Nhật Em</title>
-<meta name="claude:search" content="Trang web chúc mừng sinh nhật người yêu: mở hộp quà, một đoạn montage ảnh tự chạy theo nhịp nhạc kiểu mẫu CapCut, rồi các chương chạm để xem như lời chúc, điều yêu thương, bánh kem thổi nến và lá thư tay. Tông hồng phấn nhẹ nhàng, cánh hoa rơi. Giống video recap ảnh, thiệp sinh nhật điện tử hoặc Instagram Story.">
+<meta name="claude:search" content="Trang web chúc mừng sinh nhật người yêu: mở hộp quà, xem video mở đầu, rồi chạm từng lần để xem ảnh kèm lời chúc theo lối ca dao, có nhạc nền xuyên suốt; sau đó thổi nến bánh kem và đọc lá thư tay. Tông hồng phấn nhẹ nhàng, cánh hoa rơi. Giống thiệp sinh nhật điện tử hoặc Instagram Story.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Be+Vietnam+Pro:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Be+Vietnam+Pro:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: dịu dàng, sâu lắng; đoạn montage thì sống động như video recap
-   IDEA: mẫu video CapCut ghép ảnh theo nhịp nhạc, rồi cuốn sổ kỷ niệm lật từng trang
-   PICTURE: ảnh tràn màn hình cắt theo beat; sau đó hộp quà, bánh kem, phong bì
-   COLOUR and TYPE: hồng phấn + hồng đất sâu, nền montage hồng tím đêm; Dancing Script + Be Vietnam Pro
+/* VOICE: dịu dàng, sâu lắng, lời chúc theo lối ca dao
+   IDEA: cuốn album kỷ niệm lật từng trang bằng một cái chạm, có nhạc nền
+   PICTURE: video mở đầu; mỗi trang là một tấm polaroid trên nền ảnh mờ, lời chúc viết tay bên dưới
+   COLOUR and TYPE: hồng phấn + hồng đất sâu, nền album hồng tím đêm; Dancing Script + Be Vietnam Pro
    LAYOUT: toàn màn hình dọc, thanh tiến trình kiểu Story ở trên */
 :root{color-scheme:light dark;
   --bg:light-dark(#fbeef0,#2a1720);--bg2:light-dark(#f6d9df,#3a1f2b);
@@ -30,15 +30,15 @@ body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg)
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(540deg)}}
 
 #bar{position:fixed;top:max(12px,env(safe-area-inset-top));left:16px;right:64px;display:flex;gap:5px;z-index:8}
-#bar i{flex:1;height:3px;border-radius:3px;background:rgba(239,201,210,.55);overflow:hidden}
-#bar i b{display:block;height:100%;width:0;background:var(--deep);transition:width .4s ease}
-#bar i.reel{flex:3}
-.reeling #bar i b{background:#fff}
+#bar i{flex:1;height:3px;border-radius:3px;background:rgba(239,201,210,.5);overflow:hidden}
+#bar i b{display:block;height:100%;width:0;background:var(--deep);transition:width .5s ease}
+#bar i.wide{flex:3}
+.dark #bar i b{background:#fff}
 #mute{position:fixed;top:max(4px,calc(env(safe-area-inset-top) - 8px));right:8px;z-index:9;width:44px;height:44px;border:0;border-radius:50%;
-  background:transparent;color:var(--deep);display:grid;place-items:center;cursor:pointer}
-.reeling #mute{color:#fff}
-#mute:focus-visible,#skip:focus-visible{outline:2px solid currentColor}
+  background:transparent;color:var(--deep);display:grid;place-items:center;cursor:pointer;visibility:hidden}
+.dark #mute{color:#fff}
 #mute svg{width:22px;height:22px}
+button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
 .scene{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:22px;padding:72px 24px calc(84px + env(safe-area-inset-bottom));text-align:center;
@@ -49,71 +49,46 @@ body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg)
 .scene p{margin:0;max-width:30ch;color:var(--soft);font-weight:300}
 .step{opacity:0;transform:translateY(10px);transition:opacity .8s ease,transform .8s ease}
 .step.on{opacity:1;transform:none}
-#hint{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));z-index:4;text-align:center;
+#hint{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));z-index:6;text-align:center;
   font-size:13px;color:var(--soft);animation:breathe 2.4s ease-in-out infinite;pointer-events:none}
+.dark #hint{color:#f3c9d4}
 @keyframes breathe{50%{opacity:.35}}
 
-/* ===== MONTAGE ===== */
-#sReel{padding:0;background:#1d0f15;z-index:2;transform:none}
-#reel{position:absolute;inset:0;overflow:hidden}
-#reel.pulse{animation:pulse .22s ease-out}
-#reel.hard{animation:hard .26s ease-out}
-@keyframes pulse{0%{transform:scale(1.025)}100%{transform:none}}
-@keyframes hard{0%{transform:scale(1.06) rotate(.6deg)}40%{transform:scale(1.02) translateX(-4px)}100%{transform:none}}
-#sReel::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
-  background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(29,15,21,.55)),
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E")}
-#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
-#flash.on{animation:flash .3s ease-out}
-@keyframes flash{0%{opacity:.75}100%{opacity:0}}
-.seg{position:absolute;inset:0;overflow:hidden}
-.seg.fade{animation:segIn .5s ease both}
-@keyframes segIn{from{opacity:0}}
-.img{position:absolute;inset:0;background:center/cover no-repeat}
-.tint::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(227,143,163,.12),rgba(90,47,60,.28))}
-.fx-punch .img{animation:punch var(--d) cubic-bezier(.1,.8,.2,1) both}
-@keyframes punch{from{transform:scale(1.4);filter:brightness(1.6)}to{transform:scale(1.05)}}
-.fx-ken .img{animation:ken var(--d) linear both}
-@keyframes ken{from{transform:scale(1.06) translate(-2%,2%)}to{transform:scale(1.22) translate(2%,-2%)}}
-.fx-slide .img{animation:slide .5s cubic-bezier(.2,.9,.2,1) both,ken var(--d) linear both}
-@keyframes slide{from{transform:translateX(70%) skewX(-8deg);filter:blur(10px)}}
-.fx-blur .img{animation:blurin var(--d) ease-out both}
-@keyframes blurin{from{filter:blur(22px);transform:scale(1.25);opacity:.2}35%{filter:none;opacity:1}to{transform:scale(1.08)}}
-.fx-spin .img{animation:spin .55s cubic-bezier(.2,.9,.2,1) both}
-@keyframes spin{from{transform:rotate(-14deg) scale(1.6)}to{transform:scale(1.05)}}
-.fx-shake .img{animation:shake var(--d) steps(6) both}
-@keyframes shake{0%{transform:scale(1.15) translate(2%,0)}20%{transform:scale(1.12) translate(-2%,1%)}40%{transform:scale(1.1) translate(1%,-1%)}100%{transform:scale(1.06)}}
-.strips{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#1d0f15}
-.strip{position:relative;overflow:hidden;animation:stripIn .55s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--b) * var(--i))}
-.strip:nth-child(2){animation-name:stripUp}
-@keyframes stripIn{from{transform:translateY(-105%)}}@keyframes stripUp{from{transform:translateY(105%)}}
-.blurbg{filter:blur(18px) brightness(.75);transform:scale(1.2)}
-.pcard{position:absolute;left:50%;top:46%;width:min(70%,330px);aspect-ratio:4/5.3;background:#fffaf9;padding:10px 10px 0;border-radius:3px;
-  box-shadow:0 24px 50px rgba(0,0,0,.4);transform:translate(-50%,-50%) rotate(var(--r));animation:drop .8s cubic-bezier(.3,1.4,.5,1) both}
-.pcard .ph{position:relative;height:82%;background:center/cover}
-.pcard .pc{font:700 clamp(20px,6vw,28px) "Dancing Script",cursive;color:#5a2f3c;text-align:center;padding-top:6px}
-@keyframes drop{from{transform:translate(-50%,-160%) rotate(-25deg)}}
-.cap{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:3;text-align:center;padding:0 24px;
-  font:700 clamp(28px,8vw,40px) "Dancing Script",cursive;color:#fff;text-shadow:0 2px 18px rgba(90,47,60,.6);animation:capIn 1s .25s ease both}
-@keyframes capIn{from{opacity:0;transform:translateY(14px);letter-spacing:.08em}}
-.ttl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;
-  background:radial-gradient(90% 60% at 50% 50%,#5c2c3f,#1d0f15)}
-.ttl span{font:700 clamp(46px,14vw,80px) "Dancing Script",cursive;color:#f7c7d2;animation:capIn 1.4s ease both}
-.ttl small{font-size:15px;color:#d9aab8;font-weight:300;letter-spacing:.06em;animation:capIn 1.4s .9s ease both}
-.fin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;text-align:center;
-  padding:0 24px calc(90px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent 40%,rgba(29,15,21,.75))}
-.fin b{font:700 clamp(52px,15vw,88px)/1 "Dancing Script",cursive;color:#fff;animation:capIn 1.6s ease both}
-.fin span{font:500 clamp(30px,8vw,44px) "Dancing Script",cursive;color:#f7c7d2;animation:capIn 1.6s .8s ease both}
+/* video */
+#sVideo{padding:0;background:#000;transform:none;z-index:2}
+#vid{width:100%;height:100%;object-fit:contain;background:#000}
+.vph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;
+  background:radial-gradient(90% 60% at 50% 50%,#5c2c3f,#1d0f15);color:#f7c7d2}
+.vph b{font:700 clamp(34px,10vw,52px) "Dancing Script",cursive}
+.vph span{font-size:14px;color:#d9aab8;max-width:28ch}
+#vplay{position:absolute;inset:0;margin:auto;width:84px;height:84px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;
+  backdrop-filter:blur(6px);cursor:pointer;display:none}
+#vplay svg{width:34px;height:34px;margin-left:5px}
 #skip{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:7;min-height:44px;padding:0 16px;border:0;border-radius:999px;
-  background:rgba(255,255,255,.14);color:#fff;font:500 13px "Be Vietnam Pro",sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+  background:rgba(255,255,255,.16);color:#fff;font:500 13px "Be Vietnam Pro",sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+
+/* album ảnh + lời chúc */
+#sAlbum{padding:0;background:#2a1720;transform:none;z-index:2}
+.slide{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vh,28px);
+  padding:64px 22px calc(72px + env(safe-area-inset-bottom));animation:fadeIn .9s ease both}
+.slide.out{animation:fadeOut .8s ease forwards}
+@keyframes fadeIn{from{opacity:0}}@keyframes fadeOut{to{opacity:0}}
+.slide .bg{position:absolute;inset:-60px;background:center/cover;filter:blur(30px) brightness(.5) saturate(1.15);transform:scale(1.15)}
+.slide .card{position:relative;width:min(74vw,320px,40vh);background:#fffaf9;padding:10px 10px 30px;border-radius:3px;
+  box-shadow:0 26px 50px rgba(0,0,0,.45);transform:rotate(var(--r));animation:cardIn 1.1s cubic-bezier(.2,.9,.25,1) both}
+@keyframes cardIn{from{transform:translateY(40px) rotate(calc(var(--r) * -2)) scale(.9);opacity:0}}
+.slide .ph{aspect-ratio:4/5;background:center/cover;animation:ken 9s linear both}
+@keyframes ken{from{background-size:112%}to{background-size:100%}}
+.slide .wish{position:relative;margin:0;max-width:22ch;font:700 clamp(24px,6.6vw,34px)/1.35 "Dancing Script",cursive;color:#fff;
+  text-shadow:0 2px 16px rgba(42,23,32,.7);text-wrap:balance}
+.slide .wish span{display:block;animation:lineIn 1.1s ease both}
+.slide .wish span:nth-child(2){animation-delay:.7s}.slide .wish span:nth-child(3){animation-delay:1.4s}
+.slide .wish.big{font-size:clamp(40px,11vw,60px)}
+@keyframes lineIn{from{opacity:0;transform:translateY(12px)}}
 
 /* các chương sau */
 .gift{width:min(58vw,240px);filter:drop-shadow(0 18px 24px rgba(184,90,116,.25));animation:bob 3s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px) rotate(-1.5deg)}}
-.loves{list-style:none;margin:0;padding:0;display:grid;gap:12px;width:min(100%,340px)}
-.loves li{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 18px;text-align:left;
-  display:flex;gap:12px;align-items:center;font-size:15px;box-shadow:0 6px 16px rgba(184,90,116,.08)}
-.loves li svg{flex:none;width:20px;height:20px;color:var(--rose)}
 .cake{width:min(66vw,260px)}
 .flame{transform-origin:50% 100%;animation:flick .5s ease-in-out infinite alternate;transition:opacity .5s,transform .5s}
 @keyframes flick{to{transform:scaleY(1.15) scaleX(.9)}}
@@ -124,7 +99,7 @@ body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg)
 .letter{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:22px 22px 18px;text-align:left;
   box-shadow:0 18px 36px rgba(90,47,60,.16);max-height:52vh;overflow:auto;cursor:auto;user-select:text;
   background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);background-position:0 14px}
-.letter p{color:var(--ink);font-family:"Dancing Script",cursive;font-size:22px;line-height:32px;max-width:none;font-weight:500}
+.letter p{color:var(--ink);font-family:"Dancing Script",cursive;font-size:22px;line-height:32px;max-width:none;font-weight:500;margin:0}
 .letter .sign{text-align:right;margin-top:8px}
 .seal{width:min(50vw,200px)}
 .burst{position:fixed;z-index:10;pointer-events:none;color:var(--rose);width:16px;height:16px;animation:pop 1.1s ease-out forwards}
@@ -133,18 +108,6 @@ body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg)
 @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
 .again{margin-top:8px;font:500 15px "Be Vietnam Pro",sans-serif;color:var(--deep);background:var(--paper);border:1px solid var(--line);
   border-radius:999px;padding:12px 24px;min-height:44px;cursor:pointer}
-#ytbox{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;width:112px;height:63px;border-radius:10px;overflow:hidden;
-  box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;pointer-events:none;transform-origin:left bottom;transition:opacity .6s,transform .4s;background:#000}
-#ytbox.on{opacity:.92;pointer-events:auto}
-#ytbox.big{transform:scale(1.7)}
-#ytbox iframe{width:100%;height:100%;display:block;border:0}
-#ytmsg{display:none;position:fixed;left:16px;right:16px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:9;text-align:left;
-  color:#fff;font-size:15px;text-shadow:0 1px 8px rgba(0,0,0,.6);animation:breathe 2s ease-in-out infinite}
-#tapper{position:fixed;inset:0;z-index:7;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
-#tapper[hidden]{display:none}
-#tapper p{margin:0;max-width:32ch;color:var(--soft)}
-.tclock{font:700 64px/1 "Be Vietnam Pro",sans-serif;color:var(--deep);font-variant-numeric:tabular-nums}
-.tres{font-size:20px;font-weight:500;color:var(--ink);user-select:text}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -156,7 +119,8 @@ body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg)
   <symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></symbol>
 </defs></svg>
 
-<section class="scene" data-steps="0">
+<!-- 0. hộp quà -->
+<section class="scene">
   <svg class="gift" viewBox="0 0 200 200" aria-hidden="true">
     <rect x="30" y="88" width="140" height="96" rx="8" fill="#f3b5c3"/><rect x="30" y="88" width="140" height="18" fill="#e79fb1"/>
     <rect x="20" y="66" width="160" height="30" rx="7" fill="#f7c7d2"/><rect x="90" y="66" width="20" height="118" fill="#b85a74"/>
@@ -167,22 +131,18 @@ body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg)
   <p>Bật âm lượng lên rồi chạm để mở nhé</p>
 </section>
 
-<section class="scene" data-steps="0" id="sReel">
-  <div id="reel"></div><div id="flash"></div>
+<!-- 1. video -->
+<section class="scene" id="sVideo">
+  <video id="vid" playsinline preload="auto"></video>
+  <div class="vph" id="vph"><b>Video của anh</b><span>Video mở đầu sẽ phát ở đây. Chạm để xem tiếp.</span></div>
+  <button id="vplay" aria-label="Phát video"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg></button>
   <button id="skip">Bỏ qua ›</button>
 </section>
 
-<section class="scene" data-steps="3">
-  <p class="step">Hôm nay là một ngày đặc biệt</p>
-  <h1 class="script step">Chúc mừng sinh nhật, <span class="nm"></span></h1>
-  <p class="step">Cảm ơn em đã đến bên anh. Mỗi năm có em đều là một năm đẹp nhất.</p>
-</section>
+<!-- 2. album ảnh + lời chúc -->
+<section class="scene" id="sAlbum"></section>
 
-<section class="scene" data-steps="0" id="sLoves">
-  <h2 class="script">Những điều anh thương ở em</h2>
-  <ul class="loves" id="loves"></ul>
-</section>
-
+<!-- 3. bánh kem -->
 <section class="scene" data-steps="1" id="sCake">
   <svg class="cake" id="cake" viewBox="0 0 220 220" aria-hidden="true">
     <ellipse cx="110" cy="196" rx="96" ry="12" fill="#b85a74" opacity=".15"/>
@@ -199,6 +159,7 @@ body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg)
   <p id="cakeSub"></p>
 </section>
 
+<!-- 4. thư -->
 <section class="scene" data-steps="1" id="sLetter">
   <svg class="seal" id="envelope" viewBox="0 0 200 140" aria-hidden="true">
     <rect x="8" y="20" width="184" height="112" rx="8" fill="#f7c7d2"/>
@@ -210,7 +171,8 @@ body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg)
   <div class="env step" id="letterWrap" style="display:none"><div class="letter" id="letter"></div></div>
 </section>
 
-<section class="scene" data-steps="0">
+<!-- 5. kết -->
+<section class="scene">
   <svg class="big-heart" viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg>
   <h1 class="script">Yêu em nhiều lắm</h1>
   <p>Tuổi mới thật bình yên và rực rỡ nhé, <span class="nm"></span>.</p>
@@ -218,32 +180,24 @@ body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg)
 </section>
 
 <div id="hint">chạm để tiếp tục ♡</div>
-<div id="ytbox"><div id="ytp"></div></div>
-<div id="ytmsg">Chạm vào trình phát nhỏ để bật nhạc nhé ♪</div>
-<div id="tapper" hidden>
-  <div class="tclock" id="tclock">0:00</div>
-  <p>Chạm vào màn hình theo nhịp trống của bài, ít nhất 16 lần liên tục.</p>
-  <div class="tres" id="tres">Chưa có nhịp</div>
-  <p>Ghi lại luôn giây bắt đầu và kết thúc mỗi đoạn điệp khúc theo đồng hồ trên, rồi gửi cho Claude.</p>
-  <button id="tapReset" class="again">Đo lại</button>
-</div>
 
 <script>
 {
 /* ======= CHỈNH NỘI DUNG Ở ĐÂY ======= */
 const CONFIG = {
   name: "Em",
-  youtubeId: "c8zq4kAn_O0", // video YouTube làm nhạc nền (sombr - back to friends)
-  ytStart: 0,          // giây bắt đầu phát trong video
-  ytEnd: 0,            // giây kết thúc montage trong video. 0 = hết video
-  musicUrl: "",        // hoặc file mp3 thay YouTube. Cả hai trống = nhạc mẫu
-  bpm: 96,             // nhịp bài hát (đo bằng cách mở trang với ?tap ở cuối link)
-  beatOffset: 0,       // giây của beat đầu tiên, tính từ ytStart
-  fastParts: null,     // các đoạn điệp khúc dồn dập, vd [[45,75],[120,150]] (giây, tính từ ytStart)
-  reelSeconds: 0,      // độ dài montage. 0 = theo ytEnd / hết bài
-  reelTitle: ["Gửi Em", "những ngày mình có nhau"],
-  photos: Array.from({length:24},(_,i)=>({src:"", cap:["Lần đầu gặp nhau","","","Chuyến đi đầu tiên","","","","Một ngày bình thường","","","Em cười","","","","","Mùa đông năm ấy","","","","","","","","Và hôm nay"][i]||""})),
-  loves: ["Nụ cười làm anh quên hết mệt mỏi","Cách em quan tâm đến từng điều nhỏ","Những lúc em giận dỗi cũng dễ thương","Em luôn tin anh, kể cả khi anh chưa tin mình","Đơn giản vì đó là em"],
+  videoUrl: "",            // video mở đầu, vd "video.mp4". Để trống = màn giữ chỗ
+  musicUrl: "music.mp3",   // nhạc nền phát suốt phần ảnh và các chương sau
+  slides: [                // mỗi lần chạm là một ảnh + lời chúc. src trống = ảnh mẫu. "big" = chữ to
+    {src:"", big:true, text:"Chúc mừng sinh nhật\nEm"},
+    {src:"", text:"Đôi ta như thể con tằm,\nCùng ăn một lá, cùng nằm một nong."},
+    {src:"", text:"Chúc em như lá dâu non,\nCàng xuân càng thắm, càng tròn càng tươi."},
+    {src:"", text:"Mình về mình nhớ ta chăng,\nTa về ta nhớ hàm răng mình cười."},
+    {src:"", text:"Chúc em mạnh khỏe an khang,\nĂn no ngủ kỹ, lại càng thêm xinh."},
+    {src:"", text:"Đi đâu chân cứng đá mềm,\nĐường xa có gió, có đêm trăng rằm."},
+    {src:"", text:"Qua đình ngả nón trông đình,\nĐình bao nhiêu ngói thương mình bấy nhiêu."},
+    {src:"", text:"Tình mình như sợi tơ tằm,\nSe thành chỉ thắm, trăm năm buộc lòng."}
+  ],
   letter: ["Gửi em,","Anh không giỏi nói những lời hoa mỹ, nên anh viết ra đây. Cảm ơn em vì đã ở bên anh qua những ngày vui lẫn những ngày mệt.","Tuổi mới, anh mong em luôn khỏe, luôn cười, và luôn biết rằng có một người lúc nào cũng đứng về phía em.","Sinh nhật vui vẻ nhé."],
   sign: "Anh của em"
 };
@@ -252,191 +206,105 @@ const CONFIG = {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-/* ảnh mẫu vẽ bằng canvas */
 function fakePhoto(i){
-  const c=document.createElement("canvas");c.width=540;c.height=720;const g=c.getContext("2d");
+  const c=document.createElement("canvas");c.width=540;c.height=675;const g=c.getContext("2d");
   const pals=[["#f4b6c2","#b0607a"],["#f7d1c4","#c4687e"],["#d9b3d6","#7f5a8f"],["#f6c9a8","#c97b7b"],["#c9d6ef","#8f6f9c"],["#f2a7b5","#6b3a52"]];
-  const [a,b]=pals[i%pals.length],lg=g.createLinearGradient(0,0,540,720);lg.addColorStop(0,a);lg.addColorStop(1,b);g.fillStyle=lg;g.fillRect(0,0,540,720);
+  const [a,b]=pals[i%pals.length],lg=g.createLinearGradient(0,0,540,675);lg.addColorStop(0,a);lg.addColorStop(1,b);g.fillStyle=lg;g.fillRect(0,0,540,675);
   let s=i*9301+49297;const r=()=>(s=(s*9301+49297)%233280)/233280;
-  for(let k=0;k<22;k++){g.globalAlpha=.08+r()*.22;g.fillStyle="#fff";g.beginPath();g.arc(r()*540,r()*720,10+r()*70,0,7);g.fill()}
-  g.globalAlpha=.9;g.fillStyle="rgba(60,25,40,.35)";g.beginPath();g.ellipse(270,690,260,170,0,0,7);g.fill();
-  g.fillStyle="rgba(60,25,40,.45)";g.beginPath();g.arc(215,470,48,0,7);g.arc(325,480,44,0,7);g.fill();
-  g.fillRect(170,520,90,200);g.fillRect(285,525,82,200);
-  g.globalAlpha=1;g.fillStyle="rgba(255,255,255,.9)";g.font="600 40px sans-serif";g.textAlign="center";g.fillText("Ảnh "+(i+1),270,300);
+  for(let k=0;k<22;k++){g.globalAlpha=.08+r()*.22;g.fillStyle="#fff";g.beginPath();g.arc(r()*540,r()*675,10+r()*70,0,7);g.fill()}
+  g.globalAlpha=.9;g.fillStyle="rgba(60,25,40,.35)";g.beginPath();g.ellipse(270,650,260,170,0,0,7);g.fill();
+  g.fillStyle="rgba(60,25,40,.45)";g.beginPath();g.arc(215,430,48,0,7);g.arc(325,440,44,0,7);g.fill();g.fillRect(170,480,90,200);g.fillRect(285,485,82,200);
+  g.globalAlpha=1;g.fillStyle="rgba(255,255,255,.9)";g.font="600 40px sans-serif";g.textAlign="center";g.fillText("Ảnh "+(i+1),270,260);
   return c.toDataURL("image/jpeg",.8);
 }
-const PH=CONFIG.photos.map((p,i)=>({src:p.src||fakePhoto(i),cap:p.cap}));
-PH.forEach(p=>{const im=new Image();im.src=p.src});
+const SL=CONFIG.slides.map((s,i)=>({...s,src:s.src||fakePhoto(i)}));
+SL.forEach(s=>{const im=new Image();im.src=s.src});
 
 $$(".nm").forEach(e=>e.textContent=CONFIG.name);
-$("#loves").innerHTML=CONFIG.loves.map(t=>`<li class="step"><svg><use href="#heart"/></svg><span>${esc(t)}</span></li>`).join("");
 $("#letter").innerHTML=CONFIG.letter.map(t=>`<p>${esc(t)}</p>`).join("")+`<p class="sign">${esc(CONFIG.sign)}</p>`;
-$("#sLoves").dataset.steps=CONFIG.loves.length;
+$("#sAlbum").dataset.steps=SL.length;
 
 const pet=$("#petals");
 for(let i=0;i<16;i++){const d=document.createElement("i");d.className="pt";
   d.style.cssText=`left:${Math.random()*100}%;--dx:${Math.random()*120-60}px;animation-duration:${9+Math.random()*9}s;animation-delay:${-Math.random()*18}s`;pet.appendChild(d)}
 
-/* ===== âm nhạc ===== */
-const SPB=60/CONFIG.bpm;
-let REEL=CONFIG.reelSeconds||48, reelOn=false;
-let muted=false, started=false, ctx=null, master=null, t0=0, audio=null;
-if(CONFIG.musicUrl){audio=new Audio(CONFIG.musicUrl);audio.preload="auto";
-  audio.addEventListener("loadedmetadata",()=>{if(!CONFIG.reelSeconds)REEL=audio.duration})}
+/* ===== nhạc nền ===== */
+const music=new Audio(CONFIG.musicUrl);music.loop=true;music.preload="auto";
+let muted=false,unlocked=false,fadeT=null;
 const icons={on:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="3"/><circle cx="17.5" cy="16" r="3"/></svg>',
   off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="3"/><path d="M3 3l18 18"/></svg>'};
-const mute=$("#mute");mute.innerHTML=icons.on;mute.style.visibility="hidden";
-let pStart=0, sb=0;
-/* ---- YouTube ---- */
-let yt=null,ytReady=false,ytFail=!CONFIG.youtubeId,ytPlaying=false,ytBase=0,ytPerf=0,ytSeeking=false,ytWant=false;
-const useYT=()=>!ytFail;
-if(!ytFail){
-  window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player("ytp",{videoId:CONFIG.youtubeId,
-    playerVars:{playsinline:1,rel:0,start:CONFIG.ytStart,controls:1,modestbranding:1},
-    events:{onReady:()=>{ytReady=true;if(ytWant)ytPlay()},
-      onStateChange:e=>{ytPlaying=e.data===1;if(ytPlaying){$("#ytmsg").style.display="none";$("#ytbox").classList.remove("big")}
-        if(e.data===0){yt.seekTo(CONFIG.ytStart,true);yt.playVideo()}}}})};
-  const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";
-  sc.onerror=()=>{ytFail=true;if(started){started=false;startMusic()}};document.head.appendChild(sc);
-  setTimeout(()=>{if(!ytReady&&!ytFail){ytFail=true;if(started){started=false;startMusic()}}},9000);
+const mute=$("#mute");mute.innerHTML=icons.on;
+function unlock(){ // mở khoá âm thanh ngay lần chạm đầu (iPhone cần)
+  if(unlocked)return;unlocked=true;
+  music.muted=true;const p=music.play();if(p)p.then(()=>{music.pause();music.currentTime=0;music.muted=muted}).catch(()=>{music.muted=muted});
 }
-function ytPlay(){
-  ytSeeking=true;ytBase=0;yt.seekTo(CONFIG.ytStart,true);yt.unMute();yt.setVolume(100);yt.playVideo();
-  setTimeout(()=>{if(!ytPlaying&&!ytFail){$("#ytmsg").style.display="block";$("#ytbox").classList.add("big")}},3500);
+function playMusic(){
+  if(!music.paused)return;
+  music.volume=0;music.muted=muted;music.play().catch(()=>{});
+  clearInterval(fadeT);fadeT=setInterval(()=>{music.volume=Math.min(1,music.volume+.05);if(music.volume>=1)clearInterval(fadeT)},80);
+  mute.style.visibility="visible";
 }
-function ytNow(){
-  if(!ytReady)return 0;
-  const ct=Math.max(0,yt.getCurrentTime()-CONFIG.ytStart);
-  if(ytSeeking){if(ct<2)ytSeeking=false;else return 0}
-  if(ytPlaying){if(ct!==ytBase){ytBase=ct;ytPerf=performance.now()}return ytBase+(performance.now()-ytPerf)/1000}
-  return ytBase;
-}
-const now=()=>useYT()?ytNow():audio&&!audio.paused?audio.currentTime:(ctx&&ctx.state==="running"?ctx.currentTime-t0:(performance.now()-pStart)/1000);
+mute.addEventListener("click",e=>{e.stopPropagation();muted=!muted;mute.innerHTML=muted?icons.off:icons.on;music.muted=muted;vid.muted=muted});
 
-function startMusic(){
-  if(started)return;started=true;mute.style.visibility="visible";
-  if(useYT()){$("#ytbox").classList.add("on");if(ytReady)ytPlay();else ytWant=true;return}
-  if(audio){audio.currentTime=0;audio.play().catch(()=>{});audio.addEventListener("ended",()=>{audio.loop=true;audio.volume=.5;audio.play().catch(()=>{})});return}
-  try{
-    ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.resume)ctx.resume();t0=ctx.currentTime;
-    master=ctx.createGain();master.gain.value=.22;master.connect(ctx.destination);
-    const f=n=>440*2**((n-69)/12);
-    const noise=ctx.createBuffer(1,ctx.sampleRate*.1,ctx.sampleRate);noise.getChannelData(0).forEach((_,k,a)=>a[k]=Math.random()*2-1);
-    const tone=(n,at,vol,dur,type="sine")=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f(n);
-      g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.01);g.gain.exponentialRampToValueAtTime(.001,at+dur);o.connect(g);g.connect(master);o.start(at);o.stop(at+dur+.05)};
-    const kick=at=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(120,at);o.frequency.exponentialRampToValueAtTime(42,at+.14);
-      g.gain.setValueAtTime(.9,at);g.gain.exponentialRampToValueAtTime(.001,at+.32);o.connect(g);g.connect(master);o.start(at);o.stop(at+.35)};
-    const hat=(at,v)=>{const s=ctx.createBufferSource(),h=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;h.type="highpass";h.frequency.value=7000;
-      g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+.05);s.connect(h);h.connect(g);g.connect(master);s.start(at)};
-    // nhạc mẫu tự soạn, chỉ để giữ chỗ cho bài thật
-    const prog=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]];
-    const mel=[72,null,76,74,72,null,69,null,69,72,null,74,71,null,67,null];
-    setInterval(()=>{while(t0+sb*SPB<ctx.currentTime+.3){const b=sb;
-      const at=t0+b*SPB,tt=b*SPB,fr=tt/REEL,inR=reelOn&&tt<REEL,ch=prog[Math.floor(b/4)%4];
-      if(b%4===0)ch.forEach(n=>tone(n-12,at,.1,SPB*4,"triangle"));
-      if(mel[b%16])tone(mel[b%16],at,.32,1.3),tone(mel[b%16]+12,at,.05,.8);
-      if(inR&&b>=8){kick(at);tone(ch[(b*2)%3]+12,at+SPB/2,.08,.4);
-        if(fr>.4&&fr<.85){hat(at+SPB/2,.12);hat(at+SPB/4,.05);hat(at+SPB*3/4,.05)}}
-      sb++}},100);
-  }catch(e){}
+/* ===== video ===== */
+const vid=$("#vid");
+if(CONFIG.videoUrl){vid.src=CONFIG.videoUrl;$("#vph").style.display="none"}
+else vid.style.display="none";
+function startVideo(){
+  if(!CONFIG.videoUrl)return;
+  vid.currentTime=0;vid.muted=muted;
+  vid.play().then(()=>{$("#vplay").style.display="none";mute.style.visibility="visible"}).catch(()=>{$("#vplay").style.display="block"});
 }
-mute.addEventListener("click",e=>{e.stopPropagation();muted=!muted;mute.innerHTML=muted?icons.off:icons.on;
-  if(audio)audio.muted=muted;if(yt&&ytReady){muted?yt.mute():yt.unMute()}if(master)master.gain.value=muted?0:.22});
+vid.addEventListener("ended",()=>{if(cur===1)show(2)});
+$("#vplay").addEventListener("click",e=>{e.stopPropagation();vid.play().then(()=>$("#vplay").style.display="none").catch(()=>{})});
+$("#skip").addEventListener("click",e=>{e.stopPropagation();vid.pause();show(2)});
 
-/* ===== montage theo beat ===== */
-const reel=$("#reel"),flashEl=$("#flash");
-let segs=[],si=-1,lastBeat=-1;
-function buildTimeline(){
-  segs=[];const off=CONFIG.beatOffset;let t=0,pi=0;
-  segs.push({t:0,beats:8,type:"title"});t=off+8*SPB;
-  const end=REEL-8*SPB;
-  const pick={4:["ken","pola","split","blur"],2:["slide","punch","blur","ken","spin"],1:["punch","spin","shake","punch","slide"]};
-  let n=0;
-  while(t<end){
-    const fr=t/REEL, fast=CONFIG.fastParts?CONFIG.fastParts.some(([a,b])=>t>=a&&t<b):(fr>=.42&&fr<.82);
-    const beats=fast?1:fr<.15?4:fr>.9?4:2;
-    const pool=pick[beats],type=pool[n++%pool.length];
-    const take=type==="split"?3:1, ph=[];for(let k=0;k<take;k++)ph.push(PH[pi++%PH.length]);
-    segs.push({t,beats,type,ph});t+=beats*SPB;
-  }
-  segs.push({t,beats:8,type:"final",ph:[PH[PH.length-1]]});
+/* ===== album ===== */
+const album=$("#sAlbum");
+function renderSlide(i){
+  const s=SL[i],el=document.createElement("div");
+  el.className="slide";
+  const lines=s.text.split("\n").map(t=>`<span>${esc(t)}</span>`).join("");
+  el.innerHTML=`<div class="bg" style="background-image:url('${esc(s.src)}')"></div>
+    <div class="card" style="--r:${[-3,2.5,-2,3.5][i%4]}deg"><div class="ph" style="background-image:url('${esc(s.src)}')"></div></div>
+    <p class="wish${s.big?" big":""}">${lines}</p>`;
+  album.querySelectorAll(".slide:not(.out)").forEach(o=>{o.classList.add("out");setTimeout(()=>o.remove(),900)});
+  album.appendChild(el);
 }
-const im=(p,cls="")=>`<div class="img tint ${cls}" style="background-image:url('${esc(p.src)}')"></div>`;
-function render(k){
-  const s=segs[k],d=s.beats*SPB,el=document.createElement("div");
-  el.className="seg fx-"+s.type+(["ken","blur","pola","title","final","split"].includes(s.type)?" fade":"");
-  el.style.setProperty("--d",d+"s");el.style.setProperty("--b",SPB+"s");
-  const p=s.ph&&s.ph[0],cap=p&&p.cap&&s.beats>=2?`<div class="cap">${esc(p.cap)}</div>`:"";
-  if(s.type==="title")el.innerHTML=`<div class="ttl"><span>${esc(CONFIG.reelTitle[0])}</span><small>${esc(CONFIG.reelTitle[1]||"")}</small></div>`;
-  else if(s.type==="split")el.innerHTML=`<div class="strips">${s.ph.map((q,i)=>`<div class="strip" style="--i:${i}">${im(q)}</div>`).join("")}</div>`;
-  else if(s.type==="pola")el.innerHTML=im(p,"blurbg")+`<div class="pcard" style="--r:${k%2?3:-4}deg"><div class="ph" style="background-image:url('${esc(p.src)}')"></div><div class="pc">${esc(p.cap||CONFIG.name)}</div></div>`;
-  else if(s.type==="final")el.innerHTML=`<div class="fx-ken" style="position:absolute;inset:0;--d:${d}s">${im(p)}</div><div class="fin"><b>Happy Birthday</b><span>${esc(CONFIG.name)}</span></div>`;
-  else el.innerHTML=im(p)+cap;
-  reel.appendChild(el);
-  const old=[...reel.children].slice(0,-1);setTimeout(()=>old.forEach(o=>o.remove()),600);
-  if(["punch","spin","shake"].includes(s.type)||s.type==="final")flash();
-  if(s.type==="final")setTimeout(()=>burst(innerWidth/2,innerHeight*.6,24),300);
-}
-function flash(){flashEl.classList.remove("on");void flashEl.offsetWidth;flashEl.classList.add("on")}
-function pulse(hard){reel.classList.remove("pulse","hard");void reel.offsetWidth;reel.classList.add(hard?"hard":"pulse")}
-function loop(){
-  if(!reelOn)return;
-  if(!reelFixed&&useYT()){const L=ytLen();if(L>0){REEL=L;reelFixed=true;buildTimeline();si=-1}}
-  const t=now();
-  if(t>=REEL){endReel();return}
-  $("#bar i.reel b").style.width=Math.min(100,t/REEL*100)+"%";
-  let k=si;while(k+1<segs.length&&segs[k+1].t<=t)k++;
-  if(k!==si&&k>=0){si=k;render(k)}
-  const bt=Math.floor((t-CONFIG.beatOffset)/SPB);
-  if(bt!==lastBeat&&bt>=0){lastBeat=bt;const s=segs[si];if(s&&s.beats<=2&&s.type!=="final")pulse(s.beats===1)}
-  requestAnimationFrame(loop);
-}
-let reelFixed=true,reelCount=0;
-function ytLen(){
-  if(CONFIG.reelSeconds)return CONFIG.reelSeconds;
-  if(CONFIG.ytEnd)return CONFIG.ytEnd-CONFIG.ytStart;
-  const d=ytReady?yt.getDuration():0;return d>0?d-CONFIG.ytStart:0;
-}
-function startReel(){
-  if(audio&&!CONFIG.reelSeconds&&isFinite(audio.duration))REEL=audio.duration;
-  if(useYT()){const L=ytLen();reelFixed=L>0;REEL=L||200;if(ytReady&&reelCount>0)ytPlay()}
-  reelCount++;
-  pStart=performance.now();if(ctx){t0=ctx.currentTime+.05;sb=0}if(audio){try{audio.currentTime=0}catch(e){}audio.play().catch(()=>{})}
-  buildTimeline();si=-1;lastBeat=-1;reel.innerHTML="";reelOn=true;document.body.classList.add("reeling");requestAnimationFrame(loop);
-}
-function endReel(){if(!reelOn)return;reelOn=false;document.body.classList.remove("reeling");show(2)}
-$("#skip").addEventListener("click",e=>{e.stopPropagation();endReel()});
 
-/* ===== điều hướng chương ===== */
+/* ===== điều hướng ===== */
 const scenes=$$(".scene");
-$("#bar").innerHTML=scenes.map(s=>`<i class="${s.id==="sReel"?"reel":""}"><b></b></i>`).join("");
+$("#bar").innerHTML=scenes.map(s=>`<i class="${s.id==="sAlbum"?"wide":""}"><b></b></i>`).join("");
 const bars=$$("#bar i");
 let cur=0,sub=0,lock=false;
 function show(i){
-  if(reelOn&&i!==1){reelOn=false;document.body.classList.remove("reeling")}
   scenes.forEach((s,k)=>s.classList.toggle("on",k===i));
   bars.forEach((b,k)=>b.firstChild.style.width=k<i?"100%":"0");
   cur=i;sub=0;
+  document.body.classList.toggle("dark",i===1||i===2);
   $$(".step").forEach(e=>e.classList.remove("on"));
   $("#cake").classList.remove("out");$("#cakeTitle").textContent="Nhắm mắt, ước một điều nhé";$("#cakeSub").textContent="rồi chạm để thổi nến";
   $("#letterWrap").style.display="none";$("#envelope").style.display="";$("#envHint").style.display="";
-  $("#hint").style.visibility=(i===1||i===scenes.length-1)?"hidden":"visible";
+  const hide=(i===1&&CONFIG.videoUrl)||i===scenes.length-1;
+  $("#hint").style.visibility=hide?"hidden":"visible";
   $("#hint").textContent=i===0?"chạm để mở quà ♡":"chạm để tiếp tục ♡";
-  if(scenes[i].id==="sReel")startReel();
-  if(i===2||scenes[i].id==="sLoves")reveal();
+  if(i!==1)vid.pause();
+  if(i===1)startVideo();
+  if(i>=2)playMusic();
+  if(i===2){album.innerHTML="";reveal()}
 }
 function reveal(){
   const s=scenes[cur];
-  if(s.id==="sCake"){$("#cake").classList.add("out");$("#cakeTitle").textContent="Điều ước sẽ thành sự thật";$("#cakeSub").textContent="Chúc em tuổi mới thật nhiều niềm vui";burst(innerWidth/2,innerHeight*.35,18)}
+  if(s.id==="sAlbum")renderSlide(sub);
+  else if(s.id==="sCake"){$("#cake").classList.add("out");$("#cakeTitle").textContent="Điều ước sẽ thành sự thật";$("#cakeSub").textContent="Chúc em tuổi mới thật nhiều niềm vui";burst(innerWidth/2,innerHeight*.35,18)}
   else if(s.id==="sLetter"){$("#envelope").style.display="none";$("#envHint").style.display="none";$("#letterWrap").style.display="";requestAnimationFrame(()=>$("#letterWrap").classList.add("on"))}
-  else{const st=s.querySelectorAll(".step")[sub];if(st)st.classList.add("on")}
   sub++;const n=+s.dataset.steps||0;if(n)bars[cur].firstChild.style.width=(sub/n*100)+"%";
 }
 function next(){
-  if(TAP&&started){tapBeat();return}
-  if(lock||cur===1)return;lock=true;setTimeout(()=>lock=false,650);
-  startMusic();
-  if(TAP){$("#tapper").hidden=false;$("#hint").style.visibility="hidden";tapLoop();return}
+  if(lock)return;
+  if(cur===1&&CONFIG.videoUrl)return; // đang xem video: chỉ dùng nút Bỏ qua
+  lock=true;setTimeout(()=>lock=false,cur===2?900:650);
+  unlock();
   const n=+scenes[cur].dataset.steps||0;
   if(sub<n){reveal();return}
   if(cur<scenes.length-1)show(cur+1);
@@ -446,25 +314,11 @@ function burst(x,y,k=7){for(let i=0;i<k;i++){const h=document.createElementNS("h
   const a=Math.random()*Math.PI*2,r=40+Math.random()*90;
   h.style.cssText=`left:${x-8}px;top:${y-8}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-40}px`;
   document.body.appendChild(h);setTimeout(()=>h.remove(),1200)}}
-/* ===== chế độ đo nhịp: thêm ?tap vào cuối link ===== */
-const TAP=/[?&]tap/.test(location.search);
-let taps=[];
-const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
-function tapLoop(){$("#tclock").textContent=fmt(now());requestAnimationFrame(tapLoop)}
-function tapBeat(){
-  taps.push(now());if(taps.length<4){$("#tres").textContent=`Đã chạm ${taps.length} lần…`;return}
-  const iv=taps.slice(1).map((t,i)=>t-taps[i]).filter(x=>x>.2&&x<2).sort((a,b)=>a-b);if(!iv.length)return;
-  const d=iv[Math.floor(iv.length/2)];
-  const est=taps.reduce((s,t)=>s+(t-Math.round((t-taps[0])/d)*d),0)/taps.length;
-  const off=((est%d)+d)%d;
-  $("#tres").textContent=`BPM ≈ ${(60/d).toFixed(1)} · beat đầu ≈ ${off.toFixed(2)} giây · ${taps.length} lần chạm`;
-}
-$("#tapReset").addEventListener("click",e=>{e.stopPropagation();taps=[];$("#tres").textContent="Chưa có nhịp"});
 document.addEventListener("click",e=>{
-  if(e.target.closest("#mute,.letter,#again,#skip,#tapReset"))return;
-  if(cur!==1)burst(e.clientX,e.clientY);next()});
+  if(e.target.closest("#mute,.letter,#again,#skip,#vplay"))return;
+  if(!(cur===1&&CONFIG.videoUrl))burst(e.clientX,e.clientY);next()});
 document.addEventListener("keydown",e=>{if([" ","Enter","ArrowRight"].includes(e.key)){e.preventDefault();next()}});
-$("#again").addEventListener("click",e=>{e.stopPropagation();show(0)});
+$("#again").addEventListener("click",e=>{e.stopPropagation();music.pause();music.currentTime=0;show(0)});
 show(0);
 }
 </script>
