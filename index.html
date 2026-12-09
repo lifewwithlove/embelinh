@@ -108,10 +108,40 @@ button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
 .again{margin-top:8px;font:500 15px "Be Vietnam Pro",sans-serif;color:var(--deep);background:var(--paper);border:1px solid var(--line);
   border-radius:999px;padding:12px 24px;min-height:44px;cursor:pointer}
+/* màn mật khẩu */
+#lock{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,4vh,34px);
+  padding:max(40px,env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));cursor:default;color:#fbe9ee;
+  background:radial-gradient(80% 50% at 50% 28%,#4c2338 0%,#1b0d14 72%);transition:opacity .9s ease,transform .9s ease,visibility 0s .9s}
+#lock.gone{opacity:0;transform:scale(1.08);visibility:hidden;pointer-events:none}
+.lk-top{text-align:center;display:grid;justify-items:center;gap:8px}
+.lk-ic{width:30px;height:30px;color:#f0a3b6;margin-bottom:6px}
+.lk-top h2{margin:0;font:400 21px "Be Vietnam Pro",sans-serif;letter-spacing:.01em}
+.lk-top p{margin:0;font-size:13px;color:#cfa1af;font-weight:300}
+.dots{display:flex;gap:14px}
+.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid #f3c9d4;transition:background .15s,transform .15s}
+.dots i.f{background:#f3c9d4;transform:scale(1.05)}
+.dots.err{animation:shake .45s}.dots.ok i{background:#f0a3b6;border-color:#f0a3b6}
+@keyframes shake{20%,60%{transform:translateX(-11px)}40%,80%{transform:translateX(11px)}}
+.pad{display:grid;grid-template-columns:repeat(3,var(--k));gap:clamp(12px,2.2vh,18px) 24px;--k:74px}
+.pad button{width:var(--k);height:var(--k);border-radius:50%;border:0;background:rgba(255,255,255,.09);color:#fff;
+  font:300 31px "Be Vietnam Pro",sans-serif;cursor:pointer;backdrop-filter:blur(10px);transition:background .15s}
+.pad button:active{background:rgba(255,255,255,.3)}
+.pad .ghost{background:transparent;font-size:14px;color:#cfa1af}
+.pad .sp{visibility:hidden}
+@media (max-height:640px){.pad{--k:62px}.pad button{font-size:26px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
 <body>
+<div id="lock" role="dialog" aria-label="Nhập mật khẩu">
+  <div class="lk-top">
+    <svg class="lk-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg>
+    <h2>Nhập mật khẩu</h2>
+    <p>Gợi ý: ngày sinh của em (ngày, tháng, năm)</p>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="pad" id="pad"></div>
+</div>
 <div id="petals"></div>
 <div id="bar"></div>
 <button id="mute" aria-label="Tắt/bật nhạc"></button>
@@ -246,6 +276,39 @@ function playMusic(){
 }
 mute.addEventListener("click",e=>{e.stopPropagation();muted=!muted;mute.innerHTML=muted?icons.off:icons.on;music.muted=muted;vid.muted=muted});
 
+/* ===== màn mật khẩu (lưu dạng mã băm, không để lộ ngày sinh trong code) ===== */
+const PASS_HASH="6c37131e85fdae7f5b56e5dbb217641cec1e0c17890ed99d6dad3d35836fd2e0",PASS_LEN=8;
+let locked=true,code="",checking=false;
+try{if(sessionStorage.getItem("unlocked")==="1")locked=false}catch(e){}
+const lockEl=$("#lock"),dots=$("#dots");
+if(!locked)lockEl.classList.add("gone");
+dots.innerHTML="<i></i>".repeat(PASS_LEN);
+$("#pad").innerHTML=["1","2","3","4","5","6","7","8","9","","0","del"].map(k=>
+  k===""?'<button class="sp" tabindex="-1" aria-hidden="true"></button>'
+  :k==="del"?'<button class="ghost" data-k="del" aria-label="Xoá">Xoá</button>':`<button data-k="${k}">${k}</button>`).join("");
+const paint=()=>[...dots.children].forEach((d,i)=>d.classList.toggle("f",i<code.length));
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function press(k){
+  if(!locked||checking)return;
+  unlock();
+  if(k==="del"){code=code.slice(0,-1);paint();return}
+  if(code.length>=PASS_LEN)return;
+  code+=k;paint();
+  if(code.length<PASS_LEN)return;
+  checking=true;
+  let ok=false;try{ok=(await sha(code))===PASS_HASH}catch(e){}
+  if(ok){
+    dots.classList.add("ok");try{sessionStorage.setItem("unlocked","1")}catch(e){}
+    setTimeout(()=>{lockEl.classList.add("gone");locked=false;checking=false},450);
+  }else{
+    dots.classList.add("err");if(navigator.vibrate)navigator.vibrate(180);
+    setTimeout(()=>{dots.classList.remove("err");code="";paint();checking=false},500);
+  }
+}
+$("#pad").addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button[data-k]");if(b)press(b.dataset.k)});
+lockEl.addEventListener("click",e=>e.stopPropagation());
+document.addEventListener("keydown",e=>{if(!locked)return;if(/^\d$/.test(e.key))press(e.key);else if(e.key==="Backspace")press("del")});
+
 /* ===== video ===== */
 const vid=$("#vid");
 if(CONFIG.videoUrl){vid.src=CONFIG.videoUrl;$("#vph").style.display="none"}
@@ -301,7 +364,7 @@ function reveal(){
   sub++;const n=+s.dataset.steps||0;if(n)bars[cur].firstChild.style.width=(sub/n*100)+"%";
 }
 function next(){
-  if(lock)return;
+  if(lock||locked)return;
   if(cur===1&&CONFIG.videoUrl)return; // đang xem video: chỉ dùng nút Bỏ qua
   lock=true;setTimeout(()=>lock=false,cur===2?900:650);
   unlock();
