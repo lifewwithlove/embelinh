@@ -247,7 +247,7 @@ const CONFIG = {
   name: "Em",
   musicUrl: "music.mp3",                  // nhạc nền, bắt đầu khi vào Chapter I
   videoUrl: "assets/video/memories",      // phòng chiếu: tự thử .mp4 / .webm / .mov. Không có file = màn chờ
-  puzzleImage: "",                        // ảnh cho tác phẩm phối cảnh. Trống = ảnh kỷ niệm hình trái tim
+  puzzleImage: "./grand hall.jpg",       // ảnh cho tác phẩm phối cảnh. Trống = ảnh kỷ niệm hình trái tim
   // 10 ảnh: chép ảnh vào assets/photos/ đặt tên photo-01 ... photo-10 (.jpg/.jpeg/.png/.webp đều được)
   // caption = dòng chữ trên thẻ hiện vật (thay bằng kỷ niệm của hai người), note = dòng nhỏ bên dưới
   photos: [
@@ -892,7 +892,12 @@ IN.add(portraitGlow);
 let portraitImage=null,portraitRedraw;
 function drawPortrait(){
   const g=portraitCanvas.getContext("2d"),W=portraitCanvas.width,H=portraitCanvas.height;
-  if(portraitImage)drawCover(g,portraitImage,0,0,W,H);
+  if(portraitImage){
+    const width=portraitImage.naturalWidth,height=portraitImage.naturalHeight;
+    const scale=Math.min(W/width,H/height),w=width*scale,h=height*scale;
+    g.fillStyle="#0e1118";g.fillRect(0,0,W,H);
+    g.drawImage(portraitImage,(W-w)/2,(H-h)/2,w,h);
+  }
   else{
     const gradient=g.createRadialGradient(W/2,H*.46,30,W/2,H/2,H*.65);
     gradient.addColorStop(0,K.pearl);gradient.addColorStop(.63,K.rose);gradient.addColorStop(1,K.blush);
