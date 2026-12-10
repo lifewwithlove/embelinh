@@ -966,7 +966,7 @@ function updatePortrait(dt){
 async function completePortrait(){
   portraitDone=true;portrait.showAligned(true);portraitDirection.textContent="Bức ảnh đã hiện rõ.";
   busy=true;if(state<6){state=6;save();bar()}
-  if(!RM)burst(PORTRAIT_CENTER.clone().add(V(0,0,.06)));
+  if(!RM)burst(PORTRAIT_CENTER.clone().add(V(0,0,-.9)));
   [784,988,1175,1568,2093].forEach((f,i)=>beep(f,.4,"sine",.05,.25+i*.13));
   await wait(RM?900:1900);
   endPortrait();busy=false;nextBeat();
