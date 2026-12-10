@@ -368,10 +368,6 @@ const cloudTex=tex(512,256,(g)=>{const r=rnd(31);
     rg.addColorStop(0,"rgba(255,255,255,.9)");rg.addColorStop(.55,"rgba(255,255,255,.55)");rg.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=rg;g.fillRect(x-s,y-s,s*2,s*2)}});
 const fallTex=tex(64,256,(g,w,h)=>{const r=rnd(41);for(let i=0;i<46;i++){g.fillStyle=`rgba(255,255,255,${.25+r()*.65})`;g.fillRect(r()*w,r()*h,1+r()*2.5,24+r()*90)}},[1,1]);
 const fadeTex=tex(4,128,(g,w,h)=>{const lg=g.createLinearGradient(0,0,0,h);lg.addColorStop(0,"#fff");lg.addColorStop(.65,"#999");lg.addColorStop(1,"#000");g.fillStyle=lg;g.fillRect(0,0,w,h)});
-const xmasTex=tex(512,184,(g,w,h)=>{const lg=g.createLinearGradient(0,0,0,h);lg.addColorStop(0,"#6a3f2a");lg.addColorStop(1,"#40241a");g.fillStyle=lg;g.fillRect(0,0,w,h);
-  g.fillStyle="rgba(0,0,0,.25)";g.fillRect(0,60,w,3);g.fillRect(0,122,w,3);g.strokeStyle="#c99a5a";g.lineWidth=5;g.strokeRect(10,10,w-20,h-20);
-  g.fillStyle="#fbe8c9";g.font='italic 500 86px "Cormorant Garamond", serif';g.textAlign="center";g.textBaseline="middle";g.fillText("Merry Christmas",w/2,h/2+4);
-  g.fillStyle="#e0405f";heartPath(g,w-46,40,13);g.fill()});
 const starShape=(R,r)=>{const s=new THREE.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,q=i%2?r:R;i?s.lineTo(Math.cos(a)*q,Math.sin(a)*q):s.moveTo(Math.cos(a)*q,Math.sin(a)*q)}s.closePath();return s};
 const doorTex=tex(256,832,(g,w,h)=>{const lg=g.createLinearGradient(0,0,w,0);lg.addColorStop(0,"#2a1118");lg.addColorStop(.5,"#3f1b26");lg.addColorStop(1,"#2a1118");g.fillStyle=lg;g.fillRect(0,0,w,h);
   g.globalAlpha=.08;for(let i=0;i<60;i++){g.fillStyle=i%2?"#000":"#fff";g.fillRect(Math.random()*w,0,1,h)}g.globalAlpha=1;
@@ -547,9 +543,6 @@ cottage(-15.5,13,.55,1.1);cottage(17,15.5,-.6,1);cottage(-21.5,1.5,.9,1.2);cotta
 [-1,1].forEach(s=>{const x=s*3.5,z=6.9;box(.3,.22,.3,M.dark,x,-.89,z);cyl(.05,.065,3.1,M.dark,x,.77,z,10);box(.34,.06,.34,M.dark,x,2.35,z);
   ball(.16,new THREE.MeshBasicMaterial({color:0xffe2b8,toneMapped:false}),x,2.55,z);cone(.27,.22,M.dark,x,2.83,z,4);ball(.2,C.snow,x,2.95,z,scene,1,.35,1);
   const gl=glowSprite(0xffc27a,.85,3);gl.position.set(x,2.55,z);scene.add(gl);plane(6,6,glowMat(0xffb877,.25),x,-.985,z,0,FLAT)});
-{const g=new THREE.Group();g.position.set(4.3,-1,9.6);g.rotation.y=-.28;scene.add(g);
- [-.7,.7].forEach(x=>cyl(.06,.07,1.5,C.bark,x,.75,0,8,g));box(1.9,.7,.08,C.bark,0,1.25,0,g);
- plane(1.84,.66,new THREE.MeshLambertMaterial({map:xmasTex,emissive:0xffffff,emissiveMap:xmasTex,emissiveIntensity:.35}),0,1.25,.045,0,0,g);box(1.98,.08,.18,C.snow,0,1.63,0,g)}
 
 /* đảo bay, thác hồng, mây hồng */
 fallTex.repeat.set(1,1.3);
@@ -670,9 +663,9 @@ function doorway({p,d,w=2.2,hr=3.2,th=.3,leaves=true,plaque=null,arch=true}){
       const sgn=Math.sign(-Math.sin(th0)*d.x-Math.cos(th0)*d.z)||1;
       const lm=IM.white.clone();lm.color=new THREE.Color(.72,.7,.68);ib(w/2-.02,hr-.02,.07,lm,w/4,hr/2,0,g);
       [-1,1].forEach(f=>ic(.022,.022,.34,IM.gold,w/2-.14,hr*.46,f*.06,10,g));o.leaves.push({g,th0,sgn,lm})})}
-  if(plaque){const side=Math.abs(d.x)>.5,lat=side?(t.z>0?1:-1)*(w/2+.85):0,q=at(lat,-.012,side?1.72:hr+w/2+.36);
+  if(plaque){const side=Math.abs(d.x)>.5,lat=side?(t.z>0?-1:1)*(w/2+.82):0,q=at(lat,-.055,side?1.72:hr+w/2+.36);
     const pc=baseTex(plaqueCanvas(plaque[0],plaque[1])),pm=new THREE.MeshLambertMaterial({map:pc,emissive:0xffffff,emissiveMap:pc,emissiveIntensity:.05});
-    o.pm=pm;ip(.95,.28,pm,q.x,q.y,q.z,Math.atan2(-d.x,-d.z));const sp=at(0,-1.1,.012);o.spill=ip(3,3,glowMat(0xffd7a8,0),sp.x,.012,sp.z,0,FLAT)}
+    o.pm=pm;const ry2=Math.atan2(-d.x,-d.z),bq=at(lat,-.018,q.y);const bk=ib(1.21,.4,.03,IM.gold,bq.x,bq.y,bq.z);bk.rotation.y=ry2;ip(1.15,.34,pm,q.x,q.y,q.z,ry2);const sp=at(0,-1.1,.012);o.spill=ip(3,3,glowMat(0xffd7a8,0),sp.x,.012,sp.z,0,FLAT)}
   DOORS.push(o);return o}
 
 /* đồ trang trí */
@@ -751,9 +744,9 @@ const CZ0=-7.3,CZ1=-47.2,CH=4.6,CL=CZ0-CZ1,CM=(CZ0+CZ1)/2;
  const c2=new THREE.Mesh(new THREE.CircleGeometry(2.2,32,0,Math.PI),IM.ivory);c2.position.set(0,CH,CZ1);IN.add(c2);
  ip(4.4,CL,marble(4.4,CL),0,.002,CM,0,FLAT);
  ip(1.5,CL-.6,new THREE.MeshStandardMaterial({map:texRep(RUNNER,1,(CL-.6)/1.5),roughness:.25}),0,.004,CM,0,FLAT);
- for(let z=-9;z>=-45;z-=4){const t=new THREE.Mesh(new THREE.TorusGeometry(2.16,.07,8,40,Math.PI),IM.trim);t.position.set(0,CH,z);IN.add(t);
+ for(const z of [-8,-14,-16,-22,-24,-30,-32,-38,-40,-44]){const t=new THREE.Mesh(new THREE.TorusGeometry(2.16,.07,8,40,Math.PI),IM.trim);t.position.set(0,CH,z);IN.add(t);
    [-1,1].forEach(s=>{ib(.08,CH,.34,IM.trim,s*2.16,CH/2,z);ib(.1,.06,.38,IM.gold,s*2.15,CH-.32,z);ib(.1,.06,.38,IM.gold,s*2.15,1.06,z)})}
- const DL=[-11,-27],DR=[-19,-35];
+ const DL=[-11,-27,-13,-29],DR=[-19,-35,-21,-37];
  for(let z=-11;z>=-43;z-=4){if(!DL.includes(z))sconce(-2.18,2.75,z,Math.PI/2);if(!DR.includes(z))sconce(2.18,2.75,z,-Math.PI/2);
    const g=glowSprite(0xffe6c4,.22,1.2);g.position.set(0,6.55,z);IN.add(g)}}
 const D1=doorway({p:V(-2.2,0,-11),d:V(-1,0,0),plaque:["CHAPTER I","The Beginning"]});
@@ -1049,7 +1042,7 @@ const SCREEN_F={c:V(11.37,2.55,-35),n:V(-1,0,0),w:4.75,h:2.9,fill:1.04,maxD:8.6}
 const DOORPOS=[null,{z:-11,s:-1,o:D1},{z:-19,s:1,o:D2},{z:-27,s:-1,o:D3},{z:-35,s:1,o:D4},{z:-47.2,s:0,o:D5}];
 const VIEW={
   entry:()=>aimAt(V(0,EYE,-.95),V(0,6.05,-6.98),.9),
-  cor:k=>{const d=DOORPOS[k];return d.s?aimAt(V(-d.s*1.6,EYE,Math.min(d.z+3.6,-7.8)),V(d.s*2.2,2.2,d.z+.8),.12):aimAt(V(0,EYE,-41.4),V(0,2.9,-47.2),.14)},
+  cor:k=>{const d=DOORPOS[k];return d.s?aimAt(V(-d.s*1.6,EYE,Math.min(d.z+3.6,-7.8)),V(d.s*2.2,2.1,d.z-.2),.12):aimAt(V(0,EYE,-41.4),V(0,2.9,-47.2),.14)},
   g1:()=>aimAt(V(-2.95,EYE,-11),V(-10.5,2.35,-11),.12),
   g2:()=>aimAt(V(2.95,EYE,-19),V(11.5,2.35,-19),.12),
   g3:()=>aimAt(V(-2.95,EYE,-27),V(-10.5,2.75,-27),.12),
