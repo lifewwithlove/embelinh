@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1636">
 <title>The Museum of Us</title>
-<meta name="claude:search" content="The Museum of Us: bảo tàng 3D mừng sinh nhật người yêu. Chạm để bước tới cửa lâu đài cổ tích giữa đêm Giáng sinh tuyết rơi, nhập mật khẩu, rồi tham quan sảnh đón, hành lang ký ức với các cánh cửa mở lần lượt, ba phòng tranh mười bức ảnh, phòng chiếu riêng, sảnh mái vòm có tranh ghép 3D kéo thả, và căn phòng sinh nhật bí mật với bánh kem, nến và lá thư. Phong cách tân cổ điển châu Âu màu ngà, kem, hồng phấn và vàng champagne.">
+<meta name="claude:search" content="The Museum of Us: bảo tàng 3D mừng sinh nhật người yêu. Chạm để bước tới cửa lâu đài cổ tích giữa đêm Giáng sinh tuyết rơi, nhập mật khẩu, rồi tham quan sảnh đón, hành lang ký ức với các cánh cửa mở lần lượt, ba phòng tranh mười bức ảnh, phòng chiếu riêng, sảnh mái vòm có tác phẩm 3D hiện ra khi đổi góc nhìn, và căn phòng sinh nhật bí mật với bánh kem, nến và lá thư. Phong cách tân cổ điển châu Âu màu ngà, kem, hồng phấn và vàng champagne.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
@@ -116,16 +116,18 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
   font-size:13px;cursor:pointer;box-shadow:0 6px 18px rgba(84,72,73,.16)}
 .pill.gold{background:#b8955f;border-color:#b8955f;color:#fffaf2}
 
-/* tranh ghép */
-#pzUI{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
-#pzUI.on{opacity:1;visibility:visible;transition:opacity .7s}
-.pzTop{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top));text-align:center;text-shadow:0 0 12px rgba(250,248,243,.95)}
-.pzTop small{display:block;font-size:10px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--goldD)}
-.pzTop b{display:inline-block;margin-top:2px;font:500 30px/1.1 "Cormorant Garamond",serif}
-.pzTop b.pop{animation:pop .55s}
-@keyframes pop{40%{transform:scale(1.25);color:var(--goldD)}}
-.pzBot{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;
-  padding:0 16px;font-size:12px;text-align:center;text-shadow:0 0 12px rgba(250,248,243,.95),0 0 3px rgba(250,248,243,.95)}
+/* tác phẩm phối cảnh */
+#portraitUI{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+#portraitUI.on{opacity:1;visibility:visible;transition:opacity .6s}
+.portraitTitle{position:absolute;left:0;right:0;top:calc(55px + env(safe-area-inset-top));margin:0;text-align:center;
+  color:var(--esp);font:500 clamp(20px,5vw,27px)/1.2 "Cormorant Garamond",serif;text-shadow:0 0 12px #faf8f3}
+.portraitControls{position:absolute;left:50%;bottom:calc(17px + env(safe-area-inset-bottom));width:min(92%,390px);transform:translateX(-50%);
+  padding:9px 16px 7px;text-align:center;font-size:12px;color:var(--esp);background:#faf8f3ed;border:1px solid #c7a77763;border-radius:7px;
+  box-shadow:0 6px 22px #3e303326}
+.portraitControls p{margin:0;line-height:1.4}
+#portrait-angle{pointer-events:none;width:min(200px,90%);height:22px;margin:2px auto 0;display:block;accent-color:#a27940;cursor:ew-resize}
+#portraitUI.on #portrait-angle:enabled{pointer-events:auto}
+#portrait-direction{font-size:11px;color:var(--esp)}
 
 /* phòng chiếu */
 #cinUI{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:9;display:flex;justify-content:center;align-items:center;gap:10px;
@@ -210,8 +212,14 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 <div id="placard"><div class="pk"><span id="pk1"></span><span id="pk2"></span></div><div class="pt" id="pt"></div><div class="pn" id="pn"></div><div class="ph" id="ph"></div></div>
 <div id="toast" role="status"></div>
 
-<div id="pzUI"><div class="pzTop"><small>The Final Masterpiece</small><b id="pzN">0 / 9</b></div>
-  <div class="pzBot"><span>Kéo từng mảnh vào khung · chạm vào mảnh để xoay</span><button class="pill" id="pzHelp">Gợi ý một mảnh</button></div></div>
+<div id="portraitUI" inert>
+  <h2 class="portraitTitle">The Final Masterpiece</h2>
+  <div class="portraitControls">
+    <p>Kéo ngang để tìm góc nhìn rõ bức ảnh.</p>
+    <input type="range" id="portrait-angle" min="-43" max="38" step="1" value="-37" aria-label="Góc nhìn tác phẩm" disabled>
+    <p id="portrait-direction" role="status"></p>
+  </div>
+</div>
 
 <div id="cinUI">
   <button class="ib" id="cPlay" aria-label="Phát video"></button>
@@ -232,13 +240,14 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 <script type="module">
 import * as THREE from "three";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+import {createGrandHallPortrait} from "./grand-hall-portrait.js";
 
 /* ======= CHỈNH NỘI DUNG Ở ĐÂY ======= */
 const CONFIG = {
   name: "Em",
   musicUrl: "music.mp3",                  // nhạc nền, bắt đầu khi vào Chapter I
   videoUrl: "assets/video/memories",      // phòng chiếu: tự thử .mp4 / .webm / .mov. Không có file = màn chờ
-  puzzleImage: "",                        // ảnh cho tranh ghép. Trống = tự ghép 10 ảnh thành hình trái tim
+  puzzleImage: "",                        // ảnh cho tác phẩm phối cảnh. Trống = ảnh kỷ niệm hình trái tim
   // 10 ảnh: chép ảnh vào assets/photos/ đặt tên photo-01 ... photo-10 (.jpg/.jpeg/.png/.webp đều được)
   // caption = dòng chữ trên thẻ hiện vật (thay bằng kỷ niệm của hai người), note = dòng nhỏ bên dưới
   photos: [
@@ -261,8 +270,8 @@ const CONFIG = {
     ch3end: "Our story is not a finished book.\nThere are still a thousand pages waiting for us.",
     cinBefore: "Some memories deserve more than a picture.",
     cinAfter: "Some moments end,\nbut the feelings they leave behind remain.",
-    ghIntro: "Every piece of us, waiting to be brought together.",
-    puzzleDone: "You have brought every piece together.\nBut there is one last surprise waiting for you.",
+    ghIntro: "Some memories come into focus when you look from the right place.",
+    puzzleDone: "You found the whole picture.\nThere is one last surprise waiting for you.",
     bdayTitle: "HAPPY BIRTHDAY, MY LOVE!",
     bdaySub: "Today, tomorrow, and in every chapter yet to come."
   },
@@ -818,8 +827,8 @@ const D6=doorway({p:V(0,0,-58.9),d:V(0,0,-1),w:2.4,hr:3.2,leaves:false});
  [[GR-.1,.13,IM.trim,GHH],[GR-.14,.035,IM.gold,GHH-.26]].forEach(([r,tb,m,y])=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,tb,8,80),m);t.rotation.x=Math.PI/2;t.position.set(0,y,GHZ);IN.add(t)});
  [30,60,90,120,150,210,240,270,300,330].forEach(a=>{const r=THREE.MathUtils.degToRad(a);column(Math.sin(r)*5.4,GHZ+Math.cos(r)*5.4,GHH-.05,.22)});
  [45,135,225,315].forEach(a=>{const r=THREE.MathUtils.degToRad(a),x=Math.sin(r)*5.96,z=GHZ+Math.cos(r)*5.96;sconce(x,2.8,z,Math.atan2(-x,GHZ-z))});}
-const pzRing=glowPlane(4.6,4.6,0xffe0b0,.25,0,.012,GHZ,0,FLAT);
-const pzBeamM=beamMat(0xfff0d6,.1);ibeam(V(0,GHH+3.4,GHZ+.2),V(0,2.6,GHZ+.5),1.6,pzBeamM);
+glowPlane(4.6,4.6,0xffe0b0,.25,0,.012,GHZ,0,FLAT);
+ibeam(V(0,GHH+3.4,GHZ+.2),V(0,2.6,GHZ+.5),1.6,beamMat(0xfff0d6,.1));
 const secretGlow=glowSprite(0xffd39a,0,6);secretGlow.position.set(0,2,-60.4);IN.add(secretGlow);
 const secretSpill=glowPlane(4,5,0xffcf95,0,0,.014,-57.4,0,FLAT);
 
@@ -872,88 +881,103 @@ const smoke=[];
 function puff(c){const wp=c.f.getWorldPosition(V(0,0,0));for(let i=0;i<4;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xcdbfc4,transparent:true,opacity:0,depthWrite:false}));
   sp.position.copy(wp);sp.scale.set(.06,.06,1);IN.add(sp);smoke.push({sp,o:wp,t:-i*.16,dx:(Math.random()-.5)*.08})}}
 
-/* ---------- tranh ghép 3D ---------- */
+/* ---------- tác phẩm phối cảnh ---------- */
 inZone("gh");
-const PZ={n:3,B:1.3,Y:2.7,Z:GHZ+.5,P:[],placed:0,done:false,on:false,drag:null,slots:[]};
-const PC=PZ.B/PZ.n;
-const pzCan=cv(1024,1024,()=>{}),pzTex=mkTex(pzCan);pzTex.repeat.set(1/PZ.B,1/PZ.B);
-const pzGhost=pzTex.clone();pzGhost.repeat.set(1,1);
-let pzImg=null,pzDirty=0;
-function drawPuzzle(){const g=pzCan.getContext("2d"),S=1024;
-  if(pzImg)drawCover(g,pzImg,0,0,S,S);else{
-    const rg=g.createRadialGradient(S/2,S*.45,40,S/2,S/2,S*.75);rg.addColorStop(0,K.pearl);rg.addColorStop(.6,K.rose);rg.addColorStop(1,K.blush);g.fillStyle=rg;g.fillRect(0,0,S,S);
-    g.strokeStyle=K.gold;g.lineWidth=6;g.strokeRect(24,24,S-48,S-48);g.lineWidth=2;g.strokeRect(42,42,S-84,S-84);
-    g.save();heartPath(g,S/2,470,390);g.clip();const TS=200;let k=0;for(let y=0;y<4;y++)for(let x=0;x<4;x++){drawCover(g,photos[k%photos.length].canvas,112+x*TS,170+y*TS,TS,TS);k++}
-    g.restore();g.strokeStyle=K.gold;heartPath(g,S/2,470,390);g.lineWidth=12;g.stroke();heartPath(g,S/2,470,364);g.lineWidth=2.5;g.stroke();
-    g.fillStyle="#a8865a";g.font='500 40px "Cormorant Garamond", serif';g.textBaseline="middle";spaced(g,"THE MUSEUM OF US",S/2,102,12);
-    g.font='italic 500 44px "Cormorant Garamond", serif';g.textAlign="center";g.fillStyle=K.esp;g.fillText("Every Memory Has a Place.",S/2,952)}
-  pzTex.needsUpdate=true;pzGhost.needsUpdate=true}
-if(CONFIG.puzzleImage)loadImg(CONFIG.puzzleImage,im=>{pzImg=im;drawPuzzle()});
-photos.forEach(p=>p.cbs.push(()=>{clearTimeout(pzDirty);pzDirty=setTimeout(()=>{if(!pzImg)drawPuzzle()},250)}));
+const PORTRAIT_CENTER=V(0,2.72,GHZ+.5),PORTRAIT_RADIUS=3.23;
+const PORTRAIT_WIDTH=1.5,PORTRAIT_HEIGHT=2.25;
+const PORTRAIT_START=-37,PORTRAIT_MIN=-43,PORTRAIT_MAX=38,PORTRAIT_SNAP=5;
+const portraitCanvas=cv(768,1152,()=>{}),portraitTexture=mkTex(portraitCanvas);
+const portrait=createGrandHallPortrait(THREE,portraitTexture,{
+  width:PORTRAIT_WIDTH,height:PORTRAIT_HEIGHT,distance:PORTRAIT_RADIUS,glowTexture:glowTex
+});
+portrait.group.position.copy(PORTRAIT_CENTER);
+IN.add(portrait.group);
+const portraitGlow=glowSprite(0xffd79a,.12,4.6);
+portraitGlow.position.copy(PORTRAIT_CENTER).add(V(0,0,-.95));
+IN.add(portraitGlow);
 
-/* bệ + khung */
-{const B=PZ.B,Y=PZ.Y,Z=PZ.Z,bot=Y-B/2;
- ic(.62,.66,.12,marbleM,0,.06,GHZ,40);ic(.5,.5,.04,IM.gold,0,.14,GHZ,40);ic(.3,.36,bot-.38,marbleM,0,.16+(bot-.38)/2,GHZ,32);
- ic(.4,.3,.16,IM.trim,0,bot-.14,GHZ,32);const t=new THREE.Mesh(new THREE.TorusGeometry(.31,.02,6,32),IM.gold);t.rotation.x=Math.PI/2;t.position.set(0,bot-.24,GHZ);IN.add(t);
- ib(.5,.06,.5,IM.gold,0,bot-.03,GHZ);ib(.12,.5,Z-GHZ-.12,IM.gold,0,bot+.2,GHZ+(Z-GHZ-.12)/2);
- ib(B+.2,B+.2,.03,IM.pearl,0,Y,Z-.06);
- ip(B,B,new THREE.MeshBasicMaterial({map:pzGhost,transparent:true,opacity:.24,toneMapped:false}),0,Y,Z-.044)}
-const pzFrameM=new THREE.MeshStandardMaterial({color:K.gold,metalness:.8,roughness:.34,emissive:0xc79a52,emissiveIntensity:0});
-[[0,PZ.B/2+.07,PZ.B+.28,.1],[0,-PZ.B/2-.07,PZ.B+.28,.1],[PZ.B/2+.07,0,.1,PZ.B+.08],[-PZ.B/2-.07,0,.1,PZ.B+.08]].forEach(([x,y,w,h])=>ib(w,h,.09,pzFrameM,x,PZ.Y+y,PZ.Z-.02));
-const pzGlow=glowSprite(0xffd79a,0,4.6);pzGlow.position.set(0,PZ.Y,PZ.Z-.3);IN.add(pzGlow);
-const pzFlash=glowSprite(0xffe2a8,0,1.1);IN.add(pzFlash);let flashK=0;
+let portraitImage=null,portraitRedraw;
+function drawPortrait(){
+  const g=portraitCanvas.getContext("2d"),W=portraitCanvas.width,H=portraitCanvas.height;
+  if(portraitImage)drawCover(g,portraitImage,0,0,W,H);
+  else{
+    const gradient=g.createRadialGradient(W/2,H*.46,30,W/2,H/2,H*.65);
+    gradient.addColorStop(0,K.pearl);gradient.addColorStop(.63,K.rose);gradient.addColorStop(1,K.blush);
+    g.fillStyle=gradient;g.fillRect(0,0,W,H);
+    g.strokeStyle=K.gold;g.lineWidth=5;g.strokeRect(19,19,W-38,H-38);
+    g.lineWidth=1.5;g.strokeRect(33,33,W-66,H-66);
+    g.save();heartPath(g,W/2,H*.48,300);g.clip();
+    const size=155;let k=0;
+    for(let y=0;y<4;y++)for(let x=0;x<4;x++){
+      drawCover(g,photos[k%photos.length].canvas,W/2+(x-2)*size,H*.48+(y-2)*size,size,size);k++;
+    }
+    g.restore();
+    g.strokeStyle=K.gold;g.lineWidth=9;heartPath(g,W/2,H*.48,300);g.stroke();
+    g.fillStyle="#87653d";g.font='500 32px "Cormorant Garamond", serif';g.textBaseline="middle";
+    spaced(g,"THE MUSEUM OF US",W/2,H*.14,8);
+    g.font='italic 500 38px "Cormorant Garamond", serif';g.textAlign="center";g.fillStyle=K.esp;
+    g.fillText("Every Memory Has a Place.",W/2,H*.85);
+  }
+  portraitTexture.needsUpdate=true;
+}
+if(CONFIG.puzzleImage)loadImg(CONFIG.puzzleImage,image=>{portraitImage=image;drawPortrait()});
+photos.forEach(photo=>photo.cbs.push(()=>{
+  clearTimeout(portraitRedraw);
+  if(!portraitImage)portraitRedraw=setTimeout(drawPortrait,200);
+}));
 
-/* các mảnh */
-const TABP=new THREE.SplineCurve([[0,0],[.34,0],[.39,.05],[.35,.16],[.42,.25],[.5,.27],[.58,.25],[.65,.16],[.61,.05],[.66,0],[1,0]].map(([u,v])=>new THREE.Vector2(u,v))).getPoints(44);
-function edge(out,ax,ay,bx,by,s){if(!s){out.push(new THREE.Vector2(bx,by));return}const dx=bx-ax,dy=by-ay;
-  TABP.slice(1).forEach(p=>out.push(new THREE.Vector2(ax+dx*p.x+dy*p.y*s,ay+dy*p.x-dx*p.y*s)))}
-{const n=PZ.n,rr=rnd(2024),Hs=[],Vs=[];for(let i=0;i<n;i++){Hs.push([]);Vs.push([]);for(let j=0;j<n;j++){Hs[i].push(rr()<.5?1:-1);Vs[i].push(rr()<.5?1:-1)}}
- const front=new THREE.MeshStandardMaterial({map:pzTex,roughness:.5});
- const order=[...Array(n*n).keys()].sort(()=>rr()-.5);
- for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x0=i*PC,y0=j*PC,x1=x0+PC,y1=y0+PC,pts=[new THREE.Vector2(x0,y0)];
-   edge(pts,x0,y0,x1,y0,j?-Vs[i][j-1]:0);edge(pts,x1,y0,x1,y1,i<n-1?Hs[i][j]:0);edge(pts,x1,y1,x0,y1,j<n-1?Vs[i][j]:0);edge(pts,x0,y1,x0,y0,i?-Hs[i-1][j]:0);pts.pop();
-   const geo=new THREE.ExtrudeGeometry(new THREE.Shape(pts),{depth:.04,bevelEnabled:true,bevelThickness:.012,bevelSize:.008,bevelSegments:2});
-   const cx=x0+PC/2,cy=y0+PC/2;geo.translate(-cx,-cy,-.02);
-   const mesh=new THREE.Mesh(geo,[front,IM.gold]);IN.add(mesh);
-   const k=PZ.P.length,rot=1+Math.floor(rr()*3);
-   const p={k,mesh,tx:-PZ.B/2+cx,ty:PZ.Y-PZ.B/2+cy,rot,rz:rot*Math.PI/2,placed:false,anim:null,lift:0,z:PZ.Z+.06+k*.004,ord:order[k]};
-   mesh.rotation.z=p.rz;mesh.userData.p=p;PZ.P.push(p);
-   const ol=[];pts.forEach(q=>ol.push(V(q.x-PZ.B/2,q.y+PZ.Y-PZ.B/2,PZ.Z-.04)));
-   ROOTADD(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ol),new THREE.LineBasicMaterial({color:0xb8955f,transparent:true,opacity:.5})))}}
-function ROOTADD(o){IN.add(o)}
-function pzLayout(){const tv=TV(),asp=camera.aspect,s=.6,B=PZ.B,Y=PZ.Y;let hv,yc;PZ.slots=[];
-  if(asp<1){hv=Math.max((B+.15+3*s)/1.28,(1.5*s+.16)/asp);yc=Y+B/2+.38*hv-hv;
-    for(let r=0;r<3;r++)for(let q=0;q<3;q++)PZ.slots.push([(q-1)*s,Y-B/2-.17-s/2-r*s])}
-  else{hv=Math.max(1.22,(B/2+.24+2*s+.12)/asp);yc=Y+.04*hv;
-    for(let r=0;r<3;r++)for(let q=0;q<2;q++)[-1,1].forEach(sd=>PZ.slots.push([sd*(B/2+.24+s/2+q*s),Y+(1-r)*s])) }
-  return {pos:V(0,yc,PZ.Z+hv/tv),yaw:0,pitch:0}}
-function placeTray(){PZ.P.forEach(p=>{if(p.placed||p.anim||(PZ.drag&&PZ.drag.p===p))return;const [x,y]=PZ.slots[p.ord%PZ.slots.length];p.mesh.position.set(x,y,p.z)})}
-function placeAll(){PZ.P.forEach(p=>{p.placed=true;p.rot=0;p.rz=0;p.mesh.rotation.set(0,0,0);p.mesh.position.set(p.tx,p.ty,PZ.Z)});PZ.placed=PZ.P.length;PZ.done=true}
-function pzCount(pop){const b=$("#pzN");b.textContent=PZ.placed+" / "+PZ.P.length;if(pop){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}}
-const ray=new THREE.Raycaster(),NDC=new THREE.Vector2(),HIT=V(0,0,0),dragPlane=new THREE.Plane(V(0,0,1),0);
-function pzRay(e){NDC.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(NDC,camera)}
-function pzDown(e){if(!PZ.on||PZ.drag)return;pzRay(e);const hits=ray.intersectObjects(PZ.P.filter(p=>!p.placed&&!p.anim).map(p=>p.mesh),false);if(!hits.length)return;
-  const p=hits[0].object.userData.p;dragPlane.constant=-(PZ.Z+.16);if(!ray.ray.intersectPlane(dragPlane,HIT))return;
-  PZ.drag={p,ox:p.mesh.position.x-HIT.x,oy:p.mesh.position.y-HIT.y,x0:e.clientX,y0:e.clientY,moved:0};p.lift=1;p.mesh.position.z=PZ.Z+.16;beep(660,.04,"sine",.03)}
-function pzMove(e){const d=PZ.drag;if(!d)return;d.moved=Math.max(d.moved,Math.hypot(e.clientX-d.x0,e.clientY-d.y0));pzRay(e);
-  if(ray.ray.intersectPlane(dragPlane,HIT)){d.p.mesh.position.x=HIT.x+d.ox;d.p.mesh.position.y=Math.max(.2,HIT.y+d.oy)}}
-function pzUp(){const d=PZ.drag;if(!d)return;PZ.drag=null;const p=d.p;p.lift=0;
-  if(d.moved<9){p.rot=(p.rot+3)%4;p.rz-=Math.PI/2;beep(1180,.05,"sine",.035);setTimeout(()=>trySnap(p,false),220);return}
-  trySnap(p,true)}
-function near(p){return Math.hypot(p.mesh.position.x-p.tx,p.mesh.position.y-p.ty)<PC*.42}
-function trySnap(p,user){if(p.placed||p.anim||!PZ.on)return;if(!near(p))return;if(p.rot===0)snap(p);else if(user)toast("Gần đúng rồi! Chạm vào mảnh ghép để xoay cho đúng chiều nhé.")}
-function snap(p){p.placed=true;p.rz=Math.round(p.rz/(Math.PI*2))*Math.PI*2;p.rot=0;p.anim={t:0,from:p.mesh.position.clone()};}
-function snapped(p){PZ.placed++;pzCount(true);pzFlash.position.set(p.tx,p.ty,PZ.Z+.1);flashK=1;beep(1319,.16,"sine",.05);beep(1760,.22,"sine",.04,.07);
-  if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
-  if(PZ.placed>=PZ.P.length)pzComplete()}
-let boardK=0,boardT=0;
-function startPuzzle(){if(PZ.done){placard({k:"The Final Masterpiece",k2:"Grand Hall",t:"Tác phẩm đã hoàn thành.",h:"chạm để đi tiếp"});return}
-  mode="puzzle";PZ.on=true;pzCount(false);$("#pzUI").classList.add("on")}
-function endPuzzle(){PZ.on=false;if(PZ.drag){PZ.drag.p.lift=0;PZ.drag=null}$("#pzUI").classList.remove("on");if(mode==="puzzle")mode="tour"}
-async function pzComplete(){PZ.done=true;endPuzzle();busy=true;if(state<6){state=6;save();bar()}
-  boardT=1;burst(V(0,PZ.Y,PZ.Z+.1));[784,988,1175,1568,2093].forEach((f,i)=>beep(f,.4,"sine",.05,.25+i*.13));
-  await wait(2200);busy=false;nextBeat()}
-$("#pzHelp").addEventListener("click",e=>{e.stopPropagation();if(!PZ.on)return;const p=PZ.P.filter(q=>!q.placed&&!q.anim&&!(PZ.drag&&PZ.drag.p===q)).sort((a,b)=>a.ord-b.ord)[0];if(p)snap(p)});
+const portraitUI=$("#portraitUI"),portraitAngleInput=$("#portrait-angle"),portraitDirection=$("#portrait-direction");
+let portraitDone=false,portraitAngle=PORTRAIT_START,portraitTarget=PORTRAIT_START;
+let portraitDrag=null,portraitSettling=false;
+function portraitCamera(angle){
+  const radians=THREE.MathUtils.degToRad(angle);
+  const position=PORTRAIT_CENTER.clone().add(V(Math.sin(radians)*PORTRAIT_RADIUS,0,Math.cos(radians)*PORTRAIT_RADIUS));
+  return aim(position,PORTRAIT_CENTER);
+}
+function setPortraitTarget(angle){
+  portraitTarget=clamp(angle,PORTRAIT_MIN,PORTRAIT_MAX);portraitAngleInput.value=portraitTarget;
+  const message=Math.abs(portraitTarget)<=PORTRAIT_SNAP?"Dừng ở góc này.":portraitTarget<0?"Dịch sang phải.":"Dịch sang trái.";
+  if(portraitDirection.textContent!==message)portraitDirection.textContent=message;
+}
+function startPortrait(){
+  if(portraitDone){placard({k:"The Final Masterpiece",k2:"Grand Hall",t:"Tác phẩm đã hiện rõ.",h:"chạm để đi tiếp"});return}
+  mode="portrait";pDown=false;portraitAngle=PORTRAIT_START;setPortraitTarget(PORTRAIT_START);
+  portraitAngleInput.disabled=false;portraitUI.inert=false;portraitUI.classList.add("on");
+}
+function endPortrait(){
+  portraitDrag=null;portraitSettling=false;portraitAngleInput.disabled=true;
+  portraitUI.inert=true;portraitUI.classList.remove("on");
+  if(mode==="portrait")mode="tour";
+}
+function steerPortrait(e){
+  if(!portraitDrag||portraitDrag.id!==e.pointerId||mapOn||portraitSettling)return;
+  const travel=Math.max(260,innerWidth*.64);
+  setPortraitTarget(portraitDrag.angle+(e.clientX-portraitDrag.x)*(PORTRAIT_MAX-PORTRAIT_MIN)/travel);
+}
+function settlePortrait(){
+  if(mode!=="portrait"||mapOn||portraitSettling||Math.abs(portraitTarget)>PORTRAIT_SNAP)return;
+  portraitSettling=true;portraitTarget=0;portraitAngleInput.value=0;portraitAngleInput.disabled=true;
+}
+function updatePortrait(dt){
+  if(mode!=="portrait"||flight||portraitDone)return;
+  const delta=portraitTarget-portraitAngle;
+  portraitAngle+=Math.abs(delta)<.12||RM?delta:delta*(1-Math.exp(-13*dt));
+  setCam(portraitCamera(portraitAngle));
+  if(portraitSettling&&portraitAngle===0)completePortrait();
+}
+async function completePortrait(){
+  portraitDone=true;portrait.showAligned(true);portraitDirection.textContent="Bức ảnh đã hiện rõ.";
+  busy=true;if(state<6){state=6;save();bar()}
+  if(!RM)burst(PORTRAIT_CENTER.clone().add(V(0,0,.06)));
+  [784,988,1175,1568,2093].forEach((f,i)=>beep(f,.4,"sine",.05,.25+i*.13));
+  await wait(RM?900:1900);
+  endPortrait();busy=false;nextBeat();
+}
+portraitAngleInput.addEventListener("input",()=>{
+  if(mode==="portrait"&&!portraitSettling&&!mapOn)setPortraitTarget(portraitAngleInput.valueAsNumber);
+});
+portraitAngleInput.addEventListener("change",settlePortrait);
+
 /* hạt vàng bung ra */
 const BN=160,bPos=new Float32Array(BN*3),bVel=[];let burstT=0;
 const burstPts=new THREE.Points(new THREE.BufferGeometry().setAttribute("position",new THREE.BufferAttribute(bPos,3)),new THREE.PointsMaterial({map:glowTex,size:.09,color:0xffd98e,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
@@ -1032,7 +1056,7 @@ const VIEW={
   g3end:()=>aimAt(V(-3.5,1.8,-27),V(-10.4,3.1,-27),.34),
   cin:()=>focusCam(SCREEN_F,.72),
   gh:()=>aimAt(V(0,EYE,-47.9),V(0,2.8,-53),.1),
-  pz:()=>{const c=pzLayout();placeTray();return c},
+  portrait:()=>portraitCamera(portraitDone?0:PORTRAIT_START),
   ghOpen:()=>aimAt(V(2.5,EYE,-49.4),V(0,2.1,-58.9),.12),
   bd:()=>focusCam(CAKE_F,.62)
 };
@@ -1092,8 +1116,8 @@ const BEATS={
   cin:[{cam:VIEW.cin,arrive(){placard({k:"Private Cinema",k2:"Our Moving Memories",t:T.cinBefore,n:hasVideo?"":"Thước phim của hai đứa sẽ sớm được chiếu tại đây.",h:hasVideo?"chạm để vào ghế":"chạm để đi tiếp"})}},
        {skip:()=>!hasVideo,arrive(){startCinema()}},
        {arrive(){stopCinema();placard({k:"Private Cinema",k2:"Our Moving Memories",t:T.cinAfter})}}],
-  gh:[{cam:VIEW.gh,arrive(){placard({k:"Grand Hall",k2:"The Final Masterpiece",t:T.ghIntro,h:PZ.done?"chạm để xem tác phẩm":"chạm để bắt đầu ghép tranh"})}},
-      {cam:VIEW.pz,dur:2.4,arrive(){startPuzzle()}},
+  gh:[{cam:VIEW.gh,arrive(){placard({k:"Grand Hall",k2:"The Final Masterpiece",t:T.ghIntro,h:"chạm để đến gần tác phẩm"})}},
+      {cam:VIEW.portrait,dur:2.4,arrive(){startPortrait()}},
       {cam:VIEW.ghOpen,dur:2.6,arrive(){openSecret();placard({k:"The Final Masterpiece",k2:"Grand Hall",t:T.puzzleDone,h:"chạm để bước vào"})}}],
   bd:[{cam:VIEW.bd,dur:3,arrive(){reveal()}},{arrive(){blow()}},{arrive(){openLetter(false)}}]
 };
@@ -1114,7 +1138,7 @@ function travel(from,to,c){let pts;
   else{const a=outPath(from),b=to==="cor"?{pts:[],z:c.pos.z}:outPath(to);pts=[...a.pts,P_(0,a.z)];if(Math.abs(a.z-b.z)>.3)pts.push(P_(0,b.z));pts.push(...b.pts.slice().reverse())}
   let len=0,q=cam.pos;[...pts,c.pos].forEach(p=>{len+=q.distanceTo(p);q=p});
   return flyTo(c,clamp(len/2.4,1.8,8),{via:pts,along:pts.length>0})}
-function stopModes(){if(mode==="puzzle")endPuzzle();if(mode==="cinema"||cinOn)stopCinema();if(mode==="letter")$("#letter").classList.remove("on");
+function stopModes(){if(mode==="portrait")endPortrait();if(mode==="cinema"||cinOn)stopCinema();if(mode==="letter")$("#letter").classList.remove("on");
   $("#endUI").classList.remove("on");if(room==="bd"){$("#bday").classList.remove("on");petalT=0}mode="tour"}
 async function enter(id){busy=true;hideUI();stopModes();look.yaw=look.pitch=0;const B=BEATS[id];room=id;bi=0;curCam=B[0].cam;
   await travel(here,id,curCam());here=id==="back"?"hall":id;busy=false;B[0].arrive()}
@@ -1136,7 +1160,7 @@ function next(){if(locked||busy||mode!=="tour"||mapOn)return;
   if(room)nextBeat()}
 function applyProgress(){DOORS.forEach(o=>{if(!o.leaves.length){o.lit=o.litK=1}});
   DOORPOS.forEach((d,k)=>{if(d&&state>=k){d.o.lit=d.o.litK=1;d.o.open=d.o.k=1}});
-  if(state>=6){placeAll();spT=spK=1}bar()}
+  if(state>=6){portraitDone=true;portrait.showAligned(true);spT=spK=1}bar()}
 
 /* ---------- phòng chiếu ---------- */
 let hasVideo=false,vtex=null,cinOn=false,cinK=0,cinT=0;
@@ -1228,21 +1252,37 @@ async function openMuseum(){
 
 /* ---------- chạm + kéo ---------- */
 const look={yaw:0,pitch:0};let pDown=false,lx=0,ly=0,moved=0;
-addEventListener("pointerdown",e=>{if(e.target.closest("button,.paper,#lockUI,#map"))return;unlockAudio();
-  if(mode==="puzzle"){pzDown(e);return}pDown=true;lx=e.clientX;ly=e.clientY;moved=0});
-addEventListener("pointermove",e=>{if(mode==="puzzle"){pzMove(e);return}if(!pDown)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+addEventListener("pointerdown",e=>{if(mapOn||e.target.closest("button,input,.paper,#lockUI,#map"))return;unlockAudio();
+  if(mode==="portrait"){
+    if(!portraitDrag&&!portraitSettling&&e.isPrimary&&e.button===0){
+      portraitDrag={id:e.pointerId,x:e.clientX,angle:portraitTarget};
+      e.target.setPointerCapture(e.pointerId);
+    }
+    return;
+  }
+  pDown=true;lx=e.clientX;ly=e.clientY;moved=0});
+addEventListener("pointermove",e=>{if(mode==="portrait"){steerPortrait(e);return}if(!pDown)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   if(moved>10&&!locked&&!flight&&mode!=="letter"){look.yaw=clamp(look.yaw+dx*.004,-.75,.75);look.pitch=clamp(look.pitch+dy*.003,-.35,.35)}});
-const up=e=>{if(mode==="puzzle"){pzUp(e);return}if(!pDown)return;pDown=false;if(moved>=10||e.type!=="pointerup")return;
+const up=e=>{if(mode==="portrait"){
+  if(portraitDrag?.id===e.pointerId){
+    portraitDrag=null;if(e.type==="pointerup")settlePortrait();
+  }
+  return;
+}if(!pDown)return;pDown=false;if(moved>=10||e.type!=="pointerup")return;
   if(stage==="out"){approachDoor();return}
   if(mode==="letter"){if(!(e.target.closest&&e.target.closest(".paper")))closeLetter();return}
   next()};
 addEventListener("pointerup",up);addEventListener("pointercancel",up);
+addEventListener("lostpointercapture",e=>{if(portraitDrag?.id===e.pointerId)portraitDrag=null});
 addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("keydown",e=>{
   if(stage==="out"){if([" ","Enter"].includes(e.key)){e.preventDefault();approachDoor()}return}
   if(locked){const k=/^\d$/.test(e.key)?e.key:(e.key==="Backspace"||e.key==="*")?"*":(e.key==="Enter"||e.key==="#")?"#":null;
     if(k){const b=$(`#pad button[data-k="${k}"]`);if(b){b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),130)}press(k)}return}
   if(e.key==="Escape"&&mapOn){closeMap();return}
+  if(mode==="portrait"&&!mapOn&&!portraitSettling&&e.target!==portraitAngleInput&&["ArrowLeft","ArrowRight"].includes(e.key)){
+    e.preventDefault();setPortraitTarget(portraitTarget+(e.key==="ArrowRight"?4:-4));settlePortrait();return;
+  }
   if(mode==="letter"&&[" ","Enter","Escape"].includes(e.key)){e.preventDefault();closeLetter();return}
   if([" ","Enter","ArrowRight"].includes(e.key)&&mode==="tour"&&!mapOn){e.preventDefault();next()}});
 
@@ -1251,8 +1291,7 @@ const DB=new THREE.Vector2();
 function snowPx(){renderer.getDrawingBufferSize(DB);const px=DB.y/(2*TV());PXM.forEach(m=>m.uniforms.uPx.value=px)}
 function resize(){
   renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;fovFor();snowPx();
-  const c=pzLayout();placeTray();
-  if(flight)return;
+  if(flight||mode==="portrait")return;
   if(stage==="out")setCam(exteriorCam());else if(locked)setCam(doorCam());else if(curCam)setCam(curCam());
 }
 addEventListener("resize",resize);
@@ -1273,6 +1312,7 @@ function frame(){
   requestAnimationFrame(frame);
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   if(flight){const k=Math.min(1,(performance.now()-flight.t0)/flight.dur);flight.up(k);if(k>=1){const r=flight.res;flight=null;r()}}
+  updatePortrait(dt);
   /* ngoài trời */
   doorK+=(doorT-doorK)*Math.min(1,dt*1.5);doors[0].rotation.y=doorK*1.72;doors[1].rotation.y=-doorK*1.72;
   seamMat.opacity=.95*(1-doorK);porchGlow.material.opacity=.55*doorK;
@@ -1299,16 +1339,8 @@ function frame(){
   if(loveH)loveH.rotation.y=t*.6;
   cinK+=(cinT-cinK)*Math.min(1,dt*1.4);
   spK+=(spT-spK)*Math.min(1,dt*.55);SP.position.y=GHH/2-spK*(GHH+.2);SP.visible=spK<.98;secretGlow.material.opacity=.65*spK*THREE.MathUtils.clamp((cam.pos.z+59.3)/1.4,0,1);secretSpill.material.opacity=.4*spK;
-  boardK+=(boardT-boardK)*Math.min(1,dt*1.2);pzFrameM.emissiveIntensity=.55*boardK;pzGlow.material.opacity=.12+.4*boardK+(PZ.on?.08:0);
-  flashK=Math.max(0,flashK-dt*1.4);pzFlash.material.opacity=flashK;pzFlash.scale.setScalar(.6+(1-flashK)*1.2);
-  PZ.P.forEach(p=>{const m=p.mesh;
-    if(p.anim){p.anim.t+=dt/.36;const e=easeIO(Math.min(1,p.anim.t));m.position.set(p.anim.from.x+(p.tx-p.anim.from.x)*e,p.anim.from.y+(p.ty-p.anim.from.y)*e,p.anim.from.z+(PZ.Z-p.anim.from.z)*e);
-      m.scale.setScalar(1+.12*Math.sin(e*Math.PI));if(p.anim.t>=1){p.anim=null;m.position.set(p.tx,p.ty,PZ.Z);m.scale.setScalar(1);snapped(p)}}
-    else if(!p.placed){const dr=PZ.drag&&PZ.drag.p===p;if(!dr)m.position.z+=(p.z-m.position.z)*Math.min(1,dt*10);
-      m.scale.setScalar(m.scale.x+((1+.1*p.lift)-m.scale.x)*Math.min(1,dt*10));
-      m.rotation.x=RM?0:Math.sin(t*1.2+p.k)*.07;m.rotation.y=RM?0:Math.cos(t*.9+p.k*1.3)*.09}
-    else{m.rotation.x*=.9;m.rotation.y*=.9}
-    m.rotation.z+=(p.rz-m.rotation.z)*Math.min(1,dt*12)});
+  const glowTarget=portraitDone?.46:mode==="portrait"?.22:.12;
+  portraitGlow.material.opacity+=(glowTarget-portraitGlow.material.opacity)*Math.min(1,dt*2);
   if(burstT>0){burstT=Math.max(0,burstT-dt*.6);for(let i=0;i<BN;i++){const v=bVel[i];bPos[i*3]+=v.x*dt;bPos[i*3+1]+=v.y*dt;bPos[i*3+2]+=v.z*dt;v.multiplyScalar(1-dt*1.6);v.y-=dt*.5}
     burstPts.geometry.attributes.position.needsUpdate=true;burstPts.material.opacity=burstT}
   cakeK=Math.min(1,cakeK+(cakeT?dt/2.2:-cakeK));cake.position.y=(easeIO(cakeK)-1)*1.02;cake.rotation.y=(1-easeIO(cakeK))*1.2;
@@ -1328,7 +1360,7 @@ function frame(){
   screen.material.color.setScalar(.75+.25*Math.max(cinK,.4));
   if(!pDown){const k=Math.exp(-dt*3.2);look.yaw*=k;look.pitch*=k}
   let yaw=cam.yaw,pitch=cam.pitch;P.copy(cam.pos);
-  if(!flight&&mode!=="puzzle"&&!RM){P.x+=Math.sin(t*.31)*.035;P.y+=Math.sin(t*.47)*.022;yaw+=Math.sin(t*.23)*.005}
+  if(!flight&&mode!=="portrait"&&!RM){P.x+=Math.sin(t*.31)*.035;P.y+=Math.sin(t*.47)*.022;yaw+=Math.sin(t*.23)*.005}
   yaw+=look.yaw;pitch+=look.pitch;
   camera.position.copy(P);D.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
   camera.lookAt(P.x+D.x,P.y+D.y,P.z+D.z);
@@ -1337,7 +1369,7 @@ function frame(){
 }
 
 /* ---------- khởi động ---------- */
-camera.aspect=innerWidth/innerHeight;fovFor();snowPx();drawPuzzle();pzLayout();placeTray();applyProgress();pzCount(false);
+camera.aspect=innerWidth/innerHeight;fovFor();snowPx();drawPortrait();applyProgress();
 setCam(exteriorCam());
 frame();
 window.__ready=true;
