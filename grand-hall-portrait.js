@@ -1,5 +1,6 @@
-const columns = 5;
-const rows = 6;
+const columns = 8;
+const rows = 11;
+const depthLayers = 9;
 
 function variation(index) {
   const value = Math.sin(index * 54.316 + 18.423) * 9268.427;
@@ -42,8 +43,11 @@ function createFragments(THREE, width, height, distance) {
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
       const index = row * columns + column;
-      const z = (variation(index + 85) - .5) * distance * .5;
-      const thickness = (.0094 + variation(index + 33) * .0048) * distance;
+      // Separate neighboring fragments in depth so facial features break up off-axis.
+      const layer = (column * 3 + row * 5) % depthLayers;
+      const jitter = (variation(index + 85) - .5) * .7;
+      const z = ((layer + jitter) / (depthLayers - 1) - .5) * distance * .68;
+      const thickness = (.0065 + variation(index + 33) * .0045) * distance;
       const polygon = [
         grid[row][column], grid[row][column + 1],
         grid[row + 1][column + 1], grid[row + 1][column],
@@ -101,6 +105,19 @@ export function createGrandHallPortrait(THREE, texture, {width, height, distance
   const unaligned = new THREE.Group();
   const {fronts, sides} = createFragments(THREE, width, height, distance);
   const image = new THREE.MeshBasicMaterial({map: texture, side: THREE.DoubleSide, toneMapped: false});
+  // Keep recognizable features hidden until the viewer is close to the alignment angle.
+  const reveal = {value: 0};
+  image.onBeforeCompile = (shader) => {
+    shader.uniforms.portraitReveal = reveal;
+    shader.fragmentShader = "uniform float portraitReveal;\n" + shader.fragmentShader.replace(
+      "#include <map_fragment>",
+      `#include <map_fragment>
+       diffuseColor.rgb = mix(vec3(0.061, 0.045, 0.063), diffuseColor.rgb, portraitReveal);`,
+    );
+  };
+  function setViewAngle(angle) {
+    reveal.value = 1 - THREE.MathUtils.smoothstep(Math.abs(angle), 4, 16);
+  }
   const edges = new THREE.MeshStandardMaterial({
     color: 0x62402a, metalness: .47, roughness: .43, side: THREE.DoubleSide,
   });
@@ -113,7 +130,9 @@ export function createGrandHallPortrait(THREE, texture, {width, height, distance
 
   return {
     group,
+    setViewAngle,
     showAligned(aligned) {
+      if (aligned) setViewAngle(0);
       unaligned.visible = !aligned;
       complete.visible = aligned;
     },

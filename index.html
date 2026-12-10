@@ -929,7 +929,7 @@ let portraitDone=false,portraitAngle=PORTRAIT_START,portraitTarget=PORTRAIT_STAR
 let portraitDrag=null,portraitSettling=false;
 function portraitCamera(angle){
   const radians=THREE.MathUtils.degToRad(angle);
-  const position=PORTRAIT_CENTER.clone().add(V(Math.sin(radians)*PORTRAIT_RADIUS,0,Math.cos(radians)*PORTRAIT_RADIUS));
+  const position=PORTRAIT_CENTER.clone().add(V(Math.sin(radians)*PORTRAIT_RADIUS,Math.sin(radians)*.75,Math.cos(radians)*PORTRAIT_RADIUS));
   return aim(position,PORTRAIT_CENTER);
 }
 function setPortraitTarget(angle){
@@ -939,7 +939,7 @@ function setPortraitTarget(angle){
 }
 function startPortrait(){
   if(portraitDone){placard({k:"The Final Masterpiece",k2:"Grand Hall",t:"Tác phẩm đã hiện rõ.",h:"chạm để đi tiếp"});return}
-  mode="portrait";pDown=false;portraitAngle=PORTRAIT_START;setPortraitTarget(PORTRAIT_START);
+  mode="portrait";pDown=false;portraitAngle=PORTRAIT_START;setPortraitTarget(PORTRAIT_START);portrait.setViewAngle(PORTRAIT_START);
   portraitAngleInput.disabled=false;portraitUI.inert=false;portraitUI.classList.add("on");
 }
 function endPortrait(){
@@ -961,6 +961,7 @@ function updatePortrait(dt){
   const delta=portraitTarget-portraitAngle;
   portraitAngle+=Math.abs(delta)<.12||RM?delta:delta*(1-Math.exp(-13*dt));
   setCam(portraitCamera(portraitAngle));
+  portrait.setViewAngle(portraitAngle);
   if(portraitSettling&&portraitAngle===0)completePortrait();
 }
 async function completePortrait(){
