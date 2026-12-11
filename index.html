@@ -312,8 +312,8 @@ const CONFIG = {
   ],
   text: {
     intro: "Some stories are too beautiful to be forgotten.\nWelcome to a place where our memories live forever.",
-    ch1: "Every beautiful story has a beginning.",
-    ch2: "It was never about the perfect moments.\nIt was always about having you in them.",
+    ch1: "Long before I met you,\nyou were already this lovely.",
+    ch2: "Every heart in this room\nhelped make you who you are.",
     ch3: "",
     ch3end: "Our story is not a finished book.\nThere are still a thousand pages waiting for us.",
     cinBefore: "Some memories deserve more than a picture.",
@@ -800,9 +800,9 @@ const CZ0=-7.3,CZ1=-47.2,CH=4.6,CL=CZ0-CZ1,CM=(CZ0+CZ1)/2;
  const DL=[-11,-27,-13,-29],DR=[-19,-35,-21,-37];
  for(let z=-11;z>=-43;z-=4){if(!DL.includes(z))sconce(-2.18,2.75,z,Math.PI/2);if(!DR.includes(z))sconce(2.18,2.75,z,-Math.PI/2);
    const g=glowSprite(0xffe6c4,.22,1.2);g.position.set(0,6.55,z);IN.add(g)}}
-const D1=doorway({p:V(-2.2,0,-11),d:V(-1,0,0),plaque:["CHAPTER I","The Beginning"]});
-const D2=doorway({p:V(2.2,0,-19),d:V(1,0,0),plaque:["CHAPTER II","Little Things, Big Love"]});
-const D3=doorway({p:V(-2.2,0,-27),d:V(-1,0,0),plaque:["CHAPTER III","The Best Is Yet to Come"]});
+const D1=doorway({p:V(-2.2,0,-11),d:V(-1,0,0),plaque:["CHAPTER I","Little You"]});
+const D2=doorway({p:V(2.2,0,-19),d:V(1,0,0),plaque:["CHAPTER II","The Hearts Around You"]});
+const D3=doorway({p:V(-2.2,0,-27),d:V(-1,0,0),plaque:["CHAPTER III","Two Hearts, One Story"]});
 const D4=doorway({p:V(2.2,0,-35),d:V(1,0,0),plaque:["PRIVATE CINEMA","Our Moving Memories"]});
 const D5=doorway({p:V(0,0,-47.2),d:V(0,0,-1),w:2.4,hr:3.4,plaque:["GRAND HALL","The Final Masterpiece"]});
 
@@ -1220,9 +1220,9 @@ const bar=()=>{$("#bar b").style.width=(state/7*100)+"%"};
 /* ---------- các phòng ---------- */
 const ROOMS=[
   {id:"hall",need:0,kick:"Sảnh đón",title:"Entrance Hall"},
-  {id:"g1",need:1,kick:"Chapter I",title:"The Beginning"},
-  {id:"g2",need:2,kick:"Chapter II",title:"Little Things, Big Love"},
-  {id:"g3",need:3,kick:"Chapter III",title:"The Best Is Yet to Come"},
+  {id:"g1",need:1,kick:"Chapter I",title:"Little You"},
+  {id:"g2",need:2,kick:"Chapter II",title:"The Hearts Around You"},
+  {id:"g3",need:3,kick:"Chapter III",title:"Two Hearts, One Story"},
   {id:"cin",need:4,kick:"Private Cinema",title:"Our Moving Memories"},
   {id:"gh",need:5,kick:"Grand Hall",title:"The Final Masterpiece"},
   {id:"bd",need:6,kick:"Secret Chamber",title:"Happy Birthday"}];
@@ -1232,9 +1232,9 @@ const BEATS={
   hall:[{cam:VIEW.entry,arrive(){hint("chạm để bắt đầu tham quan","kéo để nhìn xung quanh")}},
         {arrive(){placard({k:"Entrance Hall",k2:"dành riêng cho "+CONFIG.name,t:T.intro,h:"chạm để vào Hành lang Ký ức"})}}],
   back:[{cam:VIEW.entry,arrive(){placard({k:"Entrance Hall",k2:"dành riêng cho "+CONFIG.name,t:"Welcome back.",n:"Bảo tàng vẫn giữ nguyên chỗ em dừng lại lần trước.",h:"chạm để đi tiếp"})}}],
-  g1:[{cam:VIEW.g1,arrive(){placard({k:"Chapter I",k2:"03 hiện vật",t:"The Beginning",n:T.ch1,big:true})}},pb(0,"Chapter I"),pb(1,"Chapter I"),pb(2,"Chapter I")],
-  g2:[{cam:VIEW.g2,arrive(){placard({k:"Chapter II",k2:"04 hiện vật",t:"Little Things,\nBig Love",n:T.ch2,big:true})}},pb(3,"Chapter II"),pb(4,"Chapter II"),pb(5,"Chapter II"),pb(6,"Chapter II")],
-  g3:[{cam:VIEW.g3,arrive(){placard({k:"Chapter III",k2:"03 hiện vật",t:"The Best Is\nYet to Come",n:T.ch3,big:true})}},pb(7,"Chapter III"),pb(8,"Chapter III"),pb(9,"Chapter III · Centerpiece"),
+  g1:[{cam:VIEW.g1,arrive(){placard({k:"Chapter I",k2:"03 hiện vật",t:"Little You",n:T.ch1,big:true})}},pb(0,"Chapter I"),pb(1,"Chapter I"),pb(2,"Chapter I")],
+  g2:[{cam:VIEW.g2,arrive(){placard({k:"Chapter II",k2:"04 hiện vật",t:"The Hearts\nAround You",n:T.ch2,big:true})}},pb(3,"Chapter II"),pb(4,"Chapter II"),pb(5,"Chapter II"),pb(6,"Chapter II")],
+  g3:[{cam:VIEW.g3,arrive(){placard({k:"Chapter III",k2:"03 hiện vật",t:"Two Hearts,\nOne Story",n:T.ch3,big:true})}},pb(7,"Chapter III"),pb(8,"Chapter III"),pb(9,"Chapter III · Centerpiece"),
       {cam:VIEW.g3end,arrive(){placard({k:"Chapter III",k2:"Lời kết",t:T.ch3end})}}],
   cin:[{cam:VIEW.cin,arrive(){placard({k:"Private Cinema",k2:"Our Moving Memories",t:T.cinBefore,n:hasVideo?"":"Thước phim của hai đứa sẽ sớm được chiếu tại đây.",h:hasVideo?"chạm để vào ghế":"chạm để đi tiếp"})}},
        {skip:()=>!hasVideo,arrive(){startCinema()}},
