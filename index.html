@@ -1290,9 +1290,12 @@ function applyProgress(){DOORS.forEach(o=>{if(!o.leaves.length){o.lit=o.litK=1}}
 
 /* ---------- phòng chiếu ---------- */
 let hasVideo=false,vtex=null,cinOn=false,cinK=0,cinT=0;
-(function(){if(!CONFIG.videoUrl)return;const src=CONFIG.videoUrl,tries=/\.[a-z0-9]{3,4}$/i.test(src)?[src]:["mp4","webm","mov","MP4","MOV"].map(e=>src+"."+e);let i=0,done=false;
-  const bad=()=>{if(done)return;i++;if(i<tries.length)vid.src=tries[i];else{done=true;vid.removeAttribute("src")}};
-  vid.addEventListener("loadedmetadata",()=>{if(done)return;done=true;hasVideo=true;const a=vid.videoWidth/vid.videoHeight||16/9;let w=SCR_W,h=w/a;if(h>SCR_H){h=SCR_H;w=h*a}vidScale=[w/SCR_W,h/SCR_H]});
+(function(){if(!CONFIG.videoUrl)return;const src=CONFIG.videoUrl,exact=/\.[a-z0-9]{3,4}$/i.test(src),tries=exact?[src]:["mp4","webm","mov","MP4","MOV"].map(e=>src+"."+e);let i=0,done=false;
+  /* iPhone thường không tải trước thông tin video, nên khi đã ghi rõ tên file thì coi như có video; chỉ bỏ khi file lỗi */
+  if(exact)hasVideo=true;
+  const bad=()=>{if(done)return;i++;if(i<tries.length)vid.src=tries[i];else{done=true;hasVideo=false;vid.removeAttribute("src")}};
+  vid.addEventListener("loadedmetadata",()=>{if(done)return;done=true;hasVideo=true;const a=vid.videoWidth/vid.videoHeight||16/9;let w=SCR_W,h=w/a;if(h>SCR_H){h=SCR_H;w=h*a}vidScale=[w/SCR_W,h/SCR_H];
+    if(vtex&&screenMat.map===vtex)screen.scale.set(vidScale[0],vidScale[1],1)});
   vid.addEventListener("error",bad);vid.src=tries[0]})();
 function cinBtns(){$("#cPlay").innerHTML=vid.paused?icons.play:icons.pause;$("#cPlay").setAttribute("aria-label",vid.paused?"Phát video":"Tạm dừng")}
 function startCinema(){mode="cinema";cinOn=true;$("#cinUI").classList.add("on");cinBtns();cinT=.45;hint("Bấm ▶ để bắt đầu chiếu")}
@@ -1332,8 +1335,9 @@ async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").class
   const hint=x=>{if(mode==="blow")$("#blowHint").textContent=x};
   const tapLater=setTimeout(()=>{if(mode==="blow"&&!blowTap){blowTap=true;hint("Thổi mạnh vào micro, hoặc chạm vào màn hình nhé")}},10000);
   if(micPerm!=="ok"||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){clearTimeout(tapLater);return blowFallback()} /* chỉ dùng micro khi đã cho phép từ đầu, không hỏi giữa chừng */
-  try{const stream=await navigator.mediaDevices.getUserMedia(MIC_OPTS);
-    if(mode!=="blow"){stream.getTracks().forEach(t=>t.stop());return}
+  try{const stream=await getMic();
+    if(!stream){clearTimeout(tapLater);return blowFallback()}
+    if(mode!=="blow"){stream.getTracks().forEach(t=>t.enabled=false);return}
     audioCtx();if(AC.state!=="running")await resumeT(600);
     const src=AC.createMediaStreamSource(stream),an=AC.createAnalyser(),mute=AC.createGain();an.fftSize=1024;an.smoothingTimeConstant=0;mute.gain.value=0;
     src.connect(an);an.connect(mute);mute.connect(AC.destination); /* Safari chỉ xử lý nút có nối ra loa */
@@ -1356,8 +1360,17 @@ async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").class
       mic.timer=requestAnimationFrame(tick)}catch(e){clearTimeout(tapLater);stopMic();blowFallback()}};
     mic.timer=requestAnimationFrame(tick);
   }catch(e){clearTimeout(tapLater);if(mode==="blow")blowFallback()}}
-function stopMic(){if(!mic)return;cancelAnimationFrame(mic.timer);try{mic.src.disconnect();mic.an.disconnect();mic.mute.disconnect()}catch(e){}mic.stream.getTracks().forEach(t=>t.stop());mic=null}
-async function blowOut(){if(mode!=="blow")return;mode="blown";busy=true;stopMic();blowTap=false;blowLv=0;$("#blowUI").classList.remove("on");
+/* iPhone hỏi lại quyền nếu luồng micro đã bị tắt hẳn, nên giữ nguyên luồng xin được lúc đầu (chỉ tạm ngắt) và dùng lại khi thổi nến */
+const micLive=()=>!!(micStream&&micStream.getAudioTracks().some(t=>t.readyState==="live"));
+async function getMic(){
+  if(micLive()){micStream.getTracks().forEach(t=>t.enabled=true);return micStream}
+  /* luồng cũ đã mất (ví dụ em chuyển sang app khác): chỉ xin lại khi trình duyệt chắc chắn không hỏi lại */
+  let st="prompt";try{st=(await navigator.permissions.query({name:"microphone"})).state}catch(e){}
+  if(st!=="granted")return null;
+  try{micStream=await navigator.mediaDevices.getUserMedia(MIC_OPTS);return micStream}catch(e){return null}}
+function stopMic(done){if(mic){cancelAnimationFrame(mic.timer);try{mic.src.disconnect();mic.an.disconnect();mic.mute.disconnect()}catch(e){}mic=null}
+  if(micStream)micStream.getTracks().forEach(t=>{if(done)t.stop();else t.enabled=false});if(done)micStream=null}
+async function blowOut(){if(mode!=="blow")return;mode="blown";busy=true;stopMic(true);blowTap=false;blowLv=0;$("#blowUI").classList.remove("on");
   candles.forEach((c,i)=>setTimeout(()=>{if(c.on){c.on=0;puff(c)}},i*70));beep(240,.5,"triangle",.025);
   await wait(2600);if(mode!=="blown")return;setDuck(1);
   busy=false;openLetter(false)}
@@ -1408,7 +1421,7 @@ $("#pad").addEventListener("click",e=>{e.stopPropagation();const b=e.target.clos
 
 /* ---------- tới cửa, mở cửa ---------- */
 let doorT=0,doorK=0,inside=0,insideT=0,hangT=1,hangK=1;
-let prepOn=false,micPerm="ask"; /* ask | ok | no */
+let prepOn=false,micPerm="ask",micStream=null; /* ask | ok | no */
 function showPrep(){prepOn=true;$("#prep").classList.add("on")}
 function endPrep(){prepOn=false;$("#prep").classList.remove("on");$("#outHint").classList.add("on")}
 const MIC_OPTS={audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}};
@@ -1417,7 +1430,7 @@ $("#prepSkip").addEventListener("click",()=>{unlockAudio();micPerm="no";endPrep(
 $("#prepGo").addEventListener("click",async()=>{const go=$("#prepGo");
   if($("#prep").classList.contains("done")){endPrep();return}
   unlockAudio();try{audioCtx()}catch(e){}go.disabled=true;go.textContent="Đang chờ cấp quyền…";
-  let ok=false;try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const st=await navigator.mediaDevices.getUserMedia(MIC_OPTS);st.getTracks().forEach(t=>t.stop());ok=true}}catch(e){}
+  let ok=false;try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){micStream=await navigator.mediaDevices.getUserMedia(MIC_OPTS);micStream.getTracks().forEach(t=>t.enabled=false);ok=true}}catch(e){}
   micPerm=ok?"ok":"no";go.disabled=false;$("#prep").classList.add("done");
   $("#prepMsg").textContent=ok?"Đã cấp quyền truy cập.":"Chưa cấp được quyền micro. Trang web vẫn hoạt động bình thường.";
   go.textContent="Tiếp tục";if(ok)setTimeout(()=>{if(prepOn)endPrep()},1400)});
