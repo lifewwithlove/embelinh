@@ -1300,8 +1300,16 @@ let hasVideo=false,vtex=null,cinOn=false,cinK=0,cinT=0;
 function cinBtns(){$("#cPlay").innerHTML=vid.paused?icons.play:icons.pause;$("#cPlay").setAttribute("aria-label",vid.paused?"Phát video":"Tạm dừng")}
 function startCinema(){mode="cinema";cinOn=true;$("#cinUI").classList.add("on");cinBtns();cinT=.45;hint("Bấm ▶ để bắt đầu chiếu")}
 function stopCinema(){cinOn=false;vid.pause();$("#cinUI").classList.remove("on");cinT=0;screenMat.map=posterTex2;screen.scale.set(1,1,1);if(mode==="cinema")mode="tour"}
-function cinPlay(){hintEl.classList.remove("on");if(!vtex){vtex=new THREE.VideoTexture(vid);vtex.colorSpace=THREE.SRGBColorSpace}screenMat.map=vtex;screen.scale.set(vidScale[0],vidScale[1],1);vid.muted=muted;setTrack(null);
-  vid.play().then(()=>{cinT=1;cinBtns()}).catch(()=>cinBtns())}
+/* iPhone đôi khi từ chối phát video. Mỗi lần bấm ▶ lại thử một cách an toàn hơn:
+   lần 2 nhả micro đang giữ (phòng khi iPhone không cho phát lúc micro mở) và tải lại video, lần 3 phát không tiếng để chắc chắn có hình. */
+let vidFails=0;
+function cinPlay(){hintEl.classList.remove("on");setTrack(null);
+  if(vidFails>=1){if(micStream)stopMic(true);try{if(vid.readyState<2)vid.load()}catch(e){}}
+  vid.muted=vidFails>=2?true:muted;
+  const p=vid.play();
+  Promise.resolve(p).then(()=>{if(!vtex){vtex=new THREE.VideoTexture(vid);vtex.colorSpace=THREE.SRGBColorSpace}screenMat.map=vtex;screen.scale.set(vidScale[0],vidScale[1],1);
+    cinT=1;cinBtns();if(vid.muted&&!muted)toast("Chạm vào màn hình để bật tiếng nhé");vidFails=0})
+   .catch(err=>{vidFails++;cinBtns();toast("Video chưa chạy được"+(err&&err.name?" ("+err.name+")":"")+". Em bấm ▶ lần nữa nhé.")})}
 $("#cPlay").addEventListener("click",e=>{e.stopPropagation();if(vid.paused)cinPlay();else{vid.pause();cinT=.6;cinBtns()}});
 $("#cRe").addEventListener("click",e=>{e.stopPropagation();vid.currentTime=0;cinPlay()});
 $("#cFull").addEventListener("click",e=>{e.stopPropagation();if(vid.paused)cinPlay();vid.controls=true;
@@ -1446,7 +1454,8 @@ async function openMuseum(){
 
 /* ---------- chạm + kéo ---------- */
 const look={yaw:0,pitch:0};let pDown=false,lx=0,ly=0,moved=0;
-addEventListener("pointerdown",e=>{if(mapOn||prepOn||e.target.closest("button,input,.paper,#lockUI,#map,#prep"))return;unlockAudio();if(room==="bd")audioCtx();
+addEventListener("pointerdown",e=>{if(cinOn&&vid.muted&&!muted&&!vid.paused)vid.muted=false; /* bật tiếng video nếu phải phát không tiếng */
+  if(mapOn||prepOn||e.target.closest("button,input,.paper,#lockUI,#map,#prep"))return;unlockAudio();if(room==="bd")audioCtx();
   if(mode==="portrait"){
     if(!portraitDrag&&!portraitSettling&&e.isPrimary&&e.button===0){
       portraitDrag={id:e.pointerId,x:e.clientX,angle:portraitTarget};
