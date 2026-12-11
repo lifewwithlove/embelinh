@@ -290,7 +290,7 @@ import {createGrandHallPortrait} from "./grand-hall-portrait.js";
 
 /* ======= CHỈNH NỘI DUNG Ở ĐÂY ======= */
 const CONFIG = {
-  name: "Em",
+  name: "em bé Linh",
   musicTour: "Van-Vat-Nhu-Muon-Ta-Ben-Nhau.mp3", // nhạc phòng 00–03 (sảnh → Chapter III)
   musicUrl: "music.mp3",                  // nhạc phòng 05–06 (Grand Hall → phòng bí mật). Phòng 04 chiếu phim: tắt nhạc
   videoUrl: "vid-chuan.mp4",              // video phòng chiếu (04). Để trống "" = màn chờ
@@ -298,16 +298,16 @@ const CONFIG = {
   // 10 ảnh: chép ảnh vào assets/photos/ đặt tên photo-01 ... photo-10 (.jpg/.jpeg/.png/.webp đều được)
   // caption = dòng chữ trên thẻ hiện vật (thay bằng kỷ niệm của hai người), note = dòng nhỏ bên dưới
   photos: [
-    {src:"assets/photos/photo-01", caption:"Đôi ta như thể con tằm,\nCùng ăn một lá, cùng nằm một nong.", note:""},
-    {src:"assets/photos/photo-02", caption:"Mình về mình nhớ ta chăng,\nTa về ta nhớ hàm răng mình cười.", note:""},
-    {src:"assets/photos/photo-03", caption:"Qua đình ngả nón trông đình,\nĐình bao nhiêu ngói thương mình bấy nhiêu.", note:""},
-    {src:"assets/photos/photo-04", caption:"Râu tôm nấu với ruột bầu,\nChồng chan vợ húp, gật đầu khen ngon.", note:""},
-    {src:"assets/photos/photo-05", caption:"Chúc em mạnh khỏe an khang,\nĂn no ngủ kỹ, lại càng thêm xinh.", note:""},
-    {src:"assets/photos/photo-06", caption:"Đi đâu chân cứng đá mềm,\nĐường xa có gió, có đêm trăng rằm.", note:""},
-    {src:"assets/photos/photo-07", caption:"Chúc em như lá dâu non,\nCàng xuân càng thắm, càng tròn càng tươi.", note:""},
-    {src:"assets/photos/photo-08", caption:"Yêu nhau tam tứ núi cũng trèo,\nThất bát sông cũng lội, tam thập lục đèo cũng qua.", note:""},
-    {src:"assets/photos/photo-09", caption:"Thuyền về có nhớ bến chăng,\nBến thì một dạ khăng khăng đợi thuyền.", note:""},
-    {src:"assets/photos/photo-10", caption:"Tình mình như sợi tơ tằm,\nSe thành chỉ thắm, trăm năm buộc lòng.", note:""}
+    {src:"assets/photos/photo-01", caption:"", note:""},
+    {src:"assets/photos/photo-02", caption:"", note:""},
+    {src:"assets/photos/photo-03", caption:"", note:""},
+    {src:"assets/photos/photo-04", caption:"", note:""},
+    {src:"assets/photos/photo-05", caption:"", note:""},
+    {src:"assets/photos/photo-06", caption:"", note:""},
+    {src:"assets/photos/photo-07", caption:"", note:""},
+    {src:"assets/photos/photo-08", caption:"", note:""},
+    {src:"assets/photos/photo-09", caption:"", note:""},
+    {src:"assets/photos/photo-10", caption:"", note:""}
   ],
   text: {
     intro: "Some stories are too beautiful to be forgotten.\nWelcome to a place where our memories live forever.",
@@ -322,7 +322,6 @@ const CONFIG = {
     bdayTitle: "HAPPY BIRTHDAY, MY LOVE!",
     bdaySub: "Today, tomorrow, and in every chapter yet to come."
   },
-  birthdayMessage: "Chúc em tuổi mới thật nhiều niềm vui, luôn khỏe mạnh và luôn được yêu thương.",
   letter: ["Gửi em,","Anh không giỏi nói những lời hoa mỹ, nên anh viết ra đây. Cảm ơn em vì đã ở bên anh qua những ngày vui lẫn những ngày mệt.","Tuổi mới, anh mong em luôn khỏe, luôn cười, và luôn biết rằng có một người lúc nào cũng đứng về phía em.","Sinh nhật vui vẻ nhé."],
   sign: "Anh của em"
 };
@@ -1308,7 +1307,7 @@ function cinPlay(){hintEl.classList.remove("on");setTrack(null);
   const p=vid.play();
   Promise.resolve(p).then(()=>{if(!vtex){vtex=new THREE.VideoTexture(vid);vtex.colorSpace=THREE.SRGBColorSpace}screenMat.map=vtex;screen.scale.set(vidScale[0],vidScale[1],1);
     cinT=1;cinBtns();if(vid.muted&&!muted)toast("Chạm vào màn hình để bật tiếng nhé");vidFails=0})
-   .catch(err=>{vidFails++;cinBtns();toast("Video chưa chạy được"+(err&&err.name?" ("+err.name+")":"")+". Em bấm ▶ lần nữa nhé.")})}
+   .catch(err=>{vidFails++;cinBtns();toast("Video chưa chạy được. Em bấm ▶ lần nữa nhé.")})}
 $("#cPlay").addEventListener("click",e=>{e.stopPropagation();if(vid.paused)cinPlay();else{vid.pause();cinT=.6;cinBtns()}});
 $("#cRe").addEventListener("click",e=>{e.stopPropagation();vid.currentTime=0;cinPlay()});
 $("#cFull").addEventListener("click",e=>{e.stopPropagation();if(vid.paused)cinPlay();vid.controls=true;
@@ -1326,7 +1325,7 @@ async function reveal(){busy=true;$("#bday").classList.remove("on");cakeT=cakeK=
   await wait(250);bdT=1;beep(523,.6,"sine",.03);await wait(900);cakeT=1;beep(392,1.6,"sine",.03);await wait(2400);
   nightT=1;for(const c of candles){c.on=1;beep(1046+Math.random()*500,.3,"sine",.035);await wait(300)}
   petalT=1;await wait(600);$("#bday").classList.add("on");await wait(1100);
-  placard({k:"Secret Chamber",k2:"dành riêng cho "+CONFIG.name,t:CONFIG.birthdayMessage,h:"chạm để ước"});busy=false}
+  hint("chạm để ước");busy=false}
 const WISH_S=15;
 async function startWish(){busy=true;mode="wish";hideUI();$("#bday").classList.remove("on"); /* để lộ rõ ngọn nến */
   const ring=$("#wishRing");ring.style.transition="none";ring.style.strokeDashoffset="0";ring.getBoundingClientRect();
