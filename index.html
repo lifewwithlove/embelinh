@@ -270,7 +270,8 @@ import {createGrandHallPortrait} from "./grand-hall-portrait.js";
 /* ======= CHỈNH NỘI DUNG Ở ĐÂY ======= */
 const CONFIG = {
   name: "Em",
-  musicUrl: "music.mp3",                  // nhạc nền, bắt đầu khi vào Chapter I
+  musicTour: "Van-Vat-Nhu-Muon-Ta-Ben-Nhau.mp3", // nhạc phòng 00–03 (sảnh → Chapter III)
+  musicUrl: "music.mp3",                  // nhạc phòng 05–06 (Grand Hall → phòng bí mật). Phòng 04 chiếu phim: tắt nhạc
   videoUrl: "assets/video/memories",      // phòng chiếu: tự thử .mp4 / .webm / .mov. Không có file = màn chờ
   puzzleImage: "./grand hall.jpg",       // ảnh cho tác phẩm phối cảnh. Trống = ảnh kỷ niệm hình trái tim
   // 10 ảnh: chép ảnh vào assets/photos/ đặt tên photo-01 ... photo-10 (.jpg/.jpeg/.png/.webp đều được)
@@ -1147,20 +1148,34 @@ const VIEW={
 };
 
 /* ---------- âm thanh ---------- */
-const music=new Audio(CONFIG.musicUrl);music.loop=true;music.preload="auto";
-let muted=false,audioUnlocked=false,fadeT=null,AC=null;
+let muted=false,AC=null;
 const icons={on:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="3"/><circle cx="17.5" cy="16" r="3"/></svg>',
   off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="3"/><path d="M3 3l18 18"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5l13 7.5-13 7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
   lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
 const mute=$("#mute"),vid=$("#vid");mute.innerHTML=icons.on;
-function unlockAudio(){if(audioUnlocked)return;audioUnlocked=true;music.muted=true;const p=music.play();if(p)p.then(()=>{music.pause();music.currentTime=0;music.muted=muted}).catch(()=>{music.muted=muted})}
-let wantMusic=false;
-function playMusic(){wantMusic=true;if(!music.paused)return;music.volume=0;music.muted=muted;music.play().catch(()=>{});clearInterval(fadeT);
-  fadeT=setInterval(()=>{music.volume=Math.min(1,music.volume+.04);if(music.volume>=1)clearInterval(fadeT)},90)}
-function pauseMusic(){clearInterval(fadeT);music.pause()}
-mute.addEventListener("click",e=>{e.stopPropagation();muted=!muted;mute.innerHTML=muted?icons.off:icons.on;music.muted=muted;vid.muted=muted});
+/* Nhạc theo phòng: a = musicTour (00–03), b = musicUrl (05–06), null = im lặng (04 có video).
+   Đổi bài: bài cũ nhỏ dần, bài mới to dần. iPhone không cho chỉnh âm lượng nên đổi ngay. */
+const TR={a:new Audio(CONFIG.musicTour),b:new Audio(CONFIG.musicUrl)};
+const volRO=(()=>{const t=new Audio();t.volume=.5;return Math.abs(t.volume-.5)>.01})();
+for(const k in TR){const a=TR[k];a.loop=true;a.preload=k==="a"?"auto":"metadata";if(!volRO)a.volume=0}
+let want=null,duck=1;
+function startTr(a){if(a._pend||Date.now()<(a._retry||0))return;a._pend=1;a.muted=muted;const p=a.play();
+  if(p)p.then(()=>{a._pend=0;const k=a===TR.a?"a":"b";if(!(k===want&&duck>0))a.pause()}).catch(()=>{a._pend=0;a._retry=Date.now()+1500});else a._pend=0}
+function unlockAudio(){for(const k in TR){const a=TR[k];
+  if(k===want&&duck>0){a._retry=0;if(a.paused)startTr(a)}
+  else if(!a._ok&&!a._pend){a._ok=1;a._pend=1;a.muted=true;const p=a.play();
+    if(p)p.then(()=>{a._pend=0;a.muted=muted;if(!(k===want&&duck>0))a.pause()}).catch(()=>{a._pend=0;a._ok=0;a.muted=muted});else a._pend=0}}}
+function setTrack(k){if(k===want)return;want=k;if(k==="b"&&TR.b.paused&&!TR.b._pend)try{TR.b.currentTime=0}catch(e){}}
+const trackFor=id=>id==="cin"?(hasVideo?null:"a"):id==="gh"||id==="bd"?"b":id==="back"?(state>=5?"b":"a"):"a";
+function setDuck(v){duck=v}
+function hushAll(){duck=0;for(const k in TR){const a=TR[k];a.pause();if(!volRO)a.volume=0}} /* tắt ngay, để micro chỉ nghe hơi thổi */
+setInterval(()=>{for(const k in TR){const a=TR[k],tgt=k===want?duck:0;
+  if(tgt>0&&a.paused)startTr(a);
+  if(!volRO){const v=a.volume;if(Math.abs(tgt-v)>.001)a.volume=Math.max(0,Math.min(1,v+Math.sign(tgt-v)*Math.min(.025,Math.abs(tgt-v))))}
+  if(tgt===0&&!a.paused&&(volRO||a.volume<=.02)){a.pause();if(!volRO)a.volume=0}}},60);
+mute.addEventListener("click",e=>{e.stopPropagation();muted=!muted;mute.innerHTML=muted?icons.off:icons.on;for(const k in TR)TR[k].muted=muted;vid.muted=muted});
 function beep(f,d=.07,type="sine",v=.06,when=0){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
   const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);
   g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
@@ -1194,9 +1209,9 @@ const BEATS={
   hall:[{cam:VIEW.entry,arrive(){hint("chạm để bắt đầu tham quan","kéo để nhìn xung quanh")}},
         {arrive(){placard({k:"Entrance Hall",k2:"dành riêng cho "+CONFIG.name,t:T.intro,h:"chạm để vào Hành lang Ký ức"})}}],
   back:[{cam:VIEW.entry,arrive(){placard({k:"Entrance Hall",k2:"dành riêng cho "+CONFIG.name,t:"Welcome back.",n:"Bảo tàng vẫn giữ nguyên chỗ em dừng lại lần trước.",h:"chạm để đi tiếp"})}}],
-  g1:[{cam:VIEW.g1,arrive(){playMusic();placard({k:"Chapter I",k2:"03 hiện vật",t:"The Beginning",n:T.ch1,big:true})}},pb(0,"Chapter I"),pb(1,"Chapter I"),pb(2,"Chapter I")],
-  g2:[{cam:VIEW.g2,arrive(){playMusic();placard({k:"Chapter II",k2:"04 hiện vật",t:"Little Things,\nBig Love",n:T.ch2,big:true})}},pb(3,"Chapter II"),pb(4,"Chapter II"),pb(5,"Chapter II"),pb(6,"Chapter II")],
-  g3:[{cam:VIEW.g3,arrive(){playMusic();placard({k:"Chapter III",k2:"03 hiện vật",t:"The Best Is\nYet to Come",n:T.ch3,big:true})}},pb(7,"Chapter III"),pb(8,"Chapter III"),pb(9,"Chapter III · Centerpiece"),
+  g1:[{cam:VIEW.g1,arrive(){placard({k:"Chapter I",k2:"03 hiện vật",t:"The Beginning",n:T.ch1,big:true})}},pb(0,"Chapter I"),pb(1,"Chapter I"),pb(2,"Chapter I")],
+  g2:[{cam:VIEW.g2,arrive(){placard({k:"Chapter II",k2:"04 hiện vật",t:"Little Things,\nBig Love",n:T.ch2,big:true})}},pb(3,"Chapter II"),pb(4,"Chapter II"),pb(5,"Chapter II"),pb(6,"Chapter II")],
+  g3:[{cam:VIEW.g3,arrive(){placard({k:"Chapter III",k2:"03 hiện vật",t:"The Best Is\nYet to Come",n:T.ch3,big:true})}},pb(7,"Chapter III"),pb(8,"Chapter III"),pb(9,"Chapter III · Centerpiece"),
       {cam:VIEW.g3end,arrive(){placard({k:"Chapter III",k2:"Lời kết",t:T.ch3end})}}],
   cin:[{cam:VIEW.cin,arrive(){placard({k:"Private Cinema",k2:"Our Moving Memories",t:T.cinBefore,n:hasVideo?"":"Thước phim của hai đứa sẽ sớm được chiếu tại đây.",h:hasVideo?"chạm để vào ghế":"chạm để đi tiếp"})}},
        {skip:()=>!hasVideo,arrive(){startCinema()}},
@@ -1226,7 +1241,7 @@ function travel(from,to,c){let pts;
   return walkTo(c,pts)}
 function stopModes(){stopWish();if(mode==="portrait")endPortrait();if(mode==="cinema"||cinOn)stopCinema();if(mode==="letter")$("#letter").classList.remove("on");
   $("#endUI").classList.remove("on");if(room==="bd"){$("#bday").classList.remove("on");petalT=0;nightT=0}mode="tour"}
-async function enter(id){busy=true;hideUI();stopModes();look.yaw=look.pitch=0;const B=BEATS[id];room=id;bi=0;curCam=B[0].cam;
+async function enter(id){busy=true;hideUI();stopModes();setTrack(trackFor(id));look.yaw=look.pitch=0;const B=BEATS[id];room=id;bi=0;curCam=B[0].cam;
   await travel(here,id,curCam());here=id==="back"?"hall":id;busy=false;B[0].arrive()}
 async function nextBeat(){const B=BEATS[room];let j=bi+1;while(j<B.length&&B[j].skip&&B[j].skip())j++;
   if(j>=B.length)return finishRoom();
@@ -1237,7 +1252,7 @@ async function finishRoom(){
   if(room==="bd"){showEnd();return}
   if(room==="gh")return enter("bd");
   return toDoor(r+1)}
-async function toDoor(k){busy=true;hideUI();stopModes();pendK=k;const D=DOORPOS[k];curCam=()=>VIEW.cor(k);
+async function toDoor(k){busy=true;hideUI();stopModes();pendK=k;{const t=trackFor(ROOMS[k].id);if(t)setTrack(t)}const D=DOORPOS[k];curCam=()=>VIEW.cor(k);
   await travel(here,"cor",curCam());here="cor";room=null;
   if(D.o.open<1){D.o.lit=1;chime();await wait(900);D.o.open=1;beep(196,.6,"sine",.04);beep(294,.7,"sine",.03,.18);await wait(1000)}
   busy=false;const R=ROOMS[k];placard({k:"Memory Corridor",k2:"Phòng "+pad2(k)+" / 05",t:R.kick+" · "+R.title,h:"chạm để vào phòng"})}
@@ -1256,8 +1271,8 @@ let hasVideo=false,vtex=null,cinOn=false,cinK=0,cinT=0;
   vid.addEventListener("error",bad);vid.src=tries[0]})();
 function cinBtns(){$("#cPlay").innerHTML=vid.paused?icons.play:icons.pause;$("#cPlay").setAttribute("aria-label",vid.paused?"Phát video":"Tạm dừng")}
 function startCinema(){mode="cinema";cinOn=true;$("#cinUI").classList.add("on");cinBtns();cinT=.45;hint("Bấm ▶ để bắt đầu chiếu")}
-function stopCinema(){cinOn=false;vid.pause();$("#cinUI").classList.remove("on");cinT=0;screenMat.map=posterTex2;if(mode==="cinema")mode="tour";if(wantMusic)playMusic()}
-function cinPlay(){hintEl.classList.remove("on");if(!vtex){vtex=new THREE.VideoTexture(vid);vtex.colorSpace=THREE.SRGBColorSpace}screenMat.map=vtex;vid.muted=muted;pauseMusic();
+function stopCinema(){cinOn=false;vid.pause();$("#cinUI").classList.remove("on");cinT=0;screenMat.map=posterTex2;if(mode==="cinema")mode="tour"}
+function cinPlay(){hintEl.classList.remove("on");if(!vtex){vtex=new THREE.VideoTexture(vid);vtex.colorSpace=THREE.SRGBColorSpace}screenMat.map=vtex;vid.muted=muted;setTrack(null);
   vid.play().then(()=>{cinT=1;cinBtns()}).catch(()=>cinBtns())}
 $("#cPlay").addEventListener("click",e=>{e.stopPropagation();if(vid.paused)cinPlay();else{vid.pause();cinT=.6;cinBtns()}});
 $("#cRe").addEventListener("click",e=>{e.stopPropagation();vid.currentTime=0;cinPlay()});
@@ -1280,18 +1295,15 @@ async function reveal(){busy=true;$("#bday").classList.remove("on");cakeT=cakeK=
 const WISH_S=15;
 async function startWish(){busy=true;mode="wish";hideUI();$("#bday").classList.remove("on"); /* để lộ rõ ngọn nến */
   const ring=$("#wishRing");ring.style.transition="none";ring.style.strokeDashoffset="0";ring.getBoundingClientRect();
-  $("#wish").classList.add("on");duckMusic(.25);
+  $("#wish").classList.add("on");setDuck(.25);
   requestAnimationFrame(()=>{ring.style.transition=`stroke-dashoffset ${WISH_S}s linear`;ring.style.strokeDashoffset="138.2"});
   await wait(WISH_S*1000);if(mode!=="wish")return;
   $("#wish").classList.remove("on");await wait(500);if(mode!=="wish")return;startBlow()}
-function duckMusic(v){clearInterval(fadeT);const to=v;fadeT=setInterval(()=>{const before=music.volume;music.volume=Math.max(0,Math.min(1,music.volume+(to>music.volume?.03:-.03)));
-    if(music.volume===before&&Math.abs(before-to)>=.035){clearInterval(fadeT);if(to===0)music.pause();return} /* iOS: volume chỉ đọc */
-    if(Math.abs(music.volume-to)<.035){music.volume=to;clearInterval(fadeT);if(to===0)music.pause()}},60)}
 function blowFallback(msg){blowTap=true;$("#blowUI").classList.add("tap");$("#blowHint").textContent=msg||"Chạm vào màn hình để thổi nến nhé"}
 function audioCtx(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=="running")try{AC.resume()}catch(e){}return AC}
 const resumeT=ms=>Promise.race([AC.resume().catch(()=>{}),wait(ms)]);
 async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").classList.remove("tap");$("#blowHint").textContent="Thổi nhẹ vào micro điện thoại nhé";$("#blowLvl").style.width="0";
-  $("#blowUI").classList.add("on");beep(660,.25,"sine",.03);clearInterval(fadeT);music.pause(); /* tắt hẳn nhạc để micro chỉ nghe hơi thổi */
+  $("#blowUI").classList.add("on");beep(660,.25,"sine",.03);hushAll();
   const hint=x=>{if(mode==="blow")$("#blowHint").textContent=x};
   const tapLater=setTimeout(()=>{if(mode==="blow"&&!blowTap){blowTap=true;hint("Thổi mạnh vào micro, hoặc chạm vào màn hình nhé")}},10000);
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){clearTimeout(tapLater);return blowFallback()}
@@ -1322,9 +1334,9 @@ async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").class
 function stopMic(){if(!mic)return;cancelAnimationFrame(mic.timer);try{mic.src.disconnect();mic.an.disconnect();mic.mute.disconnect()}catch(e){}mic.stream.getTracks().forEach(t=>t.stop());mic=null}
 async function blowOut(){if(mode!=="blow")return;mode="blown";busy=true;stopMic();blowTap=false;blowLv=0;$("#blowUI").classList.remove("on");
   candles.forEach((c,i)=>setTimeout(()=>{if(c.on){c.on=0;puff(c)}},i*70));beep(240,.5,"triangle",.025);
-  await wait(2600);if(mode!=="blown")return;if(wantMusic&&!muted){music.volume=0;music.play().catch(()=>{});duckMusic(1)}
+  await wait(2600);if(mode!=="blown")return;setDuck(1);
   busy=false;openLetter(false)}
-function stopWish(){if(mode==="wish"||mode==="blow"||mode==="blown"){stopMic();blowLv=0;blowTap=false;$("#wish").classList.remove("on");$("#blowUI").classList.remove("on");if(wantMusic&&!muted&&music.paused){music.play().catch(()=>{})}duckMusic(1)}}
+function stopWish(){if(mode==="wish"||mode==="blow"||mode==="blown"){stopMic();blowLv=0;blowTap=false;$("#wish").classList.remove("on");$("#blowUI").classList.remove("on");setDuck(1)}}
 let letterBack=false;
 function openLetter(back){letterBack=back;mode="letter";hideUI();$("#letter").classList.add("on");$("#paper").scrollTop=0}
 function closeLetter(){$("#letter").classList.remove("on");mode="tour";if(letterBack){mode="end";return}nextBeat()}
@@ -1378,7 +1390,7 @@ async function approachDoor(){if(stage!=="out"||busy)return;busy=true;stage="doo
 async function openMuseum(){
   busy=true;stage="in";hangT=0;$("#outHint").classList.remove("on");lockUI.classList.add("gone");doorT=1;
   await wait(900);insideT=1;
-  const first=state>0?"back":"hall";room=first;bi=0;curCam=BEATS[first][0].cam;
+  const first=state>0?"back":"hall";room=first;setTrack(trackFor(first));bi=0;curCam=BEATS[first][0].cam;
   await flyTo(curCam(),4.4,{via:[V(0,1.5,Math.max(cam.pos.z*.5,4)),V(0,1.64,2.3),V(0,1.68,.35)]});
   here="hall";locked=false;topEl.classList.add("on");busy=false;BEATS[first][0].arrive()}
 
