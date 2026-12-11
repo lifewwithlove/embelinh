@@ -41,6 +41,20 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 #outHint.on{opacity:1;animation:breathe 2.6s ease-in-out infinite}
 #outHint small{display:block;margin-top:6px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#bcd0f5}
 
+/* màn chuẩn bị: xin quyền micro trước khi vào */
+#prep{position:fixed;inset:0;z-index:22;display:grid;place-items:center;padding:24px;background:rgba(6,10,26,.38);opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
+#prep.on{opacity:1;visibility:visible;transition:opacity .7s}
+#prep .card{width:min(86vw,340px);padding:24px 22px 18px;border-radius:14px;text-align:center;background:rgba(250,246,238,.95);border:1px solid rgba(199,167,119,.7);box-shadow:0 18px 50px rgba(0,0,0,.4)}
+#prep .ic{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:rgba(199,167,119,.16);color:#94724a}
+#prep .ic svg{width:22px;height:22px}
+#prep h2{margin:0;font:600 clamp(26px,7.4vw,34px)/1.12 "Cormorant Garamond",serif;color:#94724a}
+#prep p{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--esp)}
+#prep p.sm{font-size:11.5px;opacity:.8}
+#prep .go{display:block;width:100%;margin:18px 0 0;padding:12px 16px;border:0;border-radius:999px;font-family:inherit;font-weight:600;font-size:14px;letter-spacing:.03em;color:#fff;background:#b08a58;cursor:pointer}
+#prep .go:disabled{opacity:.6}
+#prep .skip{margin:10px 0 0;padding:6px;border:0;background:none;font:inherit;font-size:12px;color:#94724a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#prep.done .skip{display:none}
+
 /* khoá cửa điện tử */
 #lockUI{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:column;align-items:center;gap:9px;pointer-events:none;
   padding:46px 16px calc(14px + env(safe-area-inset-bottom));
@@ -219,6 +233,14 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
   <button class="ib" id="mute" aria-label="Tắt/bật nhạc"></button>
 </div>
 
+<div id="prep" role="dialog" aria-label="Chuẩn bị trước khi vào bảo tàng"><div class="card">
+  <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></div>
+  <h2>Trước khi vào bảo tàng</h2>
+  <p id="prepMsg">Ở căn phòng cuối cùng, em sẽ thổi nến qua micro điện thoại. Cho phép micro ngay bây giờ để lúc đó không bị gián đoạn nhé.</p>
+  <p class="sm">Nhớ bật âm lượng và tắt chế độ im lặng để nghe nhạc nha.</p>
+  <button class="go" id="prepGo">Cho phép micro</button>
+  <button class="skip" id="prepSkip">Để sau, lúc thổi nến em chạm màn hình</button>
+</div></div>
 <div id="outHint">Chạm vào màn hình để bước tới cửa<small>The Museum of Us</small></div>
 
 <div id="lockUI" class="gone" role="dialog" aria-label="Nhập mật khẩu">
@@ -317,9 +339,10 @@ const pad2=n=>String(n).padStart(2,"0");
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const T=CONFIG.text,PH=CONFIG.photos;
 const SKEY="museumOfUs.progress";
-if(/[?&]reset\b/.test(location.search)){try{localStorage.removeItem(SKEY);sessionStorage.clear()}catch(e){}}
-let state=0;try{state=clamp(parseInt(localStorage.getItem(SKEY))||0,0,7)}catch(e){}
-const save=()=>{try{localStorage.setItem(SKEY,String(state))}catch(e){}};
+/* Mỗi lần mở (quét QR) là trải nghiệm lại từ đầu: không lưu tiến độ, xoá cả tiến độ cũ đã lưu */
+try{localStorage.removeItem(SKEY);sessionStorage.removeItem("unlocked")}catch(e){}
+let state=0;
+const save=()=>{};
 
 try{
 await Promise.race([Promise.all([
@@ -1306,8 +1329,8 @@ async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").class
   $("#blowUI").classList.add("on");beep(660,.25,"sine",.03);hushAll();
   const hint=x=>{if(mode==="blow")$("#blowHint").textContent=x};
   const tapLater=setTimeout(()=>{if(mode==="blow"&&!blowTap){blowTap=true;hint("Thổi mạnh vào micro, hoặc chạm vào màn hình nhé")}},10000);
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){clearTimeout(tapLater);return blowFallback()}
-  try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  if(micPerm!=="ok"||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){clearTimeout(tapLater);return blowFallback()} /* chỉ dùng micro khi đã cho phép từ đầu, không hỏi giữa chừng */
+  try{const stream=await navigator.mediaDevices.getUserMedia(MIC_OPTS);
     if(mode!=="blow"){stream.getTracks().forEach(t=>t.stop());return}
     audioCtx();if(AC.state!=="running")await resumeT(600);
     const src=AC.createMediaStreamSource(stream),an=AC.createAnalyser(),mute=AC.createGain();an.fftSize=1024;an.smoothingTimeConstant=0;mute.gain.value=0;
@@ -1356,12 +1379,11 @@ $("#mClose").addEventListener("click",e=>{e.stopPropagation();closeMap()});
 $("#map").addEventListener("click",e=>{if(e.target.id==="map")closeMap()});
 $("#mapList").addEventListener("click",e=>{const b=e.target.closest("button[data-room]");if(!b||b.disabled)return;e.stopPropagation();if(busy||flight){toast("Đợi một chút nhé…");return}closeMap();enter(b.dataset.room)});
 $("#mReset").addEventListener("click",e=>{e.stopPropagation();if(!resetArm){resetArm=true;e.target.textContent="Chạm lần nữa để bắt đầu lại";return}
-  try{localStorage.removeItem(SKEY)}catch(err){}location.reload()});
+  location.reload()});
 
 /* ---------- mật khẩu ---------- */
 const PASS_HASH="6c37131e85fdae7f5b56e5dbb217641cec1e0c17890ed99d6dad3d35836fd2e0",PASS_LEN=8;
-let code="",checking=false,wasUnlocked=false;
-try{wasUnlocked=sessionStorage.getItem("unlocked")==="1"}catch(e){}
+let code="",checking=false;
 const lockUI=$("#lockUI"),lockEl=$("#lock"),dots=$("#dots");
 dots.innerHTML="<i></i>".repeat(PASS_LEN);
 $("#pad").innerHTML=["1","2","3","4","5","6","7","8","9","*","0","#"].map((k,i)=>{const st=`style="animation-delay:${.35+i*.05}s"`;
@@ -1377,14 +1399,27 @@ async function press(k){
   if(k==="#"){if(code)fail();return}
   if(code.length>=PASS_LEN)return;code+=k;paint();beep(1480,.06);if(code.length<PASS_LEN)return;
   checking=true;let ok=false;try{ok=(await sha(code))===PASS_HASH}catch(e){}
-  if(ok){lockEl.classList.add("ok");[1047,1319,1568,2093].forEach((f,i)=>beep(f,.22,"sine",.06,.12+i*.11));try{sessionStorage.setItem("unlocked","1")}catch(e){}setTimeout(openMuseum,750)}
+  if(ok){lockEl.classList.add("ok");[1047,1319,1568,2093].forEach((f,i)=>beep(f,.22,"sine",.06,.12+i*.11));setTimeout(openMuseum,750)}
   else fail();
 }
 $("#pad").addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button[data-k]");if(b)press(b.dataset.k)});
 
 /* ---------- tới cửa, mở cửa ---------- */
 let doorT=0,doorK=0,inside=0,insideT=0,hangT=1,hangK=1;
-async function approachDoor(){if(stage!=="out"||busy)return;busy=true;stage="door";$("#outHint").classList.remove("on");hangT=0;
+let prepOn=false,micPerm="ask"; /* ask | ok | no */
+function showPrep(){prepOn=true;$("#prep").classList.add("on")}
+function endPrep(){prepOn=false;$("#prep").classList.remove("on");$("#outHint").classList.add("on")}
+const MIC_OPTS={audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}};
+$("#prep").addEventListener("click",e=>e.stopPropagation());
+$("#prepSkip").addEventListener("click",()=>{unlockAudio();micPerm="no";endPrep()});
+$("#prepGo").addEventListener("click",async()=>{const go=$("#prepGo");
+  if($("#prep").classList.contains("done")){endPrep();return}
+  unlockAudio();try{audioCtx()}catch(e){}go.disabled=true;go.textContent="Đang chờ em cho phép…";
+  let ok=false;try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const st=await navigator.mediaDevices.getUserMedia(MIC_OPTS);st.getTracks().forEach(t=>t.stop());ok=true}}catch(e){}
+  micPerm=ok?"ok":"no";go.disabled=false;$("#prep").classList.add("done");
+  $("#prepMsg").textContent=ok?"Micro đã sẵn sàng. Mình vào bảo tàng thôi!":"Micro chưa bật được, không sao cả. Lúc thổi nến, em chỉ cần chạm vào màn hình là được.";
+  go.textContent="Tiếp tục";if(ok)setTimeout(()=>{if(prepOn)endPrep()},1400)});
+async function approachDoor(){if(stage!=="out"||busy||prepOn)return;busy=true;stage="door";$("#outHint").classList.remove("on");hangT=0;
   const c=doorCam();await flyTo(c,3.4,{via:[V(0,(cam.pos.y+c.pos.y)/2+.45,(cam.pos.z+c.pos.z)/2)]});
   lockUI.classList.remove("gone");busy=false}
 async function openMuseum(){
@@ -1396,7 +1431,7 @@ async function openMuseum(){
 
 /* ---------- chạm + kéo ---------- */
 const look={yaw:0,pitch:0};let pDown=false,lx=0,ly=0,moved=0;
-addEventListener("pointerdown",e=>{if(mapOn||e.target.closest("button,input,.paper,#lockUI,#map"))return;unlockAudio();if(room==="bd")audioCtx();
+addEventListener("pointerdown",e=>{if(mapOn||prepOn||e.target.closest("button,input,.paper,#lockUI,#map,#prep"))return;unlockAudio();if(room==="bd")audioCtx();
   if(mode==="portrait"){
     if(!portraitDrag&&!portraitSettling&&e.isPrimary&&e.button===0){
       portraitDrag={id:e.pointerId,x:e.clientX,angle:portraitTarget};
@@ -1523,7 +1558,7 @@ setCam(exteriorCam());
 frame();
 window.__ready=true;
 $("#loader").classList.add("gone");
-if(wasUnlocked){await wait(1100);openMuseum()}else{busy=false;$("#outHint").classList.add("on")}
+busy=false;setTimeout(showPrep,600);
 </script>
 </body>
 </html>
