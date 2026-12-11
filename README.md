@@ -4,13 +4,13 @@ Bảo tàng 3D chúc mừng sinh nhật. [Mở bảo tàng](https://lifewwithlov
 
 ## Bản website hiện tại
 
-Đối chiếu tới [`69da21b`](https://github.com/lifewwithlove/embelinh/commit/69da21baa54af37d3af4d76a0706e45f45cde905), bản triển khai trên GitHub Pages ngày 11/12/2026 theo giờ Việt Nam.
+Mã website trên `main` được đối chiếu tới [`1c38900`](https://github.com/lifewwithlove/embelinh/commit/1c389008ae28b76812a98a9e72c61e6119fe970d). Đã xác nhận bản này lên GitHub Pages ngày 12/12/2026 theo giờ Việt Nam.
 
-- **Chapter I · Little You** trưng bày bốn ảnh thời thơ ấu theo thứ tự 1, 2, 4, 3. Mỗi ảnh có lời chú thích riêng và hiển thị đầy khung tranh.
+- **Chapter I · Little You** trưng bày bốn ảnh thời thơ ấu theo thứ tự 1, 2, 4, 3. Mỗi ảnh có lời chú thích riêng. Phòng dùng ảnh nhẹ trong [`photos/`](./photos/) để tải nhanh hơn và tự chỉnh khung theo tỉ lệ ảnh.
 - **Chapter II · The Hearts Around You** và **Chapter III · Two Hearts, One Story** đã có phòng và lời dẫn. Các vị trí trưng bày còn chờ chọn ảnh và chú thích.
-- **Private Cinema · Our Moving Memories** chiếu [`vid-chuan.mp4`](./vid-chuan.mp4). Nhạc nền tạm dừng trong phòng chiếu.
+- **Private Cinema · Our Moving Memories** chiếu [`vid-chuan.mp4`](./vid-chuan.mp4). Nhạc nền tạm dừng trong phòng chiếu. Video bắt đầu tải sau khi rời khu vực mở đầu. Trên màn hình ngang, bố cục chừa chỗ cho các nút và dòng hướng dẫn.
 - **Grand Hall · The Final Masterpiece** dùng 88 mảnh phối cảnh 3D. Kéo ngang để đổi góc nhìn. Khi đến đúng vị trí, ảnh chân dung hiện trọn và lối vào phòng bí mật mở ra.
-- **Secret Chamber · Happy Birthday** có bánh kem, nến và lá thư. Có thể chạm để thổi nến khi micro không dùng được.
+- **Secret Chamber · Happy Birthday** có bánh kem, nến và lá thư. Có thể chạm màn hình hoặc nhấp chuột để thổi nến khi micro không dùng được.
 
 ## Chỉnh nội dung
 
