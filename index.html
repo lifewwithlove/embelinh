@@ -1225,7 +1225,7 @@ function travel(from,to,c){let pts;
     if(to!=="cor"&&Math.abs((from==="cor"?cam.pos.z:a.z)-b.z)>.3)pts.push(P_(0,b.z));pts.push(...b.pts.slice().reverse())}
   return walkTo(c,pts)}
 function stopModes(){stopWish();if(mode==="portrait")endPortrait();if(mode==="cinema"||cinOn)stopCinema();if(mode==="letter")$("#letter").classList.remove("on");
-  $("#endUI").classList.remove("on");if(room==="bd"){$("#bday").classList.remove("on");petalT=0}mode="tour"}
+  $("#endUI").classList.remove("on");if(room==="bd"){$("#bday").classList.remove("on");petalT=0;nightT=0}mode="tour"}
 async function enter(id){busy=true;hideUI();stopModes();look.yaw=look.pitch=0;const B=BEATS[id];room=id;bi=0;curCam=B[0].cam;
   await travel(here,id,curCam());here=id==="back"?"hall":id;busy=false;B[0].arrive()}
 async function nextBeat(){const B=BEATS[room];let j=bi+1;while(j<B.length&&B[j].skip&&B[j].skip())j++;
@@ -1284,12 +1284,14 @@ async function startWish(){busy=true;mode="wish";hideUI();
   requestAnimationFrame(()=>{ring.style.transition=`stroke-dashoffset ${WISH_S}s linear`;ring.style.strokeDashoffset="138.2"});
   await wait(WISH_S*1000);if(mode!=="wish")return;
   $("#wish").classList.remove("on");await wait(500);if(mode!=="wish")return;startBlow()}
-function duckMusic(v){clearInterval(fadeT);const to=v;fadeT=setInterval(()=>{music.volume=Math.max(0,Math.min(1,music.volume+(to>music.volume?.03:-.03)));if(Math.abs(music.volume-to)<.035){music.volume=to;clearInterval(fadeT);if(to===0)music.pause()}},60)}
+function duckMusic(v){clearInterval(fadeT);const to=v;fadeT=setInterval(()=>{const before=music.volume;music.volume=Math.max(0,Math.min(1,music.volume+(to>music.volume?.03:-.03)));
+    if(music.volume===before&&Math.abs(before-to)>=.035){clearInterval(fadeT);if(to===0)music.pause();return} /* iOS: volume chỉ đọc */
+    if(Math.abs(music.volume-to)<.035){music.volume=to;clearInterval(fadeT);if(to===0)music.pause()}},60)}
 function blowFallback(msg){blowTap=true;$("#blowUI").classList.add("tap");$("#blowHint").textContent=msg||"Chạm vào màn hình để thổi nến nhé"}
 function audioCtx(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=="running")try{AC.resume()}catch(e){}return AC}
 const resumeT=ms=>Promise.race([AC.resume().catch(()=>{}),wait(ms)]);
 async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").classList.remove("tap");$("#blowHint").textContent="Thổi nhẹ vào micro điện thoại nhé";$("#blowLvl").style.width="0";
-  $("#blowUI").classList.add("on");beep(660,.25,"sine",.03);duckMusic(0);
+  $("#blowUI").classList.add("on");beep(660,.25,"sine",.03);clearInterval(fadeT);music.pause(); /* tắt hẳn nhạc để micro chỉ nghe hơi thổi */
   const hint=x=>{if(mode==="blow")$("#blowHint").textContent=x};
   const tapLater=setTimeout(()=>{if(mode==="blow"&&!blowTap){blowTap=true;hint("Thổi mạnh vào micro, hoặc chạm vào màn hình nhé")}},10000);
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){clearTimeout(tapLater);return blowFallback()}
@@ -1320,7 +1322,7 @@ async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").class
 function stopMic(){if(!mic)return;cancelAnimationFrame(mic.timer);try{mic.src.disconnect();mic.an.disconnect();mic.mute.disconnect()}catch(e){}mic.stream.getTracks().forEach(t=>t.stop());mic=null}
 async function blowOut(){if(mode!=="blow")return;mode="blown";busy=true;stopMic();blowTap=false;blowLv=0;$("#blowUI").classList.remove("on");
   candles.forEach((c,i)=>setTimeout(()=>{if(c.on){c.on=0;puff(c)}},i*70));beep(240,.5,"triangle",.025);
-  await wait(2600);if(wantMusic&&!muted){music.volume=0;music.play().catch(()=>{});duckMusic(1)}
+  await wait(2600);if(mode!=="blown")return;if(wantMusic&&!muted){music.volume=0;music.play().catch(()=>{});duckMusic(1)}
   busy=false;openLetter(false)}
 function stopWish(){if(mode==="wish"||mode==="blow"||mode==="blown"){stopMic();blowLv=0;blowTap=false;$("#wish").classList.remove("on");$("#blowUI").classList.remove("on");if(wantMusic&&!muted&&music.paused){music.play().catch(()=>{})}duckMusic(1)}}
 let letterBack=false;
@@ -1382,7 +1384,7 @@ async function openMuseum(){
 
 /* ---------- chạm + kéo ---------- */
 const look={yaw:0,pitch:0};let pDown=false,lx=0,ly=0,moved=0;
-addEventListener("pointerdown",e=>{if(mapOn||e.target.closest("button,input,.paper,#lockUI,#map"))return;unlockAudio();if(zn==="bd")audioCtx();
+addEventListener("pointerdown",e=>{if(mapOn||e.target.closest("button,input,.paper,#lockUI,#map"))return;unlockAudio();if(room==="bd")audioCtx();
   if(mode==="portrait"){
     if(!portraitDrag&&!portraitSettling&&e.isPrimary&&e.button===0){
       portraitDrag={id:e.pointerId,x:e.clientX,angle:portraitTarget};
@@ -1482,7 +1484,7 @@ function frame(){
   litK=fl/candles.length;candleL.intensity=litK*9*(1-.4*blowLv)*(1+Math.sin(t*11)*.04);cakeSpot.intensity=zn==="bd"?34*litK:0;
   petalK+=(petalT-petalK)*Math.min(1,dt*.8);petalM.uniforms.uO.value=petalK;goldM.uniforms.uO.value=petalK;petalM.uniforms.uT.value=goldM.uniforms.uT.value=t;
   bdK+=(bdT-bdK)*Math.min(1,dt*1.2);
-  {const nt=zn==="bd"&&cam.pos.distanceTo(NIGHT_C)<NIGHT_R-.25?nightT:0;nightK+=(nt-nightK)*Math.min(1,dt*(nt>nightK?.55:4));if(nightK<.002&&!nt)nightK=0;
+  {const cap=zn==="bd"?clamp((NIGHT_R-.15-camera.position.distanceTo(NIGHT_C))/.9,0,1):0,nt=nightT*cap;nightK+=(nt-nightK)*Math.min(1,dt*(nt>nightK?.55:4));nightK=Math.min(nightK,cap);if(nightK<.002&&!nt)nightK=0;
    nightM.uniforms.uO.value=Math.min(1,nightK*1.15);nightM.uniforms.uT.value=t;nightSky.visible=nightK>0;cakeBeamM.uniforms.uO.value=.05*nightK*litK}
   for(let i=smoke.length-1;i>=0;i--){const s=smoke[i];s.t+=dt;if(s.t<0)continue;const k=s.t/2.4;
     s.sp.position.set(s.o.x+s.dx*k*3+Math.sin(s.t*3)*.02,s.o.y+s.t*.26,s.o.z);s.sp.scale.setScalar(.06+s.t*.14);s.sp.material.opacity=.32*(1-k);
