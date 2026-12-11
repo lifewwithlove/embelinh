@@ -294,7 +294,7 @@ const CONFIG = {
   name: "Em",
   musicTour: "Van-Vat-Nhu-Muon-Ta-Ben-Nhau.mp3", // nhạc phòng 00–03 (sảnh → Chapter III)
   musicUrl: "music.mp3",                  // nhạc phòng 05–06 (Grand Hall → phòng bí mật). Phòng 04 chiếu phim: tắt nhạc
-  videoUrl: "video priject.mp4",          // video phòng chiếu (04). Để trống "" = màn chờ
+  videoUrl: "vid-chuan.mp4",              // video phòng chiếu (04). Để trống "" = màn chờ
   puzzleImage: "./grand hall.jpg",       // ảnh cho tác phẩm phối cảnh. Trống = ảnh kỷ niệm hình trái tim
   // 10 ảnh: chép ảnh vào assets/photos/ đặt tên photo-01 ... photo-10 (.jpg/.jpeg/.png/.webp đều được)
   // caption = dòng chữ trên thẻ hiện vật (thay bằng kỷ niệm của hai người), note = dòng nhỏ bên dưới
@@ -846,9 +846,11 @@ const POSTERC=cv(1024,576,(g,w,h)=>{const rg=g.createRadialGradient(w/2,h/2,40,w
   g.textAlign="center";g.textBaseline="middle";g.fillStyle="#c7a777";g.font='500 30px Inter, sans-serif';spaced(g,"PRIVATE SCREENING",w/2,h/2-110,12);
   g.fillStyle="#f5f0e8";g.font='italic 500 104px "Cormorant Garamond", serif';g.textAlign="center";g.fillText("Our Moving Memories",w/2,h/2+10);g.fillStyle="#c7a777";g.fillRect(w/2-80,h/2+100,160,2)});
 const screenMat=new THREE.MeshBasicMaterial({map:baseTex(POSTERC),toneMapped:false});
-ib(.12,2.95,4.95,IM.gold,11.44,2.55,-35);ip(4.7,2.75,lam(0x16111a),11.375,2.55,-35,-Math.PI/2);
-const screen=ip(4.4,2.475,screenMat,11.37,2.55,-35,-Math.PI/2);
-const CIN={sconces:[],glow:glowPlane(8,5,0xbfd0ff,.12,11.2,2.55,-35,-Math.PI/2)};
+/* màn chiếu lớn gần kín bức tường (tường 8m × 5m) */
+const SCR_W=7,SCR_H=3.94;
+ib(.12,4.45,7.55,IM.gold,11.44,2.5,-35);ip(7.25,4.15,lam(0x16111a),11.375,2.5,-35,-Math.PI/2);
+const screen=ip(SCR_W,SCR_H,screenMat,11.37,2.5,-35,-Math.PI/2);let vidScale=[1,1];
+const CIN={sconces:[],glow:glowPlane(8,5,0xbfd0ff,.12,11.2,2.5,-35,-Math.PI/2)};
 function armchair(x,z){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=-Math.PI/2;IN.add(g);
   ib(.86,.2,.78,IM.velvet,0,.42,0,g);ib(.86,.72,.18,IM.velvet,0,.82,.36,g);[-1,1].forEach(s=>{ib(.14,.3,.78,IM.velvet,s*.43,.62,0,g);ic(.025,.02,.32,IM.gold,s*.36,.16,.3,8,g);ic(.025,.02,.32,IM.gold,s*.36,.16,-.3,8,g)})}
 armchair(6.5,-34.1);armchair(6.5,-35.9);sideTable(6.3,-37.4);
@@ -1154,7 +1156,7 @@ function doorCam(){
   return {pos:V(0,py,z),yaw:0,pitch:(Math.atan2(yt-py,z)+Math.atan2(yb-py,z))/2-Math.atan((nT+nB)/2*tv)};
 }
 const EYE=1.68;
-const SCREEN_F={c:V(11.37,2.55,-35),n:V(-1,0,0),w:4.75,h:2.9,fill:1.04,maxD:8.6};
+const SCREEN_F={c:V(11.37,2.5,-35),n:V(-1,0,0),w:5.05,h:4.1,fill:1,maxD:8.8};
 const DOORPOS=[null,{z:-11,s:-1,o:D1},{z:-19,s:1,o:D2},{z:-27,s:-1,o:D3},{z:-35,s:1,o:D4},{z:-47.2,s:0,o:D5}];
 const VIEW={
   entry:()=>aimAt(V(0,EYE,-.95),V(0,6.05,-6.98),.9),
@@ -1163,7 +1165,7 @@ const VIEW={
   g2:()=>aimAt(V(2.95,EYE,-19),V(11.5,2.35,-19),.12),
   g3:()=>aimAt(V(-2.95,EYE,-27),V(-10.5,2.75,-27),.12),
   g3end:()=>aimAt(V(-3.5,1.8,-27),V(-10.4,3.1,-27),.34),
-  cin:()=>focusCam(SCREEN_F,.72),
+  cin:()=>focusCam(SCREEN_F,.92),
   gh:()=>aimAt(V(0,EYE,-47.9),V(0,2.8,-53),.1),
   portrait:()=>portraitCamera(portraitDone?0:PORTRAIT_START),
   ghOpen:()=>aimAt(V(2.5,EYE,-49.4),V(0,2.1,-58.9),.12),
@@ -1290,12 +1292,12 @@ function applyProgress(){DOORS.forEach(o=>{if(!o.leaves.length){o.lit=o.litK=1}}
 let hasVideo=false,vtex=null,cinOn=false,cinK=0,cinT=0;
 (function(){if(!CONFIG.videoUrl)return;const src=CONFIG.videoUrl,tries=/\.[a-z0-9]{3,4}$/i.test(src)?[src]:["mp4","webm","mov","MP4","MOV"].map(e=>src+"."+e);let i=0,done=false;
   const bad=()=>{if(done)return;i++;if(i<tries.length)vid.src=tries[i];else{done=true;vid.removeAttribute("src")}};
-  vid.addEventListener("loadedmetadata",()=>{if(done)return;done=true;hasVideo=true;const a=vid.videoWidth/vid.videoHeight||16/9;let w=4.4,h=w/a;if(h>2.475){h=2.475;w=h*a}screen.scale.set(w/4.4,h/2.475,1)});
+  vid.addEventListener("loadedmetadata",()=>{if(done)return;done=true;hasVideo=true;const a=vid.videoWidth/vid.videoHeight||16/9;let w=SCR_W,h=w/a;if(h>SCR_H){h=SCR_H;w=h*a}vidScale=[w/SCR_W,h/SCR_H]});
   vid.addEventListener("error",bad);vid.src=tries[0]})();
 function cinBtns(){$("#cPlay").innerHTML=vid.paused?icons.play:icons.pause;$("#cPlay").setAttribute("aria-label",vid.paused?"Phát video":"Tạm dừng")}
 function startCinema(){mode="cinema";cinOn=true;$("#cinUI").classList.add("on");cinBtns();cinT=.45;hint("Bấm ▶ để bắt đầu chiếu")}
-function stopCinema(){cinOn=false;vid.pause();$("#cinUI").classList.remove("on");cinT=0;screenMat.map=posterTex2;if(mode==="cinema")mode="tour"}
-function cinPlay(){hintEl.classList.remove("on");if(!vtex){vtex=new THREE.VideoTexture(vid);vtex.colorSpace=THREE.SRGBColorSpace}screenMat.map=vtex;vid.muted=muted;setTrack(null);
+function stopCinema(){cinOn=false;vid.pause();$("#cinUI").classList.remove("on");cinT=0;screenMat.map=posterTex2;screen.scale.set(1,1,1);if(mode==="cinema")mode="tour"}
+function cinPlay(){hintEl.classList.remove("on");if(!vtex){vtex=new THREE.VideoTexture(vid);vtex.colorSpace=THREE.SRGBColorSpace}screenMat.map=vtex;screen.scale.set(vidScale[0],vidScale[1],1);vid.muted=muted;setTrack(null);
   vid.play().then(()=>{cinT=1;cinBtns()}).catch(()=>cinBtns())}
 $("#cPlay").addEventListener("click",e=>{e.stopPropagation();if(vid.paused)cinPlay();else{vid.pause();cinT=.6;cinBtns()}});
 $("#cRe").addEventListener("click",e=>{e.stopPropagation();vid.currentTime=0;cinPlay()});
