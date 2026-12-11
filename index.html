@@ -300,7 +300,7 @@ const CONFIG = {
   // caption = lời nhắn hiện trên bảng khi xem ảnh, note = dòng nhỏ bên dưới (có thể để trống)
   photos: [
     /* Chapter I · Little You */
-    {src:"ảnh 1.jpg", caption:"17/10/2005, Sự trỗi dậy của em bé Linh hay khóc nhè trong ngày rằm, nhìn không khác gì cái bánh bao núng nính, chỉ muốn gặm cho phát.", note:""},
+    {src:"ảnh 1.jpg", caption:"17/10/2005, Sự trỗi dậy của em bé Linh hay khóc nhè vào ngày rằm, nhìn không khác gì cái bánh bao núng nính, chỉ muốn gặm cho phát.", note:""},
     {src:"ảnh 2.jpg", caption:"Nhìn cái mặt em Linh sún răng đã thấy nghịch như quỷ rồi (đúng là điềm báo cho tương lai).", note:""},
     {src:"ảnh 4.jpg", caption:"Nhìn khuôn mặt ngây thơ vô số tội này làm anh lại nhớ đến có đứa được mẹ sắm cho cái váy công chúa mới toanh, xong đi nghịch bẩn với bạn rồi bị đánh đòn. Không hổ danh là Cinderella trong lòng anh.", note:""},
     {src:"ảnh 3.jpg", caption:"ÔI, NGƯỜI YÊU TÔI HỒI BÉ CUTIE ĐÁNG YÊU GHÊ, NGẮM MÃI KHÔNG THẤY CHÁN. IU THÍ KHÔNG BIẾT <3", note:""},
@@ -761,8 +761,8 @@ function artFrame(i,c,n,{maxW=1.5,maxH=1.9,h=5.5,maxD=8.2}={}){
   const bm=beamMat(0xfff1dc,.1),top=c.clone().addScaledVector(n,1.25);top.y=h-.04;const bt=ibeam(top,c.clone().addScaledVector(n,.08),.75,bm);ic(.07,.1,.12,IM.gold,top.x,h-.06,top.z,12);
   const pool=glowPlane(1.8,1.8,0xfff0d6,.16,c.x+n.x*.9,.008,c.z+n.z*.9,0,FLAT);
   const F={i,g,ph,c,n,gm,bm,pool,focus:{c:c.clone(),n:n.clone(),w:1,h:1,off:n.clone().multiplyScalar(.3),fill:1.45,maxD},k:0,act:0,
-    set(a){let w=maxW,hh=maxW/a;if(hh>maxH){hh=maxH;w=maxH*a}const m=.13+Math.min(w,hh)*.05,fw=w+2*m+.12,fh=hh+2*m+.12;
-      ph.scale.set(w,hh,1);mt.scale.set(w+2*m,hh+2*m,1);fr.scale.set(fw,fh,1);sh.scale.set(fw*1.5,fh*1.4,1);gw.scale.set(fw*2.3,fh*2,1);tag.position.set(0,-fh/2-.16,.01);
+    set(a){const MW=maxW+.4,MH=maxH+.4;let w=MW,hh=MW/a;if(hh>MH){hh=MH;w=MH*a}const fw=w+.16,fh=hh+.16; /* ảnh tràn sát viền khung vàng, không còn viền giấy trắng */
+      ph.scale.set(w,hh,1);mt.scale.set(w,hh,1);fr.scale.set(fw,fh,1);sh.scale.set(fw*1.5,fh*1.4,1);gw.scale.set(fw*2.3,fh*2,1);tag.position.set(0,-fh/2-.16,.01);
       F.focus.w=fw;F.focus.h=fh+.4;F.focus.c.copy(c).add(V(0,-.12,0))}};
   F.set(photos[i].aspect);photos[i].cbs.push(o=>{ph.material.map=o.tex;F.set(o.aspect)});FRAMES.push(F);return F}
 
