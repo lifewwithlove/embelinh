@@ -233,13 +233,13 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
   <button class="ib" id="mute" aria-label="Tắt/bật nhạc"></button>
 </div>
 
-<div id="prep" role="dialog" aria-label="Chuẩn bị trước khi vào bảo tàng"><div class="card">
+<div id="prep" role="dialog" aria-label="Cấp quyền truy cập"><div class="card">
   <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></div>
-  <h2>Trước khi vào bảo tàng</h2>
-  <p id="prepMsg">Ở căn phòng cuối cùng, em sẽ thổi nến qua micro điện thoại. Cho phép micro ngay bây giờ để lúc đó không bị gián đoạn nhé.</p>
-  <p class="sm">Nhớ bật âm lượng và tắt chế độ im lặng để nghe nhạc nha.</p>
-  <button class="go" id="prepGo">Cho phép micro</button>
-  <button class="skip" id="prepSkip">Để sau, lúc thổi nến em chạm màn hình</button>
+  <h2>Cấp quyền truy cập</h2>
+  <p id="prepMsg">Trang web cần quyền truy cập micro và loa để hoạt động đầy đủ.</p>
+  <p class="sm">Hãy bật âm lượng và tắt chế độ im lặng của điện thoại.</p>
+  <button class="go" id="prepGo">Cho phép</button>
+  <button class="skip" id="prepSkip">Để sau</button>
 </div></div>
 <div id="outHint">Chạm vào màn hình để bước tới cửa<small>The Museum of Us</small></div>
 
@@ -1414,10 +1414,10 @@ $("#prep").addEventListener("click",e=>e.stopPropagation());
 $("#prepSkip").addEventListener("click",()=>{unlockAudio();micPerm="no";endPrep()});
 $("#prepGo").addEventListener("click",async()=>{const go=$("#prepGo");
   if($("#prep").classList.contains("done")){endPrep();return}
-  unlockAudio();try{audioCtx()}catch(e){}go.disabled=true;go.textContent="Đang chờ em cho phép…";
+  unlockAudio();try{audioCtx()}catch(e){}go.disabled=true;go.textContent="Đang chờ cấp quyền…";
   let ok=false;try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const st=await navigator.mediaDevices.getUserMedia(MIC_OPTS);st.getTracks().forEach(t=>t.stop());ok=true}}catch(e){}
   micPerm=ok?"ok":"no";go.disabled=false;$("#prep").classList.add("done");
-  $("#prepMsg").textContent=ok?"Micro đã sẵn sàng. Mình vào bảo tàng thôi!":"Micro chưa bật được, không sao cả. Lúc thổi nến, em chỉ cần chạm vào màn hình là được.";
+  $("#prepMsg").textContent=ok?"Đã cấp quyền truy cập.":"Chưa cấp được quyền micro. Trang web vẫn hoạt động bình thường.";
   go.textContent="Tiếp tục";if(ok)setTimeout(()=>{if(prepOn)endPrep()},1400)});
 async function approachDoor(){if(stage!=="out"||busy||prepOn)return;busy=true;stage="door";$("#outHint").classList.remove("on");hangT=0;
   const c=doorCam();await flyTo(c,3.4,{via:[V(0,(cam.pos.y+c.pos.y)/2+.45,(cam.pos.z+c.pos.z)/2)]});
