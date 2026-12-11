@@ -496,7 +496,7 @@ const FW=4.85;
 box(FW-1.2,7.4,.5,C.wall,-(FW+1.2)/2,3.7,-.25);box(FW-1.2,7.4,.5,C.wall,(FW+1.2)/2,3.7,-.25);box(2.4,3.5,.5,C.wall,0,5.65,-.25);
 box(10.2,.3,.7,C.trim,0,7.4,-.2);
 [-1,1].forEach(s=>box(.5,7.22,14.1,C.wall,s*4.8,3.61,-7.55));
-box(10.1,2.2,8,C.wall,0,6.12,-10.6);
+box(10.1,2.2,7.3,C.wall,0,6.12,-10.95); /* bắt đầu sau tường sảnh (z -7), không chồng lên biển tên */
 {const tri=(w,h)=>new THREE.Shape([new THREE.Vector2(-w,0),new THREE.Vector2(w,0),new THREE.Vector2(0,h)]);
  const rf=new THREE.Mesh(new THREE.ExtrudeGeometry(tri(5.5,3.05),{depth:6.8,bevelEnabled:false}),C.roof);rf.position.set(0,7.55,-6.6);scene.add(rf);
  const gf=new THREE.Mesh(new THREE.ShapeGeometry(tri(4.85,2.68)),C.wall);gf.position.set(0,7.55,.21);scene.add(gf)}
