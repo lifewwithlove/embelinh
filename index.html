@@ -117,6 +117,7 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 .pk{display:flex;justify-content:space-between;gap:12px;font-size:10px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--goldD)}
 .pt{margin:9px 0 6px;font:italic 500 clamp(19px,5.3vw,23px)/1.3 "Cormorant Garamond",serif;text-wrap:balance}
 .pt span{display:block}
+.pt.long{font-size:clamp(16.5px,4.5vw,19px);line-height:1.38;text-wrap:pretty}
 .pt.big{font:500 clamp(29px,8.6vw,35px)/1.06 "Cormorant Garamond",serif}
 .pn{font-size:12.5px;color:var(--soft);font-weight:300;line-height:1.55}
 .pn:empty{display:none}
@@ -295,19 +296,23 @@ const CONFIG = {
   musicUrl: "music.mp3",                  // nhạc phòng 05–06 (Grand Hall → phòng bí mật). Phòng 04 chiếu phim: tắt nhạc
   videoUrl: "vid-chuan.mp4",              // video phòng chiếu (04). Để trống "" = màn chờ
   puzzleImage: "./grand hall.jpg",       // ảnh cho tác phẩm phối cảnh. Trống = ảnh kỷ niệm hình trái tim
-  // 10 ảnh: chép ảnh vào assets/photos/ đặt tên photo-01 ... photo-10 (.jpg/.jpeg/.png/.webp đều được)
-  // caption = dòng chữ trên thẻ hiện vật (thay bằng kỷ niệm của hai người), note = dòng nhỏ bên dưới
+  // Ảnh theo đúng thứ tự xem. Khung tự co theo tỉ lệ từng ảnh (không cắt, không thừa viền).
+  // caption = lời nhắn hiện trên bảng khi xem ảnh, note = dòng nhỏ bên dưới (có thể để trống)
   photos: [
-    {src:"assets/photos/photo-01", caption:"", note:""},
-    {src:"assets/photos/photo-02", caption:"", note:""},
-    {src:"assets/photos/photo-03", caption:"", note:""},
-    {src:"assets/photos/photo-04", caption:"", note:""},
-    {src:"assets/photos/photo-05", caption:"", note:""},
-    {src:"assets/photos/photo-06", caption:"", note:""},
-    {src:"assets/photos/photo-07", caption:"", note:""},
-    {src:"assets/photos/photo-08", caption:"", note:""},
-    {src:"assets/photos/photo-09", caption:"", note:""},
-    {src:"assets/photos/photo-10", caption:"", note:""}
+    /* Chapter I · Little You */
+    {src:"ảnh 1.jpg", caption:"17/10/2005, Sự trỗi dậy của em bé Linh hay khóc nhè trong ngày rằm, nhìn không khác gì cái bánh bao núng nính, chỉ muốn gặm cho phát.", note:""},
+    {src:"ảnh 2.jpg", caption:"Nhìn cái mặt em Linh sún răng đã thấy nghịch như quỷ rồi (đúng là điềm báo cho tương lai).", note:""},
+    {src:"ảnh 4.jpg", caption:"Nhìn khuôn mặt ngây thơ vô số tội này làm anh lại nhớ đến có đứa được mẹ sắm cho cái váy công chúa mới toanh, xong đi nghịch bẩn với bạn rồi bị đánh đòn. Không hổ danh là Cinderella trong lòng anh.", note:""},
+    {src:"ảnh 3.jpg", caption:"ÔI, NGƯỜI YÊU TÔI HỒI BÉ CUTIE ĐÁNG YÊU GHÊ, NGẮM MÃI KHÔNG THẤY CHÁN. IU THÍ KHÔNG BIẾT <3", note:""},
+    /* Chapter II · The Hearts Around You (chưa có ảnh: đang hiện khung mẫu) */
+    {src:"", caption:"", note:""},
+    {src:"", caption:"", note:""},
+    {src:"", caption:"", note:""},
+    {src:"", caption:"", note:""},
+    /* Chapter III · Two Hearts, One Story (chưa có ảnh: đang hiện khung mẫu) */
+    {src:"", caption:"", note:""},
+    {src:"", caption:"", note:""},
+    {src:"", caption:"", note:""}
   ],
   text: {
     intro: "Some stories are too beautiful to be forgotten.\nWelcome to a place where our memories live forever.",
@@ -808,18 +813,19 @@ const D5=doorway({p:V(0,0,-47.2),d:V(0,0,-1),w:2.4,hr:3.4,plaque:["GRAND HALL","
 zone("g1");
 rectRoom({x0:-10.5,x1:-2.5,z0:-7.5,z1:-14.5,h:5.5,doors:{r:[{z:-11,w:2.2,hr:3.2}]}});
 const FR=[];
-FR[0]=artFrame(0,V(-6.5,2.1,-7.49),V(0,0,-1),{maxD:6});
-FR[1]=artFrame(1,V(-10.49,2.2,-11),V(1,0,0),{maxW:1.8,maxH:2.2,maxD:6.6});
-FR[2]=artFrame(2,V(-6.5,2.1,-14.49),V(0,0,1),{maxD:6});
+FR[0]=artFrame(0,V(-6.5,2.15,-7.49),V(0,0,-1),{maxW:1.8,maxH:2,maxD:6});
+FR[1]=artFrame(1,V(-10.49,2.2,-9.5),V(1,0,0),{maxW:1.3,maxH:2.1,maxD:6.6});
+FR[2]=artFrame(2,V(-10.49,2.2,-12.5),V(1,0,0),{maxW:1.3,maxH:2.1,maxD:6.6});
+FR[3]=artFrame(3,V(-6.5,2.15,-14.49),V(0,0,1),{maxW:1.6,maxH:2,maxD:6});
 bench(-6.4,-11,Math.PI/2,2);chandelier(-6.5,4.3,-11,.85);[-8.3,-13.7].forEach(z=>{pedestal(-9.75,z,.95,.26,false);roses(-9.75,.95,z,.75)});
 
 /* ---------- Gallery II ---------- */
 zone("g2");
 rectRoom({x0:2.5,x1:11.5,z0:-15,z1:-23,h:5.5,wallO:{panel:K.blush,low:K.cream},doors:{l:[{z:-19,w:2.2,hr:3.2}]}});
-FR[3]=artFrame(3,V(7,2.1,-22.99),V(0,0,1),{maxD:7});
-FR[4]=artFrame(4,V(11.49,2.2,-19),V(-1,0,0),{maxW:1.8,maxH:2.2,maxD:7.6});
-FR[5]=artFrame(5,V(7,2.1,-15.01),V(0,0,-1),{maxD:7});
-FR[6]=artFrame(6,V(2.51,2.05,-21.75),V(1,0,0),{maxW:.8,maxH:1,maxD:7.6});
+FR[4]=artFrame(4,V(7,2.1,-22.99),V(0,0,1),{maxD:7});
+FR[5]=artFrame(5,V(11.49,2.2,-19),V(-1,0,0),{maxW:1.8,maxH:2.2,maxD:7.6});
+FR[6]=artFrame(6,V(7,2.1,-15.01),V(0,0,-1),{maxD:7});
+FR[7]=artFrame(7,V(2.51,2.05,-21.75),V(1,0,0),{maxW:.8,maxH:1,maxD:7.6});
 bench(6.6,-19,Math.PI/2,2.1);chandelier(7,4.3,-19,.85);sideTable(10.7,-16);sideTable(10.7,-22);
 pedestal(3.45,-15.95,1,.28);
 {const h=new THREE.Mesh(new THREE.ExtrudeGeometry(heartShape(.24),{depth:.07,bevelEnabled:true,bevelThickness:.03,bevelSize:.025,bevelSegments:2}),IM.gold);h.geometry.center();h.position.set(3.45,1.32,-15.95);h.rotation.y=-.6;IN.add(h);var loveH=h}
@@ -830,9 +836,9 @@ rectRoom({x0:-10.5,x1:-2.5,z0:-23,z1:-31,h:7,wallO:{panel:K.lav,low:K.cream},doo
 ip(3.5,5.1,lam(K.rose),-10.49,2.6,-27,Math.PI/2);
 [-1,1].forEach(s=>{ib(.12,5,.34,IM.pearl,-10.43,2.5,-27+s*1.9);ib(.14,.12,.4,IM.gold,-10.42,5.02,-27+s*1.9)});
 {const a=new THREE.Mesh(new THREE.TorusGeometry(1.9,.07,8,40,Math.PI),IM.gold);a.position.set(-10.42,5.08,-27);a.rotation.y=Math.PI/2;IN.add(a)}
-FR[7]=artFrame(7,V(-6.5,2.2,-23.01),V(0,0,-1),{maxD:7,h:7});
-FR[8]=artFrame(8,V(-6.5,2.2,-30.99),V(0,0,1),{maxD:7,h:7});
-FR[9]=artFrame(9,V(-10.4,2.55,-27),V(1,0,0),{maxW:2.1,maxH:2.5,maxD:6.8,h:7});
+FR[8]=artFrame(8,V(-6.5,2.2,-23.01),V(0,0,-1),{maxD:7,h:7});
+FR[9]=artFrame(9,V(-6.5,2.2,-30.99),V(0,0,1),{maxD:7,h:7});
+FR[10]=artFrame(10,V(-10.4,2.55,-27),V(1,0,0),{maxW:2.1,maxH:2.5,maxD:6.8,h:7});
 bench(-6.3,-27,Math.PI/2,2);chandelier(-6.5,5.5,-27,1);
 
 /* ---------- Private Cinema ---------- */
@@ -1209,7 +1215,7 @@ $("#paper").innerHTML=CONFIG.letter.map(t=>`<p>${esc(t)}</p>`).join("")+`<p clas
 $("#bdT").textContent=T.bdayTitle;$("#bdS").textContent=T.bdaySub;
 const placardEl=$("#placard"),hintEl=$("#hint"),toastEl=$("#toast"),topEl=$("#top");
 function placard({k="",k2="",t="",n="",h="chạm để đi tiếp",big=false}){
-  $("#pk1").textContent=k;$("#pk2").textContent=k2;const pt=$("#pt");pt.className="pt"+(big?" big":"");
+  $("#pk1").textContent=k;$("#pk2").textContent=k2;const pt=$("#pt");pt.className="pt"+(big?" big":t.length>90?" long":"");
   pt.innerHTML=t.split("\n").map(x=>`<span>${esc(x)}</span>`).join("");$("#pn").innerHTML=esc(n).replace(/\n/g,"<br>");$("#ph").textContent=h;placardEl.classList.add("on");
 }
 const hint=(a,b="")=>{hintEl.innerHTML=esc(a)+(b?`<small>${esc(b)}</small>`:"");hintEl.classList.add("on")};
@@ -1232,9 +1238,9 @@ const BEATS={
   hall:[{cam:VIEW.entry,arrive(){hint("chạm để bắt đầu tham quan","kéo để nhìn xung quanh")}},
         {arrive(){placard({k:"Entrance Hall",k2:"dành riêng cho "+CONFIG.name,t:T.intro,h:"chạm để vào Hành lang Ký ức"})}}],
   back:[{cam:VIEW.entry,arrive(){placard({k:"Entrance Hall",k2:"dành riêng cho "+CONFIG.name,t:"Welcome back.",n:"Bảo tàng vẫn giữ nguyên chỗ em dừng lại lần trước.",h:"chạm để đi tiếp"})}}],
-  g1:[{cam:VIEW.g1,arrive(){placard({k:"Chapter I",k2:"03 hiện vật",t:"Little You",n:T.ch1,big:true})}},pb(0,"Chapter I"),pb(1,"Chapter I"),pb(2,"Chapter I")],
-  g2:[{cam:VIEW.g2,arrive(){placard({k:"Chapter II",k2:"04 hiện vật",t:"The Hearts\nAround You",n:T.ch2,big:true})}},pb(3,"Chapter II"),pb(4,"Chapter II"),pb(5,"Chapter II"),pb(6,"Chapter II")],
-  g3:[{cam:VIEW.g3,arrive(){placard({k:"Chapter III",k2:"03 hiện vật",t:"Two Hearts,\nOne Story",n:T.ch3,big:true})}},pb(7,"Chapter III"),pb(8,"Chapter III"),pb(9,"Chapter III · Centerpiece"),
+  g1:[{cam:VIEW.g1,arrive(){placard({k:"Chapter I",k2:"04 hiện vật",t:"Little You",n:T.ch1,big:true})}},pb(0,"Chapter I"),pb(1,"Chapter I"),pb(2,"Chapter I"),pb(3,"Chapter I")],
+  g2:[{cam:VIEW.g2,arrive(){placard({k:"Chapter II",k2:"04 hiện vật",t:"The Hearts\nAround You",n:T.ch2,big:true})}},pb(4,"Chapter II"),pb(5,"Chapter II"),pb(6,"Chapter II"),pb(7,"Chapter II")],
+  g3:[{cam:VIEW.g3,arrive(){placard({k:"Chapter III",k2:"03 hiện vật",t:"Two Hearts,\nOne Story",n:T.ch3,big:true})}},pb(8,"Chapter III"),pb(9,"Chapter III"),pb(10,"Chapter III · Centerpiece"),
       {cam:VIEW.g3end,arrive(){placard({k:"Chapter III",k2:"Lời kết",t:T.ch3end})}}],
   cin:[{cam:VIEW.cin,arrive(){placard({k:"Private Cinema",k2:"Our Moving Memories",t:T.cinBefore,n:hasVideo?"":"Thước phim của hai đứa sẽ sớm được chiếu tại đây.",h:hasVideo?"chạm để vào ghế":"chạm để đi tiếp"})}},
        {skip:()=>!hasVideo,arrive(){startCinema()}},
