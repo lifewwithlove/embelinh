@@ -44,6 +44,7 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 /* màn chuẩn bị: xin quyền micro trước khi vào */
 #prep{position:fixed;inset:0;z-index:22;display:grid;place-items:center;padding:24px;background:rgba(6,10,26,.38);opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
 #prep.on{opacity:1;visibility:visible;transition:opacity .7s}
+#prep:not(.on){pointer-events:none} /* lúc đang mờ đi không chặn cú chạm đầu tiên */
 #prep .card{width:min(86vw,340px);padding:24px 22px 18px;border-radius:14px;text-align:center;background:rgba(250,246,238,.95);border:1px solid rgba(199,167,119,.7);box-shadow:0 18px 50px rgba(0,0,0,.4)}
 #prep .ic{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:rgba(199,167,119,.16);color:#94724a}
 #prep .ic svg{width:22px;height:22px}
@@ -131,6 +132,8 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 .pill.gold{background:#b8955f;border-color:#b8955f;color:#fffaf2}
 
 /* tác phẩm phối cảnh */
+body.drag{cursor:grab} /* con trỏ bàn tay khi kéo tranh bằng chuột */
+body.drag:active{cursor:grabbing}
 #portraitUI{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 #portraitUI.on{opacity:1;visibility:visible;transition:opacity .6s}
 .portraitTitle{position:absolute;left:0;right:0;top:calc(55px + env(safe-area-inset-top));margin:0;text-align:center;
@@ -170,6 +173,7 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 #cinUI{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:9;display:flex;justify-content:center;align-items:center;gap:10px;
   padding:0 12px;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 #cinUI.on{opacity:1;visibility:visible;transition:opacity .6s}
+#hint.up{bottom:calc(80px + env(safe-area-inset-bottom))} /* nằm trên hàng nút phòng chiếu */
 #cinUI .ib{width:46px;height:46px}
 #vid{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none}
 #vid:fullscreen{opacity:1;width:100%;height:100%}
@@ -191,6 +195,7 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
   user-select:text;-webkit-user-select:text;font:italic 500 21px/1.55 "Cormorant Garamond",serif;transform:translateY(40px) scale(.97);transition:transform 1s cubic-bezier(.2,.9,.25,1)}
 #letter.on .paper{transform:none}
 .paper p{margin:0 0 12px}
+@media (min-width:820px) and (min-height:600px){.paper{width:min(60vw,500px);max-height:76vh;padding:40px 38px 30px;font-size:1.12em}}
 .paper .sign{text-align:right;margin:18px 0 0}
 #letter .lh{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--ivory)}
 #endUI{position:fixed;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));z-index:9;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 16px;
@@ -272,7 +277,7 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
   <button class="ib" id="cFull" aria-label="Xem toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="pill gold" id="cNext">Tiếp tục</button>
 </div>
-<video id="vid" playsinline preload="metadata"></video>
+<video id="vid" playsinline preload="none"></video>
 
 <div id="bday"><h1 id="bdT"></h1><p id="bdS"></p></div>
 <div id="wish"><p>Nhắm mắt lại và ước một điều nhé…</p><svg viewBox="0 0 50 50" aria-hidden="true"><circle class="bg" cx="25" cy="25" r="22"/><circle class="fg" id="wishRing" cx="25" cy="25" r="22"/></svg></div>
@@ -296,14 +301,15 @@ const CONFIG = {
   musicUrl: "music.mp3",                  // nhạc phòng 05–06 (Grand Hall → phòng bí mật). Phòng 04 chiếu phim: tắt nhạc
   videoUrl: "vid-chuan.mp4",              // video phòng chiếu (04). Để trống "" = màn chờ
   puzzleImage: "./grand hall.jpg",       // ảnh cho tác phẩm phối cảnh. Trống = ảnh kỷ niệm hình trái tim
-  // Ảnh theo đúng thứ tự xem. Khung tự co theo tỉ lệ từng ảnh (không cắt, không thừa viền).
+  // Ảnh theo đúng thứ tự xem. Dùng bản nhẹ trong photos/ (anh-01 … anh-11, cạnh dài 1600 px); ảnh gốc vẫn giữ ở thư mục chính.
+  // Khung tự co theo tỉ lệ từng ảnh (không cắt, không thừa viền).
   // caption = lời nhắn hiện trên bảng khi xem ảnh, note = dòng nhỏ bên dưới (có thể để trống)
   photos: [
     /* Chapter I · Little You */
-    {src:"ảnh 1.jpg", caption:"17/10/2005, Sự trỗi dậy của em bé Linh hay khóc nhè vào ngày rằm, nhìn không khác gì cái bánh bao núng nính, chỉ muốn gặm cho phát.", note:""},
-    {src:"ảnh 2.jpg", caption:"Nhìn cái mặt em Linh sún răng đã thấy nghịch như quỷ rồi (đúng là điềm báo cho tương lai).", note:""},
-    {src:"ảnh 4.jpg", caption:"Nhìn khuôn mặt ngây thơ vô số tội này làm anh lại nhớ đến có đứa được mẹ sắm cho cái váy công chúa mới toanh, xong đi nghịch bẩn với bạn rồi bị đánh đòn. Không hổ danh là Cinderella trong lòng anh.", note:""},
-    {src:"ảnh 3.jpg", caption:"ÔI, NGƯỜI YÊU TÔI HỒI BÉ CUTIE ĐÁNG YÊU GHÊ, NGẮM MÃI KHÔNG THẤY CHÁN. IU THÍ KHÔNG BIẾT <3", note:""},
+    {src:"photos/anh-01.jpg", caption:"17/10/2005, Sự trỗi dậy của em bé Linh hay khóc nhè vào ngày rằm, nhìn không khác gì cái bánh bao núng nính, chỉ muốn gặm cho phát.", note:""},
+    {src:"photos/anh-02.jpg", caption:"Nhìn cái mặt em Linh sún răng đã thấy nghịch như quỷ rồi (đúng là điềm báo cho tương lai).", note:""},
+    {src:"photos/anh-04.jpg", caption:"Nhìn khuôn mặt ngây thơ vô số tội này làm anh lại nhớ đến có đứa được mẹ sắm cho cái váy công chúa mới toanh, xong đi nghịch bẩn với bạn rồi bị đánh đòn. Không hổ danh là Cinderella trong lòng anh.", note:""},
+    {src:"photos/anh-03.jpg", caption:"ÔI, NGƯỜI YÊU TÔI HỒI BÉ CUTIE ĐÁNG YÊU GHÊ, NGẮM MÃI KHÔNG THẤY CHÁN. IU THÍ KHÔNG BIẾT <3", note:""},
     /* Chapter II · The Hearts Around You (chưa có ảnh: đang hiện khung mẫu) */
     {src:"", caption:"", note:""},
     {src:"", caption:"", note:""},
@@ -333,6 +339,9 @@ const CONFIG = {
 /* =================================== */
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* laptop (chuột): đổi chữ "chạm" thành "nhấp"; điện thoại, iPad giữ nguyên */
+const FINE=matchMedia("(hover:hover) and (pointer:fine)").matches;
+const tw=s=>FINE?String(s).replace(/chạm vào màn hình/gi,m=>m[0]==="C"?"Nhấp chuột":"nhấp chuột").replace(/chạm/gi,m=>m[0]==="C"?"Nhấp":"nhấp").replace(/micro điện thoại/g,"micro"):s;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const V=(x,y,z)=>new THREE.Vector3(x,y,z), UP=V(0,1,0);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -356,7 +365,8 @@ await Promise.race([Promise.all([
 
 /* ---------- renderer ---------- */
 const renderer=new THREE.WebGLRenderer({canvas:$("#c"),antialias:true,powerPreference:"high-performance"});
-let PR=Math.min(devicePixelRatio,1.75);renderer.setPixelRatio(PR);
+/* giới hạn tổng số điểm ảnh: màn laptop/iPad to không bị vẽ gấp 2–3 lần (gây giật), điện thoại vẫn nét */
+const prCap=()=>Math.max(1,Math.min(devicePixelRatio||1,1.75,Math.sqrt(3.2e6/(innerWidth*innerHeight))));let prDown=0,PR=prCap();renderer.setPixelRatio(PR);
 renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.05;
@@ -439,11 +449,13 @@ function drawCover(g,img,x,y,w,h){
   g.drawImage(img,sx,sy,sw,sh,x,y,w,h);
 }
 function loadImg(src,ok){const tries=/\.[a-z0-9]{3,4}$/i.test(src)?[src]:["jpg","jpeg","png","webp","JPG"].map(e=>src+"."+e);let i=0;
-  const go=()=>{if(i>=tries.length)return;const im=new Image();im.onload=()=>ok(im);im.onerror=()=>{i++;go()};im.src=tries[i]};go()}
+  const go=()=>{if(i>=tries.length)return;const im=new Image();im.decoding="async";try{im.fetchPriority="high"}catch(e){}
+    im.onload=()=>{const d=im.decode?im.decode().catch(()=>{}):Promise.resolve();d.then(()=>ok(im))}; /* giải nén ảnh ngoài khung hình để không khựng */
+    im.onerror=()=>{i++;go()};im.src=tries[i]};go()}
 const shrink=(im,max=1400)=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);return cv(w,h,g=>g.drawImage(im,0,0,w,h))};
 const mkTex=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;return t};
 const photos=PH.map((p,i)=>{const o={canvas:fakePhoto(i),aspect:.75,cbs:[]};o.tex=mkTex(o.canvas);
-  if(p.src)loadImg(p.src,im=>{const old=o.tex;o.canvas=shrink(im);o.aspect=o.canvas.width/o.canvas.height;o.tex=mkTex(o.canvas);try{renderer.initTexture(o.tex)}catch(e){}o.cbs.forEach(f=>f(o));old.dispose()});
+  if(p.src)loadImg(p.src,im=>{const old=o.tex;o.canvas=Math.max(im.naturalWidth,im.naturalHeight)>1600?shrink(im,1600):im;o.aspect=(o.canvas.naturalWidth||o.canvas.width)/(o.canvas.naturalHeight||o.canvas.height);o.tex=mkTex(o.canvas);try{renderer.initTexture(o.tex)}catch(e){}o.cbs.forEach(f=>f(o));old.dispose()});
   return o});
 
 /* ---------- vật liệu ---------- */
@@ -1028,11 +1040,11 @@ function setPortraitTarget(angle){
 function startPortrait(){
   if(portraitDone){placard({k:"The Final Masterpiece",k2:"Grand Hall",t:"Tác phẩm đã hiện rõ.",h:"chạm để đi tiếp"});return}
   mode="portrait";pDown=false;portraitAngle=PORTRAIT_START;setPortraitTarget(PORTRAIT_START);portrait.setViewAngle(PORTRAIT_START);
-  portraitAngleInput.disabled=false;portraitUI.inert=false;portraitUI.classList.add("on");
+  portraitAngleInput.disabled=false;portraitUI.inert=false;portraitUI.classList.add("on");document.body.classList.add("drag");
 }
 function endPortrait(){
   portraitDrag=null;portraitSettling=false;portraitAngleInput.disabled=true;
-  portraitUI.inert=true;portraitUI.classList.remove("on");
+  portraitUI.inert=true;portraitUI.classList.remove("on");document.body.classList.remove("drag");
   if(mode==="portrait")mode="tour";
 }
 function steerPortrait(e){
@@ -1169,7 +1181,7 @@ const VIEW={
   g2:()=>aimAt(V(2.95,EYE,-19),V(11.5,2.35,-19),.12),
   g3:()=>aimAt(V(-2.95,EYE,-27),V(-10.5,2.75,-27),.12),
   g3end:()=>aimAt(V(-3.5,1.8,-27),V(-10.4,3.1,-27),.34),
-  cin:()=>focusCam(SCREEN_F,.92),
+  cin:()=>camera.aspect>1?focusCam({...SCREEN_F,h:4.75,fill:1.14},.8):focusCam(SCREEN_F,.92), /* màn ngang: chừa chỗ cho nút và dòng hướng dẫn */
   gh:()=>aimAt(V(0,EYE,-47.9),V(0,2.8,-53),.1),
   portrait:()=>portraitCamera(portraitDone?0:PORTRAIT_START),
   ghOpen:()=>aimAt(V(2.5,EYE,-49.4),V(0,2.1,-58.9),.12),
@@ -1188,7 +1200,7 @@ const mute=$("#mute"),vid=$("#vid");mute.innerHTML=icons.on;
    Đổi bài: bài cũ nhỏ dần, bài mới to dần. iPhone không cho chỉnh âm lượng nên đổi ngay. */
 const TR={a:new Audio(CONFIG.musicTour),b:new Audio(CONFIG.musicUrl)};
 const volRO=(()=>{const t=new Audio();t.volume=.5;return Math.abs(t.volume-.5)>.01})();
-for(const k in TR){const a=TR[k];a.loop=true;a.preload=k==="a"?"auto":"metadata";if(!volRO)a.volume=0}
+for(const k in TR){const a=TR[k];a.loop=true;a.preload="metadata";if(!volRO)a.volume=0}
 let want=null,duck=1;
 function startTr(a){if(a._pend||Date.now()<(a._retry||0))return;a._pend=1;a.muted=muted;const p=a.play();
   if(p)p.then(()=>{a._pend=0;const k=a===TR.a?"a":"b";if(!(k===want&&duck>0))a.pause()}).catch(()=>{a._pend=0;a._retry=Date.now()+1500});else a._pend=0}
@@ -1212,14 +1224,15 @@ const chime=()=>[880,1175,1568].forEach((f,i)=>beep(f,.5,"sine",.04,i*.12));
 
 /* ---------- giao diện ---------- */
 $("#paper").innerHTML=CONFIG.letter.map(t=>`<p>${esc(t)}</p>`).join("")+`<p class="sign">${esc(CONFIG.sign)}</p>`;
+if(FINE){const oh=$("#outHint");oh.firstChild.textContent=tw(oh.firstChild.textContent);const lh=$("#letter .lh");lh.textContent=tw(lh.textContent)}
 $("#bdT").textContent=T.bdayTitle;$("#bdS").textContent=T.bdaySub;
 const placardEl=$("#placard"),hintEl=$("#hint"),toastEl=$("#toast"),topEl=$("#top");
 function placard({k="",k2="",t="",n="",h="chạm để đi tiếp",big=false}){
   $("#pk1").textContent=k;$("#pk2").textContent=k2;const pt=$("#pt");pt.className="pt"+(big?" big":t.length>90?" long":"");
-  pt.innerHTML=t.split("\n").map(x=>`<span>${esc(x)}</span>`).join("");$("#pn").innerHTML=esc(n).replace(/\n/g,"<br>");$("#ph").textContent=h;placardEl.classList.add("on");
+  pt.innerHTML=t.split("\n").map(x=>`<span>${esc(x)}</span>`).join("");$("#pn").innerHTML=esc(n).replace(/\n/g,"<br>");$("#ph").textContent=tw(h);placardEl.classList.add("on");
 }
-const hint=(a,b="")=>{hintEl.innerHTML=esc(a)+(b?`<small>${esc(b)}</small>`:"");hintEl.classList.add("on")};
-let toastT=0;const toast=s=>{toastEl.textContent=s;toastEl.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove("on"),2800)};
+const hint=(a,b="")=>{hintEl.innerHTML=esc(tw(a))+(b?`<small>${esc(tw(b))}</small>`:"");hintEl.classList.add("on")};
+let toastT=0;const toast=s=>{toastEl.textContent=tw(s);toastEl.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove("on"),2800)};
 const hideUI=()=>{placardEl.classList.remove("on");hintEl.classList.remove("on");FR.forEach(f=>f.act=0)};
 const bar=()=>{$("#bar b").style.width=(state/7*100)+"%"};
 
@@ -1270,7 +1283,8 @@ function travel(from,to,c){let pts;
   return walkTo(c,pts)}
 function stopModes(){stopWish();if(mode==="portrait")endPortrait();if(mode==="cinema"||cinOn)stopCinema();if(mode==="letter")$("#letter").classList.remove("on");
   $("#endUI").classList.remove("on");if(room==="bd"){$("#bday").classList.remove("on");petalT=0;nightT=0}mode="tour"}
-async function enter(id){busy=true;hideUI();stopModes();setTrack(trackFor(id));look.yaw=look.pitch=0;const B=BEATS[id];room=id;bi=0;curCam=B[0].cam;
+async function enter(id){busy=true;if(!["hall","back","g1"].includes(id)&&vid.preload==="none"&&vid.getAttribute("src")){vid.preload="auto";try{vid.load()}catch(e){}} /* video chỉ tải từ phòng 2 trở đi, để ảnh và nhạc tải trước */
+  hideUI();stopModes();setTrack(trackFor(id));look.yaw=look.pitch=0;const B=BEATS[id];room=id;bi=0;curCam=B[0].cam;
   await travel(here,id,curCam());here=id==="back"?"hall":id;busy=false;B[0].arrive()}
 async function nextBeat(){const B=BEATS[room];let j=bi+1;while(j<B.length&&B[j].skip&&B[j].skip())j++;
   if(j>=B.length)return finishRoom();
@@ -1302,8 +1316,8 @@ let hasVideo=false,vtex=null,cinOn=false,cinK=0,cinT=0;
     if(vtex&&screenMat.map===vtex)screen.scale.set(vidScale[0],vidScale[1],1)});
   vid.addEventListener("error",bad);vid.src=tries[0]})();
 function cinBtns(){$("#cPlay").innerHTML=vid.paused?icons.play:icons.pause;$("#cPlay").setAttribute("aria-label",vid.paused?"Phát video":"Tạm dừng")}
-function startCinema(){mode="cinema";cinOn=true;$("#cinUI").classList.add("on");cinBtns();cinT=.45;hint("Bấm ▶ để bắt đầu chiếu")}
-function stopCinema(){cinOn=false;vid.pause();$("#cinUI").classList.remove("on");cinT=0;screenMat.map=posterTex2;screen.scale.set(1,1,1);if(mode==="cinema")mode="tour"}
+function startCinema(){mode="cinema";cinOn=true;hintEl.classList.add("up");$("#cinUI").classList.add("on");cinBtns();cinT=.45;hint("Bấm ▶ để bắt đầu chiếu")}
+function stopCinema(){cinOn=false;hintEl.classList.remove("up");vid.pause();$("#cinUI").classList.remove("on");cinT=0;screenMat.map=posterTex2;screen.scale.set(1,1,1);if(mode==="cinema")mode="tour"}
 /* iPhone đôi khi từ chối phát video. Mỗi lần bấm ▶ lại thử một cách an toàn hơn:
    lần 2 nhả micro đang giữ (phòng khi iPhone không cho phát lúc micro mở) và tải lại video, lần 3 phát không tiếng để chắc chắn có hình. */
 let vidFails=0;
@@ -1339,12 +1353,12 @@ async function startWish(){busy=true;mode="wish";hideUI();$("#bday").classList.r
   requestAnimationFrame(()=>{ring.style.transition=`stroke-dashoffset ${WISH_S}s linear`;ring.style.strokeDashoffset="138.2"});
   await wait(WISH_S*1000);if(mode!=="wish")return;
   $("#wish").classList.remove("on");await wait(500);if(mode!=="wish")return;startBlow()}
-function blowFallback(msg){blowTap=true;$("#blowUI").classList.add("tap");$("#blowHint").textContent=msg||"Chạm vào màn hình để thổi nến nhé"}
+function blowFallback(msg){blowTap=true;$("#blowUI").classList.add("tap");$("#blowHint").textContent=tw(msg||"Chạm vào màn hình để thổi nến nhé")}
 function audioCtx(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=="running")try{AC.resume()}catch(e){}return AC}
 const resumeT=ms=>Promise.race([AC.resume().catch(()=>{}),wait(ms)]);
-async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").classList.remove("tap");$("#blowHint").textContent="Thổi nhẹ vào micro điện thoại nhé";$("#blowLvl").style.width="0";
+async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").classList.remove("tap");$("#blowHint").textContent=tw("Thổi nhẹ vào micro điện thoại nhé");$("#blowLvl").style.width="0";
   $("#blowUI").classList.add("on");beep(660,.25,"sine",.03);hushAll();
-  const hint=x=>{if(mode==="blow")$("#blowHint").textContent=x};
+  const hint=x=>{if(mode==="blow")$("#blowHint").textContent=tw(x)};
   const tapLater=setTimeout(()=>{if(mode==="blow"&&!blowTap){blowTap=true;hint("Thổi mạnh vào micro, hoặc chạm vào màn hình nhé")}},10000);
   if(micPerm!=="ok"||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){clearTimeout(tapLater);return blowFallback()} /* chỉ dùng micro khi đã cho phép từ đầu, không hỏi giữa chừng */
   try{const stream=await getMic();
@@ -1405,7 +1419,7 @@ $("#mapBtn").addEventListener("click",e=>{e.stopPropagation();mapOn?closeMap():o
 $("#mClose").addEventListener("click",e=>{e.stopPropagation();closeMap()});
 $("#map").addEventListener("click",e=>{if(e.target.id==="map")closeMap()});
 $("#mapList").addEventListener("click",e=>{const b=e.target.closest("button[data-room]");if(!b||b.disabled)return;e.stopPropagation();if(busy||flight){toast("Đợi một chút nhé…");return}closeMap();enter(b.dataset.room)});
-$("#mReset").addEventListener("click",e=>{e.stopPropagation();if(!resetArm){resetArm=true;e.target.textContent="Chạm lần nữa để bắt đầu lại";return}
+$("#mReset").addEventListener("click",e=>{e.stopPropagation();if(!resetArm){resetArm=true;e.target.textContent=tw("Chạm lần nữa để bắt đầu lại");return}
   location.reload()});
 
 /* ---------- mật khẩu ---------- */
@@ -1498,6 +1512,7 @@ document.addEventListener("keydown",e=>{
 const DB=new THREE.Vector2();
 function snowPx(){renderer.getDrawingBufferSize(DB);const px=DB.y/(2*TV());PXM.forEach(m=>m.uniforms.uPx.value=px)}
 function resize(){
+  const pr=Math.max(1,prCap()-prDown);if(Math.abs(pr-PR)>.01){PR=pr;renderer.setPixelRatio(PR)}
   renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;fovFor();snowPx();
   if(flight||mode==="portrait")return;
   if(stage==="out")setCam(exteriorCam());else if(locked)setCam(doorCam());else if(curCam)setCam(curCam());
@@ -1506,7 +1521,7 @@ addEventListener("resize",resize);
 /* máy yếu (dưới ~45 khung hình/giây kéo dài) thì giảm dần độ nét để chuyển động mượt hơn */
 let perfN=0,perfS=0,perfLast=performance.now();
 function perfTick(){const now=performance.now(),d=now-perfLast;perfLast=now;if(d>100||document.hidden)return;perfN++;perfS+=d;
-  if(perfS>2500){const avg=perfS/perfN;perfN=perfS=0;if(avg>22&&PR>1){PR=Math.max(1,PR-.25);renderer.setPixelRatio(PR);renderer.setSize(innerWidth,innerHeight)}}}
+  if(perfS>2500){const avg=perfS/perfN;perfN=perfS=0;if(avg>22&&PR>1){prDown+=.25;PR=Math.max(1,prCap()-prDown);renderer.setPixelRatio(PR);renderer.setSize(innerWidth,innerHeight)}}}
 
 function zoneOf(p){if(p.z>-7.15)return "hall";if(Math.abs(p.x)<=2.35&&p.z>-47.35)return "cor";
   if(p.x<-2.35)return p.z>-19?"g1":"g3";if(p.x>2.35&&p.z>-47.35)return p.z>-27?"g2":"cin";return p.z>-59.05?"gh":"bd"}
