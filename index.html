@@ -808,10 +808,24 @@ zone("gh");
 const GHZ=-53,GR=6,GHH=6.5,gA=Math.asin(2.25/GR),sA=Math.asin(1.5/GR);
 const ghMat=len=>new THREE.MeshLambertMaterial({map:texRep(wallCanvas(GHH,{panel:K.rose}),len/2,1),side:THREE.BackSide});
 [[gA,Math.PI-sA-gA],[Math.PI+sA,Math.PI-sA-gA]].forEach(([a,l])=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(GR,GR,GHH,48,1,true,a,l),ghMat(GR*l));m.position.set(0,GHH/2,GHZ);IN.add(m)});
-const SP=new THREE.Mesh(new THREE.CylinderGeometry(GR-.03,GR-.03,GHH,10,1,true,Math.PI-sA,2*sA),ghMat(GR*2*sA));SP.position.set(0,GHH/2,GHZ);IN.add(SP);
 wall({x:2.2,z:-47.5},{x:-2.2,z:-47.5},GHH,wallMat(GHH),[{c:2.2,w:2.4,hr:3.4}]);
 wall({x:-1.5,z:-58.9},{x:1.5,z:-58.9},GHH,wallMat(GHH,{panel:K.blush}),[{c:1.5,w:2.4,hr:3.2}]);
-const D6=doorway({p:V(0,0,-58.9),d:V(0,0,-1),w:2.4,hr:3.2,leaves:false});
+const D6=doorway({p:V(0,0,-58.9),d:V(0,0,-1),w:2.4,hr:3.2,leaves:false});D6.fan.visible=false;
+[-1,1].forEach(x=>ib(.16,GHH,.24,IM.trim,x*1.56,GHH/2,-58.84));
+/* cửa đôi ẩn: hai cánh vòm khép sát tường, mở chậm vào trong */
+const SLEAFC=cv(240,880,(g,w,h)=>{const sx=w/1.2,sy=h/4.4,Y=y=>h-y*sy;
+  g.fillStyle=K.ivory;g.fillRect(0,0,w,h);
+  const pan=(x0,y0,x1,y1,c)=>{g.fillStyle=c;g.fillRect(x0*sx,Y(y1),(x1-x0)*sx,(y1-y0)*sy);g.strokeStyle="rgba(255,255,255,.75)";g.lineWidth=3;g.strokeRect(x0*sx-3,Y(y1)-3,(x1-x0)*sx+6,(y1-y0)*sy+6);
+    g.strokeStyle=K.gold;g.lineWidth=2;g.strokeRect(x0*sx+7,Y(y1)+7,(x1-x0)*sx-14,(y1-y0)*sy-14)};
+  pan(.16,.16,1.04,.9,K.cream);pan(.16,1.22,1.04,3.05,"#efd9dc");
+  g.fillStyle=K.gold;g.fillRect(0,Y(1.06),w,3);
+  g.strokeStyle="rgba(84,72,73,.35)";g.lineWidth=2;g.strokeRect(1,1,w-2,h-2);g.strokeStyle=K.gold;g.lineWidth=2;g.strokeRect(6,6,w-12,h-12)});
+const SLEAF=[],sleafM=new THREE.MeshLambertMaterial({map:texRep(SLEAFC,1/1.2,1/4.4),side:THREE.DoubleSide});
+{const r=1.19,hw=1.195,sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(hw,0);sh.lineTo(hw,3.2+Math.sqrt(r*r-(1.2-hw)**2));
+ for(let i=1;i<=24;i++){const a=Math.PI/2+i/24*Math.PI/2;sh.lineTo(1.2+Math.cos(a)*r,3.2+Math.sin(a)*r)}sh.lineTo(0,3.2);sh.closePath();
+ const geo=new THREE.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:false,curveSegments:1});
+ [-1,1].forEach(sd=>{const g=new THREE.Group();g.position.set(sd*1.2,0,-59);if(sd>0)g.scale.x=-1;IN.add(g);g.add(new THREE.Mesh(geo,sleafM));
+   [.085,-.015].forEach(z=>{const k=new THREE.Mesh(new THREE.SphereGeometry(.036,14,10),IM.gold);k.position.set(1.06,1.12,z);g.add(k)});SLEAF.push({g,sd})})}
 {const f=new THREE.Mesh(new THREE.CircleGeometry(GR,72),marble(12,12));f.rotation.x=FLAT;f.position.set(0,.002,GHZ);IN.add(f);
  [[2.28,2.34,IM.gold,.005],[2.34,3.2,marble(1,1,MARB2,.6),.004],[3.2,3.26,IM.gold,.005]].forEach(([a,b,m,y])=>{const r=new THREE.Mesh(new THREE.RingGeometry(a,b,72),m);r.rotation.x=FLAT;r.position.set(0,y,GHZ);IN.add(r)});
  const d=new THREE.Mesh(new THREE.SphereGeometry(GR,48,18,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({map:texRep(COFFER,26,7),side:THREE.BackSide}));d.position.set(0,GHH,GHZ);IN.add(d);
@@ -822,8 +836,7 @@ const D6=doorway({p:V(0,0,-58.9),d:V(0,0,-1),w:2.4,hr:3.2,leaves:false});
  [45,135,225,315].forEach(a=>{const r=THREE.MathUtils.degToRad(a),x=Math.sin(r)*5.96,z=GHZ+Math.cos(r)*5.96;sconce(x,2.8,z,Math.atan2(-x,GHZ-z))});}
 glowPlane(4.6,4.6,0xffe0b0,.25,0,.012,GHZ,0,FLAT);
 ibeam(V(0,GHH+3.4,GHZ+.2),V(0,2.6,GHZ+.5),1.6,beamMat(0xfff0d6,.1));
-const secretGlow=glowSprite(0xffd39a,0,6);secretGlow.position.set(0,2,-60.4);IN.add(secretGlow);
-const secretSpill=glowPlane(4,5,0xffcf95,0,0,.014,-57.4,0,FLAT);
+const secretL=new THREE.PointLight(0xffbf80,0,12,1.5);secretL.position.set(0,2.2,-60);scene.add(secretL);
 
 /* ---------- Secret Birthday Chamber ---------- */
 zone("bd");
@@ -1188,7 +1201,7 @@ function next(){if(locked||busy||mode!=="tour"||mapOn)return;
   if(room)nextBeat()}
 function applyProgress(){DOORS.forEach(o=>{if(!o.leaves.length){o.lit=o.litK=1}});
   DOORPOS.forEach((d,k)=>{if(d&&state>=k){d.o.lit=d.o.litK=1;d.o.open=d.o.k=1}});
-  if(state>=6){portraitDone=true;portrait.showAligned(true);spT=spK=1}bar()}
+  if(state>=6){portraitDone=true;portrait.showAligned(true);spT=spK=spP=1}bar()}
 
 /* ---------- phòng chiếu ---------- */
 let hasVideo=false,vtex=null,cinOn=false,cinK=0,cinT=0;
@@ -1212,8 +1225,8 @@ vid.addEventListener("pause",cinBtns);vid.addEventListener("play",cinBtns);
 $("#cNext").addEventListener("click",e=>{e.stopPropagation();if(busy)return;nextBeat()});
 
 /* ---------- cửa bí mật + phòng sinh nhật ---------- */
-let spT=0,spK=0,cakeT=0,cakeK=0,petalT=0,petalK=0,bdT=0,bdK=0;
-function openSecret(){if(spT<1){spT=1;beep(110,1.4,"sine",.05);beep(165,1.2,"sine",.03,.3);setTimeout(chime,1600)}}
+let spT=0,spK=0,spP=0,cakeT=0,cakeK=0,petalT=0,petalK=0,bdT=0,bdK=0;
+function openSecret(){if(spT<1){spT=1;beep(70,.25,"triangle",.05);beep(140,.18,"triangle",.025,.05);setTimeout(()=>{beep(98,2.4,"sine",.035);beep(147,2,"sine",.02,.4)},1100);setTimeout(chime,3600)}}
 async function reveal(){busy=true;$("#bday").classList.remove("on");cakeT=cakeK=0;bdT=0;petalT=0;candles.forEach(c=>c.on=0);
   await wait(250);bdT=1;beep(523,.6,"sine",.03);await wait(900);cakeT=1;beep(392,1.6,"sine",.03);await wait(2400);
   for(const c of candles){c.on=1;beep(1046+Math.random()*500,.3,"sine",.035);await wait(300)}
@@ -1366,7 +1379,9 @@ function frame(){
   FR.forEach(f=>{f.k+=(f.act-f.k)*Math.min(1,dt*3);f.gm.opacity=.2*f.k;f.bm.uniforms.uO.value=.08+.1*f.k;f.pool.material.opacity=.12+.12*f.k});
   if(loveH)loveH.rotation.y=t*.6;
   cinK+=(cinT-cinK)*Math.min(1,dt*1.4);
-  spK+=(spT-spK)*Math.min(1,dt*.55);SP.position.y=GHH/2-spK*(GHH+.2);SP.visible=spK<.98;secretGlow.material.opacity=.65*spK*THREE.MathUtils.clamp((cam.pos.z+59.3)/1.4,0,1);secretSpill.material.opacity=.4*spK;
+  if(spT)spP=Math.min(1,spP+dt/5.2);spK=spP;
+  {const p=spP,sm=x=>x*x*(3-2*x),ang=p<.1?.07*sm(p/.1):p<.2?.07:.07+1.5*easeIO((p-.2)/.8);SLEAF.forEach(l=>l.g.rotation.y=l.sd<0?ang:-ang);
+   const op=clamp(ang/1.2,0,1),fl=1+Math.sin(t*9.3)*.05+Math.sin(t*5.1)*.04;secretL.intensity=(zn==="gh"||zn==="bd")?30*op*fl:0}
   const glowTarget=portraitDone?.46:mode==="portrait"?.22:.12;
   portraitGlow.material.opacity+=(glowTarget-portraitGlow.material.opacity)*Math.min(1,dt*2);
   if(burstT>0){burstT=Math.max(0,burstT-dt*.6);for(let i=0;i<BN;i++){const v=bVel[i];bPos[i*3]+=v.x*dt;bPos[i*3+1]+=v.y*dt;bPos[i*3+2]+=v.z*dt;v.multiplyScalar(1-dt*1.6);v.y-=dt*.5}
