@@ -1278,7 +1278,7 @@ async function reveal(){busy=true;$("#bday").classList.remove("on");cakeT=cakeK=
   petalT=1;await wait(600);$("#bday").classList.add("on");await wait(1100);
   placard({k:"Secret Chamber",k2:"dành riêng cho "+CONFIG.name,t:CONFIG.birthdayMessage,h:"chạm để ước"});busy=false}
 const WISH_S=15;
-async function startWish(){busy=true;mode="wish";hideUI();
+async function startWish(){busy=true;mode="wish";hideUI();$("#bday").classList.remove("on"); /* để lộ rõ ngọn nến */
   const ring=$("#wishRing");ring.style.transition="none";ring.style.strokeDashoffset="0";ring.getBoundingClientRect();
   $("#wish").classList.add("on");duckMusic(.25);
   requestAnimationFrame(()=>{ring.style.transition=`stroke-dashoffset ${WISH_S}s linear`;ring.style.strokeDashoffset="138.2"});
@@ -1328,7 +1328,7 @@ function stopWish(){if(mode==="wish"||mode==="blow"||mode==="blown"){stopMic();b
 let letterBack=false;
 function openLetter(back){letterBack=back;mode="letter";hideUI();$("#letter").classList.add("on");$("#paper").scrollTop=0}
 function closeLetter(){$("#letter").classList.remove("on");mode="tour";if(letterBack){mode="end";return}nextBeat()}
-function showEnd(){mode="end";$("#endUI").classList.add("on")}
+function showEnd(){mode="end";$("#endUI").classList.add("on");if(room==="bd")$("#bday").classList.add("on")}
 $("#eLetter").addEventListener("click",e=>{e.stopPropagation();openLetter(true)});
 $("#eMap").addEventListener("click",e=>{e.stopPropagation();openMap()});
 
