@@ -129,6 +129,26 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 #portraitUI.on #portrait-angle:enabled{pointer-events:auto}
 #portrait-direction{font-size:11px;color:var(--esp)}
 
+/* ước + thổi nến */
+#wish{position:fixed;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));z-index:9;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;
+  opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s}
+#wish.on{opacity:1;visibility:visible;transition:opacity 1.2s}
+#wish p{margin:0;font:italic 500 clamp(19px,5.4vw,24px)/1.3 "Cormorant Garamond",serif;color:#f6e7cf;text-shadow:0 0 18px rgba(0,0,0,.65)}
+#wish svg{width:46px;height:46px;transform:rotate(-90deg)}
+#wish circle{fill:none;stroke-width:2.2}
+#wish .bg{stroke:rgba(246,231,207,.22)}
+#wish .fg{stroke:#d9b77c;stroke-linecap:round;stroke-dasharray:138.2;stroke-dashoffset:0}
+#blowUI{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+#blowUI.on{opacity:1;visibility:visible;transition:opacity .6s}
+#blowUI .card{width:min(84vw,330px);padding:24px 22px 20px;border-radius:14px;text-align:center;background:rgba(250,246,238,.94);border:1px solid rgba(199,167,119,.7);
+  box-shadow:0 18px 50px rgba(20,10,10,.45);transform:translateY(14px) scale(.96);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+#blowUI.on .card{transform:none}
+#blowUI h2{margin:0;font:600 clamp(30px,8.5vw,40px)/1.1 "Cormorant Garamond",serif;color:#94724a}
+#blowUI p{margin:10px 0 0;font-size:13px;line-height:1.45;color:var(--esp)}
+#blowUI .meter{height:4px;margin:16px auto 0;width:70%;border-radius:4px;background:rgba(199,167,119,.22);overflow:hidden}
+#blowUI .meter i{display:block;height:100%;width:0;background:#c7a777;transition:width .08s}
+#blowUI.tap .meter{display:none}
+
 /* phòng chiếu */
 #cinUI{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:9;display:flex;justify-content:center;align-items:center;gap:10px;
   padding:0 12px;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
@@ -230,6 +250,8 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 <video id="vid" playsinline preload="metadata"></video>
 
 <div id="bday"><h1 id="bdT"></h1><p id="bdS"></p></div>
+<div id="wish"><p>Nhắm mắt lại và ước một điều nhé…</p><svg viewBox="0 0 50 50" aria-hidden="true"><circle class="bg" cx="25" cy="25" r="22"/><circle class="fg" id="wishRing" cx="25" cy="25" r="22"/></svg></div>
+<div id="blowUI" role="dialog" aria-live="polite"><div class="card"><h2>Em thổi nến đi</h2><p id="blowHint">Thổi nhẹ vào micro điện thoại nhé</p><div class="meter"><i id="blowLvl"></i></div></div></div>
 <div id="letter"><div class="paper" id="paper"></div><div class="lh">chạm ra ngoài để đóng thư</div></div>
 <div id="endUI"><button class="pill" id="eLetter">Đọc lại thư</button><button class="pill gold" id="eMap">Sơ đồ bảo tàng</button></div>
 
@@ -878,8 +900,9 @@ const candles=[],CANDLE_TOP=1.79;
   const h=i?.12:.16;ic(.011,.011,h,CK.stick,x,CANDLE_TOP+h/2,z,8,cake);
   const fy=CANDLE_TOP+h+.03,f=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),new THREE.MeshBasicMaterial({color:0xffd690,toneMapped:false}));f.position.set(x,fy,z);f.scale.setScalar(.001);cake.add(f);
   const g=glowSprite(0xffb066,0,.32);g.position.set(x,fy,z);cake.add(g);candles.push({f,g,on:0,k:0,p:V(x,fy,z),ph:i*1.3})});
-const candleL=new THREE.PointLight(0xffb36b,0,4.5,2);candleL.position.set(0,2.2,0);cake.add(candleL);
-const CAKE_F={c:V(0,1.45,BZ),n:V(0,0,1),w:1.15,h:2.2,fill:1.6,maxD:3.5,lift:.62};
+const candleL=new THREE.PointLight(0xffb36b,0,5.5,1.8);candleL.position.set(0,2.15,.25);cake.add(candleL);
+const cakeSpot=new THREE.SpotLight(0xffe4c4,0,10,.2,.8,1.2);cakeSpot.position.set(0,5.5,BZ+1.6);cakeSpot.target.position.set(0,1.45,BZ);scene.add(cakeSpot,cakeSpot.target);
+const CAKE_F={c:V(0,1.75,BZ),n:V(0,0,1),w:1,h:1.5,fill:1.6,maxD:3,lift:.5};
 const petalM=snowField(380,-4.2,4.2,.1,5.4,-59.5,-67,.12,21,{parent:IN,color:new THREE.Color(1,.74,.8),speed:.45,drift:.6});
 const goldM=snowField(260,-4.2,4.2,.1,5.4,-59.5,-67,.07,23,{parent:IN,color:new THREE.Color(1,.82,.46),speed:.25,drift:.35,add:true});
 petalM.uniforms.uO.value=goldM.uniforms.uO.value=0;
@@ -1159,7 +1182,7 @@ const BEATS={
   gh:[{cam:VIEW.gh,arrive(){placard({k:"Grand Hall",k2:"The Final Masterpiece",t:T.ghIntro,h:"chạm để đến gần tác phẩm"})}},
       {cam:VIEW.portrait,dur:2.4,arrive(){startPortrait()}},
       {cam:VIEW.ghOpen,dur:2.6,arrive(){openSecret();placard({k:"The Final Masterpiece",k2:"Grand Hall",t:T.puzzleDone,h:"chạm để bước vào"})}}],
-  bd:[{cam:VIEW.bd,dur:3,arrive(){reveal()}},{arrive(){blow()}},{arrive(){openLetter(false)}}]
+  bd:[{cam:VIEW.bd,dur:3,arrive(){reveal()}},{arrive(){startWish()}}]
 };
 
 let stage="out",here="out",room=null,bi=0,busy=true,locked=true,mode="tour",pendK=1,curCam=null;
@@ -1179,7 +1202,7 @@ function travel(from,to,c){let pts;
     pts=[...a.pts];if(from!=="cor"&&(to!=="cor"||Math.abs(a.z-b.z)>2.5))pts.push(P_(0,a.z));
     if(to!=="cor"&&Math.abs((from==="cor"?cam.pos.z:a.z)-b.z)>.3)pts.push(P_(0,b.z));pts.push(...b.pts.slice().reverse())}
   return walkTo(c,pts)}
-function stopModes(){if(mode==="portrait")endPortrait();if(mode==="cinema"||cinOn)stopCinema();if(mode==="letter")$("#letter").classList.remove("on");
+function stopModes(){stopWish();if(mode==="portrait")endPortrait();if(mode==="cinema"||cinOn)stopCinema();if(mode==="letter")$("#letter").classList.remove("on");
   $("#endUI").classList.remove("on");if(room==="bd"){$("#bday").classList.remove("on");petalT=0}mode="tour"}
 async function enter(id){busy=true;hideUI();stopModes();look.yaw=look.pitch=0;const B=BEATS[id];room=id;bi=0;curCam=B[0].cam;
   await travel(here,id,curCam());here=id==="back"?"hall":id;busy=false;B[0].arrive()}
@@ -1225,15 +1248,48 @@ vid.addEventListener("pause",cinBtns);vid.addEventListener("play",cinBtns);
 $("#cNext").addEventListener("click",e=>{e.stopPropagation();if(busy)return;nextBeat()});
 
 /* ---------- cửa bí mật + phòng sinh nhật ---------- */
-let spT=0,spK=0,spP=0,cakeT=0,cakeK=0,petalT=0,petalK=0,bdT=0,bdK=0;
+let litK=0,blowLv=0,blowTap=false,mic=null,spT=0,spK=0,spP=0,cakeT=0,cakeK=0,petalT=0,petalK=0,bdT=0,bdK=0;
 function openSecret(){if(spT<1){spT=1;beep(70,.25,"triangle",.05);beep(140,.18,"triangle",.025,.05);setTimeout(()=>{beep(98,2.4,"sine",.035);beep(147,2,"sine",.02,.4)},1100);setTimeout(chime,3600)}}
 async function reveal(){busy=true;$("#bday").classList.remove("on");cakeT=cakeK=0;bdT=0;petalT=0;candles.forEach(c=>c.on=0);
   await wait(250);bdT=1;beep(523,.6,"sine",.03);await wait(900);cakeT=1;beep(392,1.6,"sine",.03);await wait(2400);
   for(const c of candles){c.on=1;beep(1046+Math.random()*500,.3,"sine",.035);await wait(300)}
   petalT=1;await wait(600);$("#bday").classList.add("on");await wait(1100);
-  placard({k:"Secret Chamber",k2:"dành riêng cho "+CONFIG.name,t:CONFIG.birthdayMessage,h:"nhắm mắt, ước một điều, rồi chạm để thổi nến"});busy=false}
-async function blow(){busy=true;candles.forEach(c=>{if(c.on){c.on=0;puff(c)}});beep(240,.5,"triangle",.025);await wait(1300);
-  placard({k:"Điều ước",k2:"Secret Chamber",t:"Điều ước của em\nsẽ thành sự thật.",h:"chạm để mở thư"});busy=false}
+  placard({k:"Secret Chamber",k2:"dành riêng cho "+CONFIG.name,t:CONFIG.birthdayMessage,h:"chạm để ước"});busy=false}
+const WISH_S=15;
+async function startWish(){busy=true;mode="wish";hideUI();
+  const ring=$("#wishRing");ring.style.transition="none";ring.style.strokeDashoffset="0";ring.getBoundingClientRect();
+  $("#wish").classList.add("on");duckMusic(.25);
+  requestAnimationFrame(()=>{ring.style.transition=`stroke-dashoffset ${WISH_S}s linear`;ring.style.strokeDashoffset="138.2"});
+  await wait(WISH_S*1000);if(mode!=="wish")return;
+  $("#wish").classList.remove("on");await wait(500);if(mode!=="wish")return;startBlow()}
+function duckMusic(v){clearInterval(fadeT);const to=v;fadeT=setInterval(()=>{music.volume=Math.max(0,Math.min(1,music.volume+(to>music.volume?.03:-.03)));if(Math.abs(music.volume-to)<.035){music.volume=to;clearInterval(fadeT);if(to===0)music.pause()}},60)}
+function blowFallback(msg){blowTap=true;$("#blowUI").classList.add("tap");$("#blowHint").textContent=msg||"Chạm vào màn hình để thổi nến nhé"}
+async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").classList.remove("tap");$("#blowHint").textContent="Thổi nhẹ vào micro điện thoại nhé";$("#blowLvl").style.width="0";
+  $("#blowUI").classList.add("on");beep(660,.25,"sine",.03);duckMusic(0);
+  const tapLater=setTimeout(()=>{if(mode==="blow"&&!blowTap){blowTap=true;$("#blowHint").textContent="Thổi nhẹ vào micro, hoặc chạm vào màn hình nhé"}},12000);
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){clearTimeout(tapLater);return blowFallback()}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(mode!=="blow"){stream.getTracks().forEach(t=>t.stop());return}
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")await AC.resume();
+    const src=AC.createMediaStreamSource(stream),an=AC.createAnalyser();an.fftSize=1024;src.connect(an);
+    const buf=new Float32Array(an.fftSize),t0=performance.now(),base=[];let hold=0,last=t0;
+    mic={stream,src,an,timer:0};
+    const tick=()=>{if(!mic||mode!=="blow")return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
+      an.getFloatTimeDomainData(buf);let sum=0;for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];const rms=Math.sqrt(sum/buf.length);
+      if(now-t0<700){base.push(rms);mic.timer=requestAnimationFrame(tick);return}
+      const b=base.length?base.slice().sort((a,c)=>a-c)[base.length>>1]:.01,th=Math.max(.045,b*4.5),lv=clamp((rms-b)/(th*1.6-b),0,1);
+      blowLv+=(lv-blowLv)*Math.min(1,dt*12);$("#blowLvl").style.width=(Math.min(1,hold/.45)*100)+"%";
+      if(rms>th)hold+=dt;else hold=Math.max(0,hold-dt*.6);
+      if(hold>=.45){clearTimeout(tapLater);blowOut();return}
+      mic.timer=requestAnimationFrame(tick)};
+    mic.timer=requestAnimationFrame(tick);
+  }catch(e){clearTimeout(tapLater);if(mode==="blow")blowFallback()}}
+function stopMic(){if(!mic)return;cancelAnimationFrame(mic.timer);try{mic.src.disconnect()}catch(e){}mic.stream.getTracks().forEach(t=>t.stop());mic=null}
+async function blowOut(){if(mode!=="blow")return;mode="blown";busy=true;stopMic();blowTap=false;blowLv=0;$("#blowUI").classList.remove("on");
+  candles.forEach((c,i)=>setTimeout(()=>{if(c.on){c.on=0;puff(c)}},i*70));beep(240,.5,"triangle",.025);
+  await wait(2600);if(wantMusic&&!muted){music.volume=0;music.play().catch(()=>{});duckMusic(1)}
+  busy=false;openLetter(false)}
+function stopWish(){if(mode==="wish"||mode==="blow"||mode==="blown"){stopMic();blowLv=0;blowTap=false;$("#wish").classList.remove("on");$("#blowUI").classList.remove("on");if(wantMusic&&!muted&&music.paused){music.play().catch(()=>{})}duckMusic(1)}}
 let letterBack=false;
 function openLetter(back){letterBack=back;mode="letter";hideUI();$("#letter").classList.add("on");$("#paper").scrollTop=0}
 function closeLetter(){$("#letter").classList.remove("on");mode="tour";if(letterBack){mode="end";return}nextBeat()}
@@ -1312,6 +1368,7 @@ const up=e=>{if(mode==="portrait"){
 }if(!pDown)return;pDown=false;if(moved>=10||e.type!=="pointerup")return;
   if(stage==="out"){approachDoor();return}
   if(mode==="letter"){if(!(e.target.closest&&e.target.closest(".paper")))closeLetter();return}
+  if(mode==="blow"){if(blowTap)blowOut();return}
   next()};
 addEventListener("pointerup",up);addEventListener("pointercancel",up);
 addEventListener("lostpointercapture",e=>{if(portraitDrag?.id===e.pointerId)portraitDrag=null});
@@ -1388,8 +1445,8 @@ function frame(){
     burstPts.geometry.attributes.position.needsUpdate=true;burstPts.material.opacity=burstT}
   cakeK=Math.min(1,cakeK+(cakeT?dt/2.2:-cakeK));cake.position.y=(easeIO(cakeK)-1)*1.02;cake.rotation.y=(1-easeIO(cakeK))*1.2;
   let fl=0;candles.forEach(c=>{c.k+=(c.on-c.k)*Math.min(1,dt*(c.on?4:7));const w=1+Math.sin(t*13+c.ph)*.07+Math.sin(t*7.3+c.ph)*.05;
-    c.f.scale.set(c.k+.001,(c.k+.001)*1.9*w,c.k+.001);c.g.material.opacity=.85*c.k*w;fl+=c.k});
-  candleL.intensity=fl/candles.length*3.2;
+    const bw=1-.6*blowLv*(.7+.3*Math.sin(t*31+c.ph));c.f.scale.set(c.k+.001,(c.k+.001)*1.9*w*bw,c.k+.001);c.f.position.x=c.p.x+blowLv*.012*Math.sin(t*23+c.ph);c.g.material.opacity=.85*c.k*w*bw;fl+=c.k});
+  litK=fl/candles.length;candleL.intensity=litK*9*(1-.4*blowLv)*(1+Math.sin(t*11)*.04);cakeSpot.intensity=zn==="bd"?34*litK:0;
   petalK+=(petalT-petalK)*Math.min(1,dt*.8);petalM.uniforms.uO.value=petalK;goldM.uniforms.uO.value=petalK;petalM.uniforms.uT.value=goldM.uniforms.uT.value=t;
   bdK+=(bdT-bdK)*Math.min(1,dt*1.2);
   for(let i=smoke.length-1;i>=0;i--){const s=smoke[i];s.t+=dt;if(s.t<0)continue;const k=s.t/2.4;
@@ -1397,9 +1454,9 @@ function frame(){
     if(k>=1){s.sp.parent.remove(s.sp);s.sp.material.dispose();smoke.splice(i,1)}}
   /* đèn */
   const zl=ZL[zn];if(zl)roomL.position.lerp(zl,Math.min(1,dt*2.5));else{TMP.set(cam.pos.x,4.2,cam.pos.z-1.5);roomL.position.lerp(TMP,Math.min(1,dt*3))}
-  const dimC=zn==="cin"?1-.78*cinK:1,dimB=zn==="bd"?.2+.55*bdK:1;
-  hemi.intensity=1.75+inside*.75*Math.min(dimC,zn==="bd"?.55+.45*bdK:1);
-  roomL.intensity=inside*26*dimC*dimB;follow.intensity=inside*7*dimC*(zn==="bd"?.6:1);screenL.intensity=zn==="cin"?9*cinK:0;
+  const dimC=zn==="cin"?1-.78*cinK:1,dimB=zn==="bd"?.06+.18*bdK*(1-.75*litK):1;
+  hemi.intensity=zn==="bd"?1.75-inside*(1.5-.35*bdK*(1-.85*litK)):1.75+inside*.75*dimC;scene.environmentIntensity=zn==="bd"?.55*(1-inside*(.8-.45*bdK*(1-.8*litK))):.55;
+  roomL.intensity=inside*26*dimC*dimB;follow.intensity=inside*7*dimC*(zn==="bd"?.1:1);screenL.intensity=zn==="cin"?9*cinK:0;
   screen.material.color.setScalar(.75+.25*Math.max(cinK,.4));
   if(!pDown){const k=Math.exp(-dt*3.2);look.yaw*=k;look.pitch*=k}
   let yaw=cam.yaw,pitch=cam.pitch;P.copy(cam.pos);
