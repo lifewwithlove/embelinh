@@ -1029,7 +1029,7 @@ function walkTo(c,via=[]){return new Promise(res=>{
   const raw=[cam.pos.clone()];[...via,c.pos].forEach(p=>{if(p.distanceTo(raw[raw.length-1])>.3)raw.push(p.clone())});
   if(raw.length===1||raw[raw.length-1].distanceTo(c.pos)>.001)raw.push(c.pos.clone());
   const P=roundPath(raw,1.2),S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+P[i].distanceTo(P[i-1]));
-  const L=S[S.length-1],END=Math.min(2.4,L*.6),VMAX=Math.max(2,L/11),Q=V(0,0,0),Q2=V(0,0,0);
+  const L=S[S.length-1],END=Math.min(2.4,L*.6),VMAX=Math.max(2.5,L/9),Q=V(0,0,0),Q2=V(0,0,0);
   const at=(s,o)=>{s=clamp(s,0,L);let i=1;while(i<S.length-1&&S[i]<s)i++;const k=(s-S[i-1])/Math.max(1e-6,S[i]-S[i-1]);return o.lerpVectors(P[i-1],P[i],clamp(k,0,1))};
   let s=0,v=0,yaw=cam.yaw,yv=0,pitch=cam.pitch,pv=0,ph=0,last=performance.now(),t0=last;
   flight={t0,dur:Infinity,res,done:false,up(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
@@ -1041,7 +1041,7 @@ function walkTo(c,via=[]){return new Promise(res=>{
     pv+=(K*(tp-pitch)-2*Math.sqrt(K)*pv)*dt;pitch+=pv*dt;
     const face=w>.5?1:clamp((Math.cos(wrapA(hd-yaw))-.55)/.4,0,1);
     const vt=R>.002?VMAX*face*Math.min(1,Math.sqrt(R/(1.6*VMAX/2))):0;
-    v+=clamp(vt-v,-2.1*dt,1.05*dt);v=Math.max(0,Math.min(v,R/Math.max(dt,1e-3)));s=Math.min(L,s+v*dt);
+    v+=clamp(vt-v,-2.6*dt,1.3*dt);v=Math.max(0,Math.min(v,R/Math.max(dt,1e-3)));s=Math.min(L,s+v*dt);
     at(s,cam.pos);ph+=v*dt*Math.PI*2/1.45;cam.pos.y+=Math.sin(ph)*.014*Math.min(1,v/.8);
     cam.yaw=yaw;cam.pitch=pitch;
     if((L-s<.002&&Math.abs(wrapA(c.yaw-yaw))<.012&&Math.abs(c.pitch-pitch)<.01&&Math.abs(yv)<.07)||now-t0>45000){setCam(c);this.done=true}}};
