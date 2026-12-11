@@ -1018,6 +1018,34 @@ function flyTo(c,dur,{via=[],ease=easeIO,along=false}={}){
       cam.yaw=yaw;cam.pitch=pitch}};
   });
 }
+/* đi bộ: quay người từ từ, bước đều, cua bo tròn, chậm lại khi tới nơi */
+function roundPath(raw,R){const out=[raw[0].clone()];
+  for(let i=1;i<raw.length-1;i++){const A=raw[i-1],B=raw[i],C=raw[i+1],ab=A.distanceTo(B),bc=B.distanceTo(C),r=Math.min(R,ab*.45,bc*.45);
+    if(r<.05){out.push(B.clone());continue}
+    const p1=B.clone().addScaledVector(A.clone().sub(B).normalize(),r),p2=B.clone().addScaledVector(C.clone().sub(B).normalize(),r);
+    for(let j=0;j<=10;j++){const u=j/10,q=V(0,0,0);q.addScaledVector(p1,(1-u)*(1-u)).addScaledVector(B,2*u*(1-u)).addScaledVector(p2,u*u);out.push(q)}}
+  out.push(raw[raw.length-1].clone());return out}
+function walkTo(c,via=[]){return new Promise(res=>{
+  const raw=[cam.pos.clone()];[...via,c.pos].forEach(p=>{if(p.distanceTo(raw[raw.length-1])>.3)raw.push(p.clone())});
+  if(raw.length===1||raw[raw.length-1].distanceTo(c.pos)>.001)raw.push(c.pos.clone());
+  const P=roundPath(raw,1.2),S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+P[i].distanceTo(P[i-1]));
+  const L=S[S.length-1],END=Math.min(2.4,L*.6),VMAX=Math.max(1.35,L/16),Q=V(0,0,0),Q2=V(0,0,0);
+  const at=(s,o)=>{s=clamp(s,0,L);let i=1;while(i<S.length-1&&S[i]<s)i++;const k=(s-S[i-1])/Math.max(1e-6,S[i]-S[i-1]);return o.lerpVectors(P[i-1],P[i],clamp(k,0,1))};
+  let s=0,v=0,yaw=cam.yaw,yv=0,pitch=cam.pitch,pv=0,ph=0,last=performance.now(),t0=last;
+  flight={t0,dur:Infinity,res,done:false,up(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
+    const R=L-s;at(s,Q);at(s+Math.max(.6,Math.min(2.6,R)),Q2);
+    const dx=Q2.x-Q.x,dz=Q2.z-Q.z,hd=Math.hypot(dx,dz)>.05?Math.atan2(-dx,-dz):yaw;
+    const w0=END>0?clamp((END-R)/END,0,1):1,w=w0*w0*(3-2*w0);
+    const ty=lerpA(hd,c.yaw,w),tp=.02*(1-w)+c.pitch*w;
+    const K=4;yv+=(K*wrapA(ty-yaw)-2*Math.sqrt(K)*yv)*dt;yv=clamp(yv,-.85,.85);yaw+=yv*dt;
+    pv+=(K*(tp-pitch)-2*Math.sqrt(K)*pv)*dt;pitch+=pv*dt;
+    const face=w>.5?1:clamp((Math.cos(wrapA(hd-yaw))-.55)/.4,0,1);
+    const vt=R>.002?VMAX*face*Math.min(1,Math.sqrt(R/(1.6*VMAX/1.35))):0;
+    v+=clamp(vt-v,-1.4*dt,.7*dt);v=Math.max(0,Math.min(v,R/Math.max(dt,1e-3)));s=Math.min(L,s+v*dt);
+    at(s,cam.pos);ph+=v*dt*Math.PI*2/1.45;cam.pos.y+=Math.sin(ph)*.014*Math.min(1,v/.8);
+    cam.yaw=yaw;cam.pitch=pitch;
+    if((L-s<.002&&Math.abs(wrapA(c.yaw-yaw))<.012&&Math.abs(c.pitch-pitch)<.01&&Math.abs(yv)<.05)||now-t0>45000){setCam(c);this.done=true}}};
+});}
 function fovFor(){camera.fov=camera.aspect<1?64:50;camera.updateProjectionMatrix()}
 function focusCam(f,TOP=.6){
   const tv=TV(),asp=camera.aspect;
@@ -1048,7 +1076,7 @@ const SCREEN_F={c:V(11.37,2.55,-35),n:V(-1,0,0),w:4.75,h:2.9,fill:1.04,maxD:8.6}
 const DOORPOS=[null,{z:-11,s:-1,o:D1},{z:-19,s:1,o:D2},{z:-27,s:-1,o:D3},{z:-35,s:1,o:D4},{z:-47.2,s:0,o:D5}];
 const VIEW={
   entry:()=>aimAt(V(0,EYE,-.95),V(0,6.05,-6.98),.9),
-  cor:k=>{const d=DOORPOS[k];return d.s?aimAt(V(-d.s*1.6,EYE,Math.min(d.z+3.6,-7.8)),V(d.s*2.2,2.1,d.z-.2),.12):aimAt(V(0,EYE,-41.4),V(0,2.9,-47.2),.14)},
+  cor:k=>{const d=DOORPOS[k];return d.s?aimAt(V(-d.s*.9,EYE,Math.min(d.z+3.4,-7.8)),V(d.s*2.2,2.1,d.z-.3),.12):aimAt(V(0,EYE,-41.4),V(0,2.9,-47.2),.14)},
   g1:()=>aimAt(V(-2.95,EYE,-11),V(-10.5,2.35,-11),.12),
   g2:()=>aimAt(V(2.95,EYE,-19),V(11.5,2.35,-19),.12),
   g3:()=>aimAt(V(-2.95,EYE,-27),V(-10.5,2.75,-27),.12),
@@ -1134,16 +1162,17 @@ function travel(from,to,c){let pts;
   if(from===to||(from==="hall"&&to==="back"))pts=[];
   else if(from==="gh"&&to==="bd")pts=[P_(2.15,-51.4),P_(1.6,-57.4),P_(0,-58.6)];
   else if(from==="bd"&&to==="gh")pts=[P_(0,-58.6),P_(1.6,-57.4),P_(2.15,-51.4)];
-  else{const a=outPath(from),b=to==="cor"?{pts:[],z:c.pos.z}:outPath(to);pts=[...a.pts,P_(0,a.z)];if(Math.abs(a.z-b.z)>.3)pts.push(P_(0,b.z));pts.push(...b.pts.slice().reverse())}
-  let len=0,q=cam.pos;[...pts,c.pos].forEach(p=>{len+=q.distanceTo(p);q=p});
-  return flyTo(c,clamp(len/2.4,1.8,8),{via:pts,along:pts.length>0})}
+  else{const a=from==="cor"?{pts:[],z:cam.pos.z}:outPath(from),b=to==="cor"?{pts:[],z:c.pos.z}:outPath(to);
+    pts=[...a.pts];if(from!=="cor"&&(to!=="cor"||Math.abs(a.z-b.z)>2.5))pts.push(P_(0,a.z));
+    if(to!=="cor"&&Math.abs((from==="cor"?cam.pos.z:a.z)-b.z)>.3)pts.push(P_(0,b.z));pts.push(...b.pts.slice().reverse())}
+  return walkTo(c,pts)}
 function stopModes(){if(mode==="portrait")endPortrait();if(mode==="cinema"||cinOn)stopCinema();if(mode==="letter")$("#letter").classList.remove("on");
   $("#endUI").classList.remove("on");if(room==="bd"){$("#bday").classList.remove("on");petalT=0}mode="tour"}
 async function enter(id){busy=true;hideUI();stopModes();look.yaw=look.pitch=0;const B=BEATS[id];room=id;bi=0;curCam=B[0].cam;
   await travel(here,id,curCam());here=id==="back"?"hall":id;busy=false;B[0].arrive()}
 async function nextBeat(){const B=BEATS[room];let j=bi+1;while(j<B.length&&B[j].skip&&B[j].skip())j++;
   if(j>=B.length)return finishRoom();
-  busy=true;hideUI();bi=j;const b=B[j];if(b.cam){curCam=b.cam;look.yaw=look.pitch=0;await flyTo(b.cam(),b.dur||2.1)}busy=false;b.arrive()}
+  busy=true;hideUI();bi=j;const b=B[j];if(b.cam){curCam=b.cam;look.yaw=look.pitch=0;await walkTo(b.cam())}busy=false;b.arrive()}
 async function finishRoom(){
   if(room==="back"){const k=Math.min(state,6);return k>=6?enter("bd"):toDoor(Math.max(1,k))}
   const r=RIDX[room];if(state<r+1){state=r+1;save();bar()}
@@ -1310,7 +1339,7 @@ const P=V(0,0,0),D=V(0,0,0),clock=new THREE.Clock(),fogIn={near:18,far:82},TMP=V
 function frame(){
   requestAnimationFrame(frame);
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
-  if(flight){const k=Math.min(1,(performance.now()-flight.t0)/flight.dur);flight.up(k);if(k>=1){const r=flight.res;flight=null;r()}}
+  if(flight){const k=Math.min(1,(performance.now()-flight.t0)/flight.dur);flight.up(k);if(k>=1||flight.done){const r=flight.res;flight=null;r()}}
   updatePortrait(dt);
   /* ngoài trời */
   doorK+=(doorT-doorK)*Math.min(1,dt*1.5);doors[0].rotation.y=doorK*1.72;doors[1].rotation.y=-doorK*1.72;
