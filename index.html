@@ -133,11 +133,13 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 #wish{position:fixed;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));z-index:9;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;
   opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s}
 #wish.on{opacity:1;visibility:visible;transition:opacity 1.2s}
-#wish p{margin:0;font:italic 500 clamp(19px,5.4vw,24px)/1.3 "Cormorant Garamond",serif;color:#f6e7cf;text-shadow:0 0 18px rgba(0,0,0,.65)}
+#wish::before{content:"";position:absolute;left:50%;top:50%;width:min(560px,118vw);height:210%;transform:translate(-50%,-50%);z-index:-1;background:radial-gradient(closest-side,rgba(14,10,26,.78),rgba(14,10,26,.5) 55%,rgba(14,10,26,0))}
+#wish p{margin:0;padding:0 18px;text-align:center;font:italic 500 clamp(19px,5.4vw,24px)/1.3 "Cormorant Garamond",serif;color:#fff3dc;text-shadow:0 1px 3px rgba(10,6,20,.95),0 0 16px rgba(10,6,20,.8)}
 #wish svg{width:46px;height:46px;transform:rotate(-90deg)}
 #wish circle{fill:none;stroke-width:2.2}
-#wish .bg{stroke:rgba(246,231,207,.22)}
-#wish .fg{stroke:#d9b77c;stroke-linecap:round;stroke-dasharray:138.2;stroke-dashoffset:0}
+#wish .bg{stroke:rgba(255,243,220,.28)}
+#wish svg{filter:drop-shadow(0 0 5px rgba(255,200,120,.55))}
+#wish .fg{stroke:#f2d08e;stroke-linecap:round;stroke-dasharray:138.2;stroke-dashoffset:0}
 #blowUI{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 #blowUI.on{opacity:1;visibility:visible;transition:opacity .6s}
 #blowUI .card{width:min(84vw,330px);padding:24px 22px 20px;border-radius:14px;text-align:center;background:rgba(250,246,238,.94);border:1px solid rgba(199,167,119,.7);
@@ -162,9 +164,10 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 #bday{position:fixed;left:0;right:0;top:calc(60px + env(safe-area-inset-top));z-index:8;padding:0 18px;text-align:center;pointer-events:none;visibility:hidden;
   opacity:0;transform:translateY(-12px);filter:blur(6px);transition:opacity 1.4s ease,transform 1.4s ease,filter 1.4s ease,visibility 0s 1.4s}
 #bday.on{opacity:1;transform:none;filter:none;visibility:visible;transition:opacity 1.4s ease,transform 1.4s ease,filter 1.4s ease}
-#bday h1{margin:0;font:600 clamp(29px,8.6vw,52px)/1.06 "Cormorant Garamond",serif;letter-spacing:.06em;color:#94724a;text-wrap:balance;
-  text-shadow:0 0 22px rgba(255,246,232,.98),0 0 6px rgba(255,246,232,.9)}
-#bday p{margin:10px auto 0;max-width:28ch;font:italic 500 clamp(17px,4.8vw,21px)/1.35 "Cormorant Garamond",serif;color:var(--esp);text-shadow:0 0 14px rgba(255,246,232,.98)}
+#bday::before{content:"";position:absolute;left:50%;top:44%;width:min(900px,130vw);height:190%;transform:translate(-50%,-50%);z-index:-1;background:radial-gradient(closest-side,rgba(14,10,26,.72),rgba(14,10,26,.42) 55%,rgba(14,10,26,0))}
+#bday h1{margin:0;font:600 clamp(29px,8.6vw,52px)/1.06 "Cormorant Garamond",serif;letter-spacing:.06em;color:#f6dca6;text-wrap:balance;
+  text-shadow:0 2px 4px rgba(12,8,22,.9),0 0 18px rgba(12,8,22,.75),0 0 30px rgba(255,190,110,.35)}
+#bday p{margin:10px auto 0;max-width:28ch;font:italic 500 clamp(17px,4.8vw,21px)/1.35 "Cormorant Garamond",serif;color:#fbefdc;text-shadow:0 1px 3px rgba(12,8,22,.95),0 0 14px rgba(12,8,22,.8)}
 #letter{position:fixed;inset:0;z-index:22;display:grid;place-items:center;padding:24px;background:rgba(44,32,32,.42);
   opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
 #letter.on{opacity:1;visibility:visible;transition:opacity .8s}
@@ -882,6 +885,23 @@ roses(-1.9,0,-66.7,1.35,{n:30,pink:.7});roses(1.9,0,-66.7,1.35,{n:30,pink:.7});
 ic(.72,.8,1,marbleM,0,.5,BZ,48);ic(.74,.74,.05,IM.gold,0,1,BZ,48);ic(.86,.86,.08,IM.gold,0,.04,BZ,48);
 const cakeBeamM=beamMat(0xffe9cc,0);ibeam(V(0,5.5,BZ-.3),V(0,1.05,BZ),1.15,cakeBeamM);
 const cakeRing=glowPlane(3.4,3.4,0xffd7b0,0,0,.012,BZ,0,FLAT);
+/* bầu trời đêm: khi thắp nến, căn phòng tan vào trời sao, chỉ còn chiếc bánh */
+const NIGHT_C=V(0,1.2,BZ+1.4),NIGHT_R=3.05;
+const nightM=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uO:{value:0}},transparent:true,depthWrite:true,side:THREE.BackSide,
+  vertexShader:`varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform float uT,uO;varying vec3 vD;
+  float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+  float star(vec3 d,float sc,float sz,float dens){vec3 p=d*sc,c=floor(p);float r=h(c);if(r>dens)return 0.;
+    vec3 o=vec3(h(c+3.1),h(c+7.7),h(c+1.3))*.6+.2;float k=length(p-c-o);float tw=.55+.45*sin(uT*(1.2+r*3.)+r*40.);
+    return (smoothstep(sz,0.,k)+smoothstep(sz*3.5,0.,k)*.22)*tw*(.55+.45*h(c+9.4));}
+  void main(){vec3 d=normalize(vD);float y=d.y;
+    vec3 sky=mix(vec3(.035,.04,.11),vec3(.006,.008,.03),smoothstep(-.05,.9,y));
+    sky+=vec3(.05,.035,.09)*exp(-abs(dot(d,normalize(vec3(.6,.35,-.72))))*7.)*smoothstep(-.1,.3,y);
+    float s=star(d,46.,.15,.55)*1.1+star(d,24.,.11,.42)*1.6+star(d,11.,.07,.3)*2.4;
+    vec3 col=sky+vec3(1.,.93,.82)*s*smoothstep(-.12,.08,y);
+    col=mix(vec3(.012,.01,.022),col,smoothstep(-.3,-.02,y));
+    gl_FragColor=vec4(col,uO);}`});
+const nightSky=new THREE.Mesh(new THREE.SphereGeometry(NIGHT_R,48,24),nightM);nightSky.position.copy(NIGHT_C);nightSky.renderOrder=-1;nightSky.frustumCulled=false;IN.add(nightSky);
 
 
 const posterTex2=screenMat.map;
@@ -1250,11 +1270,11 @@ vid.addEventListener("pause",cinBtns);vid.addEventListener("play",cinBtns);
 $("#cNext").addEventListener("click",e=>{e.stopPropagation();if(busy)return;nextBeat()});
 
 /* ---------- cửa bí mật + phòng sinh nhật ---------- */
-let litK=0,blowLv=0,blowTap=false,mic=null,spT=0,spK=0,spP=0,cakeT=0,cakeK=0,petalT=0,petalK=0,bdT=0,bdK=0;
+let nightT=0,nightK=0,litK=0,blowLv=0,blowTap=false,mic=null,spT=0,spK=0,spP=0,cakeT=0,cakeK=0,petalT=0,petalK=0,bdT=0,bdK=0;
 function openSecret(){if(spT<1){spT=1;beep(70,.25,"triangle",.05);beep(140,.18,"triangle",.025,.05);setTimeout(()=>{beep(98,2.4,"sine",.035);beep(147,2,"sine",.02,.4)},1100);setTimeout(chime,3600)}}
-async function reveal(){busy=true;$("#bday").classList.remove("on");cakeT=cakeK=0;bdT=0;petalT=0;candles.forEach(c=>c.on=0);
+async function reveal(){busy=true;$("#bday").classList.remove("on");cakeT=cakeK=0;bdT=0;petalT=0;nightT=0;candles.forEach(c=>c.on=0);
   await wait(250);bdT=1;beep(523,.6,"sine",.03);await wait(900);cakeT=1;beep(392,1.6,"sine",.03);await wait(2400);
-  for(const c of candles){c.on=1;beep(1046+Math.random()*500,.3,"sine",.035);await wait(300)}
+  nightT=1;for(const c of candles){c.on=1;beep(1046+Math.random()*500,.3,"sine",.035);await wait(300)}
   petalT=1;await wait(600);$("#bday").classList.add("on");await wait(1100);
   placard({k:"Secret Chamber",k2:"dành riêng cho "+CONFIG.name,t:CONFIG.birthdayMessage,h:"chạm để ước"});busy=false}
 const WISH_S=15;
@@ -1266,27 +1286,38 @@ async function startWish(){busy=true;mode="wish";hideUI();
   $("#wish").classList.remove("on");await wait(500);if(mode!=="wish")return;startBlow()}
 function duckMusic(v){clearInterval(fadeT);const to=v;fadeT=setInterval(()=>{music.volume=Math.max(0,Math.min(1,music.volume+(to>music.volume?.03:-.03)));if(Math.abs(music.volume-to)<.035){music.volume=to;clearInterval(fadeT);if(to===0)music.pause()}},60)}
 function blowFallback(msg){blowTap=true;$("#blowUI").classList.add("tap");$("#blowHint").textContent=msg||"Chạm vào màn hình để thổi nến nhé"}
+function audioCtx(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=="running")try{AC.resume()}catch(e){}return AC}
+const resumeT=ms=>Promise.race([AC.resume().catch(()=>{}),wait(ms)]);
 async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").classList.remove("tap");$("#blowHint").textContent="Thổi nhẹ vào micro điện thoại nhé";$("#blowLvl").style.width="0";
   $("#blowUI").classList.add("on");beep(660,.25,"sine",.03);duckMusic(0);
-  const tapLater=setTimeout(()=>{if(mode==="blow"&&!blowTap){blowTap=true;$("#blowHint").textContent="Thổi nhẹ vào micro, hoặc chạm vào màn hình nhé"}},12000);
+  const hint=x=>{if(mode==="blow")$("#blowHint").textContent=x};
+  const tapLater=setTimeout(()=>{if(mode==="blow"&&!blowTap){blowTap=true;hint("Thổi mạnh vào micro, hoặc chạm vào màn hình nhé")}},10000);
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){clearTimeout(tapLater);return blowFallback()}
   try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     if(mode!=="blow"){stream.getTracks().forEach(t=>t.stop());return}
-    AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")await AC.resume();
-    const src=AC.createMediaStreamSource(stream),an=AC.createAnalyser();an.fftSize=1024;src.connect(an);
-    const buf=new Float32Array(an.fftSize),t0=performance.now(),base=[];let hold=0,last=t0;
-    mic={stream,src,an,timer:0};
-    const tick=()=>{if(!mic||mode!=="blow")return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
-      an.getFloatTimeDomainData(buf);let sum=0;for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];const rms=Math.sqrt(sum/buf.length);
-      if(now-t0<700){base.push(rms);mic.timer=requestAnimationFrame(tick);return}
-      const b=base.length?base.slice().sort((a,c)=>a-c)[base.length>>1]:.01,th=Math.max(.045,b*4.5),lv=clamp((rms-b)/(th*1.6-b),0,1);
-      blowLv+=(lv-blowLv)*Math.min(1,dt*12);$("#blowLvl").style.width=(Math.min(1,hold/.45)*100)+"%";
-      if(rms>th)hold+=dt;else hold=Math.max(0,hold-dt*.6);
-      if(hold>=.45){clearTimeout(tapLater);blowOut();return}
-      mic.timer=requestAnimationFrame(tick)};
+    audioCtx();if(AC.state!=="running")await resumeT(600);
+    const src=AC.createMediaStreamSource(stream),an=AC.createAnalyser(),mute=AC.createGain();an.fftSize=1024;an.smoothingTimeConstant=0;mute.gain.value=0;
+    src.connect(an);an.connect(mute);mute.connect(AC.destination); /* Safari chỉ xử lý nút có nối ra loa */
+    const fbuf=an.getFloatTimeDomainData?new Float32Array(an.fftSize):null,bbuf=new Uint8Array(an.fftSize),t0=performance.now();
+    let hold=0,last=t0,floor=-1,peak=0,warned=false;
+    mic={stream,src,an,mute,timer:0};
+    const tick=()=>{if(!mic||mode!=="blow")return;try{
+      const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;let sum=0;
+      if(fbuf){an.getFloatTimeDomainData(fbuf);for(let i=0;i<fbuf.length;i++)sum+=fbuf[i]*fbuf[i]}
+      else{an.getByteTimeDomainData(bbuf);for(let i=0;i<bbuf.length;i++){const v=(bbuf[i]-128)/128;sum+=v*v}}
+      const rms=Math.sqrt(sum/an.fftSize);peak=Math.max(peak,rms);
+      /* mức ồn nền: hạ nhanh khi yên lặng, tăng rất chậm, nên thổi ngay từ đầu cũng không làm hỏng ngưỡng */
+      if(floor<0)floor=Math.min(rms,.006);else if(rms<floor)floor+=(rms-floor)*Math.min(1,dt*5);else floor=Math.min(.03,floor+(rms-floor)*dt*.05);
+      const th=Math.max(.012,floor*3+.006),lv=clamp((rms-floor)/(th*2-floor),0,1);
+      blowLv+=(lv-blowLv)*Math.min(1,dt*12);
+      if(rms>th)hold+=dt;else hold=Math.max(0,hold-dt*.5);
+      $("#blowLvl").style.width=(Math.min(1,hold/.35)*100)+"%";
+      if(!warned&&now-t0>1500&&(AC.state!=="running"||peak===0)){warned=true;blowTap=true;$("#blowUI").classList.add("tap");hint("Chạm vào màn hình để thổi nến nhé")}
+      if(hold>=.35){clearTimeout(tapLater);blowOut();return}
+      mic.timer=requestAnimationFrame(tick)}catch(e){clearTimeout(tapLater);stopMic();blowFallback()}};
     mic.timer=requestAnimationFrame(tick);
   }catch(e){clearTimeout(tapLater);if(mode==="blow")blowFallback()}}
-function stopMic(){if(!mic)return;cancelAnimationFrame(mic.timer);try{mic.src.disconnect()}catch(e){}mic.stream.getTracks().forEach(t=>t.stop());mic=null}
+function stopMic(){if(!mic)return;cancelAnimationFrame(mic.timer);try{mic.src.disconnect();mic.an.disconnect();mic.mute.disconnect()}catch(e){}mic.stream.getTracks().forEach(t=>t.stop());mic=null}
 async function blowOut(){if(mode!=="blow")return;mode="blown";busy=true;stopMic();blowTap=false;blowLv=0;$("#blowUI").classList.remove("on");
   candles.forEach((c,i)=>setTimeout(()=>{if(c.on){c.on=0;puff(c)}},i*70));beep(240,.5,"triangle",.025);
   await wait(2600);if(wantMusic&&!muted){music.volume=0;music.play().catch(()=>{});duckMusic(1)}
@@ -1351,7 +1382,7 @@ async function openMuseum(){
 
 /* ---------- chạm + kéo ---------- */
 const look={yaw:0,pitch:0};let pDown=false,lx=0,ly=0,moved=0;
-addEventListener("pointerdown",e=>{if(mapOn||e.target.closest("button,input,.paper,#lockUI,#map"))return;unlockAudio();
+addEventListener("pointerdown",e=>{if(mapOn||e.target.closest("button,input,.paper,#lockUI,#map"))return;unlockAudio();if(zn==="bd")audioCtx();
   if(mode==="portrait"){
     if(!portraitDrag&&!portraitSettling&&e.isPrimary&&e.button===0){
       portraitDrag={id:e.pointerId,x:e.clientX,angle:portraitTarget};
@@ -1370,7 +1401,7 @@ const up=e=>{if(mode==="portrait"){
 }if(!pDown)return;pDown=false;if(moved>=10||e.type!=="pointerup")return;
   if(stage==="out"){approachDoor();return}
   if(mode==="letter"){if(!(e.target.closest&&e.target.closest(".paper")))closeLetter();return}
-  if(mode==="blow"){if(blowTap)blowOut();return}
+  if(mode==="blow"){if(AC&&AC.state!=="running")audioCtx();if(blowTap)blowOut();return}
   next()};
 addEventListener("pointerup",up);addEventListener("pointercancel",up);
 addEventListener("lostpointercapture",e=>{if(portraitDrag?.id===e.pointerId)portraitDrag=null});
@@ -1451,13 +1482,15 @@ function frame(){
   litK=fl/candles.length;candleL.intensity=litK*9*(1-.4*blowLv)*(1+Math.sin(t*11)*.04);cakeSpot.intensity=zn==="bd"?34*litK:0;
   petalK+=(petalT-petalK)*Math.min(1,dt*.8);petalM.uniforms.uO.value=petalK;goldM.uniforms.uO.value=petalK;petalM.uniforms.uT.value=goldM.uniforms.uT.value=t;
   bdK+=(bdT-bdK)*Math.min(1,dt*1.2);
+  {const nt=zn==="bd"&&cam.pos.distanceTo(NIGHT_C)<NIGHT_R-.25?nightT:0;nightK+=(nt-nightK)*Math.min(1,dt*(nt>nightK?.55:4));if(nightK<.002&&!nt)nightK=0;
+   nightM.uniforms.uO.value=Math.min(1,nightK*1.15);nightM.uniforms.uT.value=t;nightSky.visible=nightK>0;cakeBeamM.uniforms.uO.value=.05*nightK*litK}
   for(let i=smoke.length-1;i>=0;i--){const s=smoke[i];s.t+=dt;if(s.t<0)continue;const k=s.t/2.4;
     s.sp.position.set(s.o.x+s.dx*k*3+Math.sin(s.t*3)*.02,s.o.y+s.t*.26,s.o.z);s.sp.scale.setScalar(.06+s.t*.14);s.sp.material.opacity=.32*(1-k);
     if(k>=1){s.sp.parent.remove(s.sp);s.sp.material.dispose();smoke.splice(i,1)}}
   /* đèn */
   const zl=ZL[zn];if(zl)roomL.position.lerp(zl,Math.min(1,dt*2.5));else{TMP.set(cam.pos.x,4.2,cam.pos.z-1.5);roomL.position.lerp(TMP,Math.min(1,dt*3))}
-  const dimC=zn==="cin"?1-.78*cinK:1,dimB=zn==="bd"?.06+.18*bdK*(1-.75*litK):1;
-  hemi.intensity=zn==="bd"?1.75-inside*(1.5-.35*bdK*(1-.85*litK)):1.75+inside*.75*dimC;scene.environmentIntensity=zn==="bd"?.55*(1-inside*(.8-.45*bdK*(1-.8*litK))):.55;
+  const dimC=zn==="cin"?1-.78*cinK:1,dimB=zn==="bd"?(.06+.18*bdK)*(1-.85*nightK):1;
+  hemi.intensity=zn==="bd"?1.75-inside*(1.5-.35*bdK*(1-nightK)+.16*nightK):1.75+inside*.75*dimC;scene.environmentIntensity=zn==="bd"?.55*(1-inside*(.8-.45*bdK*(1-nightK)+.12*nightK)):.55;
   roomL.intensity=inside*26*dimC*dimB;follow.intensity=inside*7*dimC*(zn==="bd"?.1:1);screenL.intensity=zn==="cin"?9*cinK:0;
   screen.material.color.setScalar(.75+.25*Math.max(cinK,.4));
   if(!pDown){const k=Math.exp(-dt*3.2);look.yaw*=k;look.pitch*=k}
