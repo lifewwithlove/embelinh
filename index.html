@@ -99,8 +99,7 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 #top.on{opacity:1}
 #bar{flex:1;height:2px;border-radius:2px;background:rgba(84,72,73,.2);overflow:hidden}
 #bar b{display:block;height:100%;width:0;background:var(--gold);transition:width 1.2s ease}
-.ib{pointer-events:auto;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(199,167,119,.55);background:rgba(250,248,243,.82);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--esp);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(84,72,73,.16)}
+.ib{pointer-events:auto;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(199,167,119,.55);background:rgba(250,248,243,.92);color:var(--esp);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(84,72,73,.16)}
 .ib svg{width:18px;height:18px}
 #top:not(.on) .ib{pointer-events:none}
 
@@ -139,7 +138,7 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
   padding:9px 16px 7px;text-align:center;font-size:12px;color:var(--esp);background:#faf8f3ed;border:1px solid #c7a77763;border-radius:7px;
   box-shadow:0 6px 22px #3e303326}
 .portraitControls p{margin:0;line-height:1.4}
-#portrait-angle{pointer-events:none;width:min(200px,90%);height:22px;margin:2px auto 0;display:block;accent-color:#a27940;cursor:ew-resize}
+#portrait-angle{display:none} /* không hiện thanh trượt: thanh này để lộ vị trí đúng */
 #portraitUI.on #portrait-angle:enabled{pointer-events:auto}
 #portrait-direction{font-size:11px;color:var(--esp)}
 
@@ -353,7 +352,7 @@ await Promise.race([Promise.all([
 
 /* ---------- renderer ---------- */
 const renderer=new THREE.WebGLRenderer({canvas:$("#c"),antialias:true,powerPreference:"high-performance"});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+let PR=Math.min(devicePixelRatio,1.75);renderer.setPixelRatio(PR);
 renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.05;
@@ -440,7 +439,7 @@ function loadImg(src,ok){const tries=/\.[a-z0-9]{3,4}$/i.test(src)?[src]:["jpg",
 const shrink=(im,max=1400)=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);return cv(w,h,g=>g.drawImage(im,0,0,w,h))};
 const mkTex=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;return t};
 const photos=PH.map((p,i)=>{const o={canvas:fakePhoto(i),aspect:.75,cbs:[]};o.tex=mkTex(o.canvas);
-  if(p.src)loadImg(p.src,im=>{const old=o.tex;o.canvas=shrink(im);o.aspect=o.canvas.width/o.canvas.height;o.tex=mkTex(o.canvas);o.cbs.forEach(f=>f(o));old.dispose()});
+  if(p.src)loadImg(p.src,im=>{const old=o.tex;o.canvas=shrink(im);o.aspect=o.canvas.width/o.canvas.height;o.tex=mkTex(o.canvas);try{renderer.initTexture(o.tex)}catch(e){}o.cbs.forEach(f=>f(o));old.dispose()});
   return o});
 
 /* ---------- vật liệu ---------- */
@@ -948,7 +947,8 @@ const candles=[],CANDLE_TOP=1.79;
   const h=i?.12:.16;ic(.011,.011,h,CK.stick,x,CANDLE_TOP+h/2,z,8,cake);
   const fy=CANDLE_TOP+h+.03,f=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),new THREE.MeshBasicMaterial({color:0xffd690,toneMapped:false}));f.position.set(x,fy,z);f.scale.setScalar(.001);cake.add(f);
   const g=glowSprite(0xffb066,0,.32);g.position.set(x,fy,z);cake.add(g);candles.push({f,g,on:0,k:0,p:V(x,fy,z),ph:i*1.3})});
-const candleL=new THREE.PointLight(0xffb36b,0,5.5,1.8);candleL.position.set(0,2.15,.25);cake.add(candleL);
+/* đèn nến để thẳng trong scene (không nằm trong nhóm phòng): nếu số đèn thay đổi khi phòng ẩn/hiện, Three.js phải dựng lại mọi shader và hình bị khựng */
+const candleL=new THREE.PointLight(0xffb36b,0,5.5,1.8),CANDLE_LP=V(0,2.15,.25);scene.add(candleL);
 const cakeSpot=new THREE.SpotLight(0xffe4c4,0,10,.2,.8,1.2);cakeSpot.position.set(0,5.5,BZ+1.6);cakeSpot.target.position.set(0,1.45,BZ);scene.add(cakeSpot,cakeSpot.target);
 const CAKE_F={c:V(0,1.75,BZ),n:V(0,0,1),w:1,h:1.5,fill:1.6,maxD:3,lift:.5};
 const petalM=snowField(380,-4.2,4.2,.1,5.4,-59.5,-67,.12,21,{parent:IN,color:new THREE.Color(1,.74,.8),speed:.45,drift:.6});
@@ -1018,8 +1018,7 @@ function portraitCamera(angle){
 }
 function setPortraitTarget(angle){
   portraitTarget=clamp(angle,PORTRAIT_MIN,PORTRAIT_MAX);portraitAngleInput.value=portraitTarget;
-  const message=Math.abs(portraitTarget)<=PORTRAIT_SNAP?"Dừng ở góc này.":portraitTarget<0?"Dịch sang phải.":"Dịch sang trái.";
-  if(portraitDirection.textContent!==message)portraitDirection.textContent=message;
+
 }
 function startPortrait(){
   if(portraitDone){placard({k:"The Final Masterpiece",k2:"Grand Hall",t:"Tác phẩm đã hiện rõ.",h:"chạm để đi tiếp"});return}
@@ -1121,9 +1120,9 @@ function walkTo(c,via=[]){return new Promise(res=>{
     const dx=Q2.x-Q.x,dz=Q2.z-Q.z,hd=Math.hypot(dx,dz)>.05?Math.atan2(-dx,-dz):yaw;
     const w0=END>0?clamp((END-R)/END,0,1):1,w=w0*w0*(3-2*w0);
     const ty=lerpA(hd,c.yaw,w),tp=.02*(1-w)+c.pitch*w;
-    const K=9;yv+=(K*wrapA(ty-yaw)-2*Math.sqrt(K)*yv)*dt;yv=clamp(yv,-1.28,1.28);yaw+=yv*dt;
+    const K=9;yv+=(K*wrapA(ty-yaw)-2*Math.sqrt(K)*yv)*dt;yv=clamp(yv,-1.7,1.7);yaw+=yv*dt;
     pv+=(K*(tp-pitch)-2*Math.sqrt(K)*pv)*dt;pitch+=pv*dt;
-    const face=w>.5?1:clamp((Math.cos(wrapA(hd-yaw))-.55)/.4,0,1);
+    const f0=w>.5?1:clamp((Math.cos(wrapA(hd-yaw))+.1)/.85,0,1),face=f0*f0*(3-2*f0); /* vừa quay vừa bước, không đứng khựng lại để quay */
     const vt=R>.002?VMAX*face*Math.min(1,Math.sqrt(R/(1.6*VMAX/2))):0;
     v+=clamp(vt-v,-2.6*dt,1.3*dt);v=Math.max(0,Math.min(v,R/Math.max(dt,1e-3)));s=Math.min(L,s+v*dt);
     at(s,cam.pos);ph+=v*dt*Math.PI*2/1.45;cam.pos.y+=Math.sin(ph)*.014*Math.min(1,v/.8);
@@ -1499,6 +1498,10 @@ function resize(){
   if(stage==="out")setCam(exteriorCam());else if(locked)setCam(doorCam());else if(curCam)setCam(curCam());
 }
 addEventListener("resize",resize);
+/* máy yếu (dưới ~45 khung hình/giây kéo dài) thì giảm dần độ nét để chuyển động mượt hơn */
+let perfN=0,perfS=0,perfLast=performance.now();
+function perfTick(){const now=performance.now(),d=now-perfLast;perfLast=now;if(d>100||document.hidden)return;perfN++;perfS+=d;
+  if(perfS>2500){const avg=perfS/perfN;perfN=perfS=0;if(avg>22&&PR>1){PR=Math.max(1,PR-.25);renderer.setPixelRatio(PR);renderer.setSize(innerWidth,innerHeight)}}}
 
 function zoneOf(p){if(p.z>-7.15)return "hall";if(Math.abs(p.x)<=2.35&&p.z>-47.35)return "cor";
   if(p.x<-2.35)return p.z>-19?"g1":"g3";if(p.x>2.35&&p.z>-47.35)return p.z>-27?"g2":"cin";return p.z>-59.05?"gh":"bd"}
@@ -1552,7 +1555,7 @@ function frame(){
   cakeK=Math.min(1,cakeK+(cakeT?dt/2.2:-cakeK));cake.position.y=(easeIO(cakeK)-1)*1.02;cake.rotation.y=(1-easeIO(cakeK))*1.2;
   let fl=0;candles.forEach(c=>{c.k+=(c.on-c.k)*Math.min(1,dt*(c.on?4:7));const w=1+Math.sin(t*13+c.ph)*.07+Math.sin(t*7.3+c.ph)*.05;
     const bw=1-.6*blowLv*(.7+.3*Math.sin(t*31+c.ph));c.f.scale.set(c.k+.001,(c.k+.001)*1.9*w*bw,c.k+.001);c.f.position.x=c.p.x+blowLv*.012*Math.sin(t*23+c.ph);c.g.material.opacity=.85*c.k*w*bw;fl+=c.k});
-  litK=fl/candles.length;candleL.intensity=litK*9*(1-.4*blowLv)*(1+Math.sin(t*11)*.04);cakeSpot.intensity=zn==="bd"?34*litK:0;
+  litK=fl/candles.length;cake.updateWorldMatrix(true,false);candleL.position.copy(CANDLE_LP).applyMatrix4(cake.matrixWorld);candleL.intensity=litK*9*(1-.4*blowLv)*(1+Math.sin(t*11)*.04);cakeSpot.intensity=zn==="bd"?34*litK:0;
   petalK+=(petalT-petalK)*Math.min(1,dt*.8);petalM.uniforms.uO.value=petalK;goldM.uniforms.uO.value=petalK;petalM.uniforms.uT.value=goldM.uniforms.uT.value=t;
   bdK+=(bdT-bdK)*Math.min(1,dt*1.2);
   {const cap=zn==="bd"?clamp((NIGHT_R-.15-camera.position.distanceTo(NIGHT_C))/.9,0,1):0,nt=nightT*cap;nightK+=(nt-nightK)*Math.min(1,dt*(nt>nightK?.55:4));nightK=Math.min(nightK,cap);if(nightK<.002&&!nt)nightK=0;
@@ -1573,11 +1576,19 @@ function frame(){
   camera.position.copy(P);D.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
   camera.lookAt(P.x+D.x,P.y+D.y,P.z+D.z);
   follow.position.set(P.x+D.x*.8,P.y+.7,P.z+D.z*.8);
+  perfTick();
   renderer.render(scene,camera);
 }
 
 /* ---------- khởi động ---------- */
 camera.aspect=innerWidth/innerHeight;fovFor();snowPx();drawPortrait();applyProgress();
+/* dựng sẵn mọi shader và đưa sẵn hình ảnh lên GPU khi còn màn tải, để lúc bước vào phòng mới không bị giật */
+function warmUp(){const hidden=[];scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true}});
+  try{renderer.compile(scene,camera)}catch(e){}
+  const seen=new Set(),up=v=>{if(v&&v.isTexture&&!v.isVideoTexture&&!seen.has(v)){seen.add(v);try{renderer.initTexture(v)}catch(e){}}};
+  scene.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{for(const k in m)up(m[k]);if(m.uniforms)for(const k in m.uniforms)up(m.uniforms[k].value)})});
+  hidden.forEach(o=>o.visible=false)}
+warmUp();
 setCam(exteriorCam());
 frame();
 window.__ready=true;
