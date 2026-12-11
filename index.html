@@ -138,6 +138,7 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
   padding:9px 16px 7px;text-align:center;font-size:12px;color:var(--esp);background:#faf8f3ed;border:1px solid #c7a77763;border-radius:7px;
   box-shadow:0 6px 22px #3e303326}
 .portraitControls p{margin:0;line-height:1.4}
+.portraitControls[hidden]{display:none}
 #portrait-angle{display:none} /* không hiện thanh trượt: thanh này để lộ vị trí đúng */
 #portraitUI.on #portrait-angle:enabled{pointer-events:auto}
 #portrait-direction{font-size:11px;color:var(--esp)}
@@ -258,8 +259,7 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 
 <div id="portraitUI" inert>
   <h2 class="portraitTitle">The Final Masterpiece</h2>
-  <div class="portraitControls">
-    <p>Kéo ngang để tìm góc nhìn rõ bức ảnh.</p>
+  <div class="portraitControls" hidden> <!-- không hiện hướng dẫn: để em tự khám phá -->
     <input type="range" id="portrait-angle" min="-43" max="38" step="1" value="-37" aria-label="Góc nhìn tác phẩm" disabled>
     <p id="portrait-direction" role="status"></p>
   </div>
