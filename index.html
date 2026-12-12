@@ -1256,18 +1256,23 @@ for(const k in TR){const a=TR[k];a.loop=true;a.preload="metadata";if(!volRO)a.vo
 let want=null,duck=1;
 function startTr(a){if(a._pend||Date.now()<(a._retry||0))return;a._pend=1;a.muted=muted;const p=a.play();
   if(p)p.then(()=>{a._pend=0;const k=a===TR.a?"a":"b";if(!(k===want&&duck>0))a.pause()}).catch(()=>{a._pend=0;a._retry=Date.now()+1500});else a._pend=0}
-function unlockAudio(){for(const k in TR){const a=TR[k];
+/* iPhone không cho đổi a.volume: cho nhạc đi qua bộ khuếch đại Web Audio để giảm dần được thay vì tắt cụt */
+let GN=null;
+function routeAudio(){if(!volRO||GN)return;try{const ac=audioCtx();const g={};for(const k in TR){const n=ac.createMediaElementSource(TR[k]),G=ac.createGain();G.gain.value=!TR[k].paused&&k===want&&!muted?duck:0;n.connect(G);G.connect(ac.destination);g[k]=G}GN=g}catch(e){GN=null}}
+function unlockAudio(){routeAudio();if(GN&&AC&&AC.state!=="running")audioCtx();for(const k in TR){const a=TR[k];
   if(k===want&&duck>0){a._retry=0;if(a.paused)startTr(a)}
   else if(!a._ok&&!a._pend){a._ok=1;a._pend=1;a.muted=true;const p=a.play();
     if(p)p.then(()=>{a._pend=0;a.muted=muted;if(!(k===want&&duck>0))a.pause()}).catch(()=>{a._pend=0;a._ok=0;a.muted=muted});else a._pend=0}}}
 function setTrack(k){if(k===want)return;want=k;if(k==="b"&&TR.b.paused&&!TR.b._pend)try{TR.b.currentTime=0}catch(e){}}
-const trackFor=id=>id==="cin"?(hasVideo?null:"a"):id==="gh"||id==="bd"?"b":id==="back"?(state>=5?"b":"a"):"a";
+const trackFor=id=>id==="cin"?(hasVideo||vid.getAttribute("src")?null:"a"):id==="gh"||id==="bd"?"b":id==="back"?(state>=5?"b":"a"):"a";
 function setDuck(v){duck=v}
-function hushAll(){duck=0;for(const k in TR){const a=TR[k];a.pause();if(!volRO)a.volume=0}} /* tắt ngay, để micro chỉ nghe hơi thổi */
+function hushAll(){duck=0;for(const k in TR){const a=TR[k];a.pause();if(!volRO)a.volume=0;if(GN)GN[k].gain.value=0}} /* tắt ngay, để micro chỉ nghe hơi thổi */
 setInterval(()=>{for(const k in TR){const a=TR[k],tgt=k===want?duck:0;
   if(tgt>0&&a.paused)startTr(a);
-  if(!volRO){const v=a.volume;if(Math.abs(tgt-v)>.001)a.volume=Math.max(0,Math.min(1,v+Math.sign(tgt-v)*Math.min(.025,Math.abs(tgt-v))))}
-  if(tgt===0&&!a.paused&&(volRO||a.volume<=.02)){a.pause();if(!volRO)a.volume=0}}},60);
+  const G=GN&&GN[k];
+  if(G){const v=G.gain.value,t=muted?0:tgt;if(Math.abs(t-v)>.001)G.gain.value=Math.max(0,Math.min(1,v+Math.sign(t-v)*Math.min(t<v?.015:.025,Math.abs(t-v)))) /* giảm chậm, êm */}
+  else if(!volRO){const v=a.volume;if(Math.abs(tgt-v)>.001)a.volume=Math.max(0,Math.min(1,v+Math.sign(tgt-v)*Math.min(.025,Math.abs(tgt-v))))}
+  if(tgt===0&&!a.paused&&(G?G.gain.value<=.02||muted:(volRO||a.volume<=.02))){a.pause();if(!volRO)a.volume=0}}},60);
 mute.addEventListener("click",e=>{e.stopPropagation();muted=!muted;mute.innerHTML=muted?icons.off:icons.on;for(const k in TR)TR[k].muted=muted;vid.muted=muted});
 function beep(f,d=.07,type="sine",v=.06,when=0){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
   const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);
@@ -1439,7 +1444,7 @@ async function reveal(){busy=true;$("#bday").classList.remove("on");cakeT=cakeK=
 const WISH_S=15;
 async function startWish(){busy=true;mode="wish";hideUI();$("#bday").classList.remove("on"); /* để lộ rõ ngọn nến */
   const ring=$("#wishRing");ring.style.transition="none";ring.style.strokeDashoffset="0";ring.getBoundingClientRect();
-  $("#wish").classList.add("on");setDuck(.25);
+  $("#wish").classList.add("on");setDuck(.06); /* gần như im lặng để em ước */
   requestAnimationFrame(()=>{ring.style.transition=`stroke-dashoffset ${WISH_S}s linear`;ring.style.strokeDashoffset="138.2"});
   await wait(WISH_S*1000);if(mode!=="wish")return;
   $("#wish").classList.remove("on");await wait(500);if(mode!=="wish")return;startBlow()}
