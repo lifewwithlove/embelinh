@@ -1440,6 +1440,7 @@ async function startWish(){busy=true;mode="wish";hideUI();$("#bday").classList.r
 function blowFallback(msg){blowTap=true;$("#blowUI").classList.add("tap");$("#blowHint").textContent=tw(msg||"Chạm vào màn hình để thổi nến nhé")}
 function audioCtx(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=="running")try{AC.resume()}catch(e){}return AC}
 const resumeT=ms=>Promise.race([AC.resume().catch(()=>{}),wait(ms)]);
+const HOLD=.5; /* giây thổi liên tục để tắt nến */
 async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").classList.remove("tap");$("#blowHint").textContent=tw("Thổi nhẹ vào micro điện thoại nhé");$("#blowLvl").style.width="0";
   $("#blowUI").classList.add("on");beep(660,.25,"sine",.03);hushAll();
   const hint=x=>{if(mode==="blow")$("#blowHint").textContent=tw(x)};
@@ -1452,21 +1453,23 @@ async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").class
     const src=AC.createMediaStreamSource(stream),an=AC.createAnalyser(),mute=AC.createGain();an.fftSize=1024;an.smoothingTimeConstant=0;mute.gain.value=0;
     src.connect(an);an.connect(mute);mute.connect(AC.destination); /* Safari chỉ xử lý nút có nối ra loa */
     const fbuf=an.getFloatTimeDomainData?new Float32Array(an.fftSize):null,bbuf=new Uint8Array(an.fftSize),t0=performance.now();
-    let hold=0,last=t0,floor=-1,peak=0,warned=false;
+    let hold=0,last=t0,floor=-1,peak=0,warned=false;const cal=[]; /* 1,2 s đầu chỉ nghe tiếng nền (sau tiếng "ting"), chưa tính là thổi */
     mic={stream,src,an,mute,timer:0};
     const tick=()=>{if(!mic||mode!=="blow")return;try{
       const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;let sum=0;
       if(fbuf){an.getFloatTimeDomainData(fbuf);for(let i=0;i<fbuf.length;i++)sum+=fbuf[i]*fbuf[i]}
       else{an.getByteTimeDomainData(bbuf);for(let i=0;i<bbuf.length;i++){const v=(bbuf[i]-128)/128;sum+=v*v}}
       const rms=Math.sqrt(sum/an.fftSize);peak=Math.max(peak,rms);
-      /* mức ồn nền: hạ nhanh khi yên lặng, tăng rất chậm, nên thổi ngay từ đầu cũng không làm hỏng ngưỡng */
-      if(floor<0)floor=Math.min(rms,.006);else if(rms<floor)floor+=(rms-floor)*Math.min(1,dt*5);else floor=Math.min(.03,floor+(rms-floor)*dt*.05);
-      const th=Math.max(.012,floor*3+.006),lv=clamp((rms-floor)/(th*2-floor),0,1);
+      /* mức ồn nền đo thật trong 1,2 s đầu (laptop thường ồn: quạt, micro gần loa), sau đó hạ nhanh khi yên, tăng chậm */
+      if(now-t0<1200){cal.push(rms);mic.timer=requestAnimationFrame(tick);return}
+      if(floor<0){cal.sort((a,b)=>a-b);floor=cal.length?cal[Math.floor(cal.length*.6)]:rms}
+      else if(rms<floor)floor+=(rms-floor)*Math.min(1,dt*3);else floor=Math.min(.08,floor+(rms-floor)*dt*.04);
+      const th=Math.max(.02,floor*3+.012),lv=clamp((rms-floor)/(th*2-floor),0,1);
       blowLv+=(lv-blowLv)*Math.min(1,dt*12);
-      if(rms>th)hold+=dt;else hold=Math.max(0,hold-dt*.5);
-      $("#blowLvl").style.width=(Math.min(1,hold/.35)*100)+"%";
+      if(rms>th)hold+=dt;else hold=Math.max(0,hold-dt*1.2); /* phải thổi liền khoảng nửa giây */
+      $("#blowLvl").style.width=(Math.min(1,hold/HOLD)*100)+"%";
       if(!warned&&now-t0>1500&&(AC.state!=="running"||peak===0)){warned=true;blowTap=true;$("#blowUI").classList.add("tap");hint("Chạm vào màn hình để thổi nến nhé")}
-      if(hold>=.35){clearTimeout(tapLater);blowOut();return}
+      if(hold>=HOLD){clearTimeout(tapLater);blowOut();return}
       mic.timer=requestAnimationFrame(tick)}catch(e){clearTimeout(tapLater);stopMic();blowFallback()}};
     mic.timer=requestAnimationFrame(tick);
   }catch(e){clearTimeout(tapLater);if(mode==="blow")blowFallback()}}
