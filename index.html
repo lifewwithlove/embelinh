@@ -98,7 +98,7 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 /* thanh trên */
 #top{position:fixed;top:0;left:0;right:0;z-index:12;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 10px 0 18px;pointer-events:none;opacity:0;transition:opacity .8s}
 #top.on{opacity:1}
-#bar{flex:1;height:2px;border-radius:2px;background:rgba(84,72,73,.2);overflow:hidden}
+#bar{visibility:hidden;flex:1;height:2px;border-radius:2px;background:rgba(84,72,73,.2);overflow:hidden}
 #bar b{display:block;height:100%;width:0;background:var(--gold);transition:width 1.2s ease}
 .ib{pointer-events:auto;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(199,167,119,.55);background:rgba(250,248,243,.92);color:var(--esp);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(84,72,73,.16)}
 .ib svg{width:18px;height:18px}
@@ -1259,9 +1259,9 @@ const BEATS={
   hall:[{cam:VIEW.entry,arrive(){hint("chạm để bắt đầu tham quan","kéo để nhìn xung quanh")}},
         {arrive(){placard({k:"Entrance Hall",k2:"dành riêng cho "+CONFIG.name,t:T.intro,h:"chạm để vào Hành lang Ký ức"})}}],
   back:[{cam:VIEW.entry,arrive(){placard({k:"Entrance Hall",k2:"dành riêng cho "+CONFIG.name,t:"Welcome back.",n:"Bảo tàng vẫn giữ nguyên chỗ em dừng lại lần trước.",h:"chạm để đi tiếp"})}}],
-  g1:[{cam:VIEW.g1,arrive(){placard({k:"Chapter I",k2:"04 hiện vật",t:"Little You",n:T.ch1,big:true})}},pb(0,"Chapter I"),pb(1,"Chapter I"),pb(2,"Chapter I"),pb(3,"Chapter I")],
-  g2:[{cam:VIEW.g2,arrive(){placard({k:"Chapter II",k2:"03 hiện vật",t:"The Hearts\nAround You",n:T.ch2,big:true})}},pb(4,"Chapter II"),pb(5,"Chapter II"),pb(6,"Chapter II")],
-  g3:[{cam:VIEW.g3,arrive(){placard({k:"Chapter III",k2:"04 hiện vật",t:"Two Hearts,\nOne Story",n:T.ch3,big:true})}},pb(7,"Chapter III"),pb(8,"Chapter III"),pb(9,"Chapter III"),pb(10,"Chapter III · Centerpiece"),
+  g1:[{cam:VIEW.g1,arrive(){placard({k:"Chapter I",k2:"",t:"Little You",n:T.ch1,big:true})}},pb(0,"Chapter I"),pb(1,"Chapter I"),pb(2,"Chapter I"),pb(3,"Chapter I")],
+  g2:[{cam:VIEW.g2,arrive(){placard({k:"Chapter II",k2:"",t:"The Hearts\nAround You",n:T.ch2,big:true})}},pb(4,"Chapter II"),pb(5,"Chapter II"),pb(6,"Chapter II")],
+  g3:[{cam:VIEW.g3,arrive(){placard({k:"Chapter III",k2:"",t:"Two Hearts,\nOne Story",n:T.ch3,big:true})}},pb(7,"Chapter III"),pb(8,"Chapter III"),pb(9,"Chapter III"),pb(10,"Chapter III · Centerpiece"),
       {cam:VIEW.g3end,arrive(){placard({k:"Chapter III",k2:"Lời kết",t:T.ch3end})}}],
   cin:[{cam:VIEW.cin,arrive(){placard({k:"Private Cinema",k2:"Our Moving Memories",t:T.cinBefore,n:hasVideo?"":"Thước phim của hai đứa sẽ sớm được chiếu tại đây.",h:hasVideo?"chạm để vào ghế":"chạm để đi tiếp"})}},
        {skip:()=>!hasVideo,arrive(){startCinema()}},
@@ -1307,7 +1307,7 @@ async function finishRoom(){
 async function toDoor(k){busy=true;hideUI();stopModes();pendK=k;{const t=trackFor(ROOMS[k].id);if(t)setTrack(t)}const D=DOORPOS[k];curCam=()=>VIEW.cor(k);
   await travel(here,"cor",curCam());here="cor";room=null;
   if(D.o.open<1){D.o.lit=1;chime();await wait(900);D.o.open=1;beep(196,.6,"sine",.04);beep(294,.7,"sine",.03,.18);await wait(1000)}
-  busy=false;const R=ROOMS[k];placard({k:"Memory Corridor",k2:"Phòng "+pad2(k)+" / 05",t:R.kick+" · "+R.title,h:"chạm để vào phòng"})}
+  busy=false;const R=ROOMS[k];placard({k:"Memory Corridor",k2:"",t:R.kick+" · "+R.title,h:"chạm để vào phòng"})}
 function next(){if(locked||busy||mode!=="tour"||mapOn)return;
   if(here==="cor")return enter(ROOMS[pendK].id);
   if(room)nextBeat()}
@@ -1420,7 +1420,8 @@ $("#eMap").addEventListener("click",e=>{e.stopPropagation();openMap()});
 /* ---------- sơ đồ ---------- */
 let mapOn=false,resetArm=false;
 function renderMap(){const cur=here==="cor"?null:(here==="hall"?"hall":room);
-  $("#mapList").innerHTML=ROOMS.map((R,i)=>{const open=state>=R.need&&!locked,done=state>i,hide=i===6&&state<6;
+  /* chỉ hiện phòng đã qua và phòng kế tiếp, để không lộ còn bao nhiêu phòng */
+  $("#mapList").innerHTML=ROOMS.filter(R=>state>=R.need).map((R,_,__,i=ROOMS.indexOf(R))=>{const open=state>=R.need&&!locked,done=state>i,hide=i===6&&state<6;
     return `<li class="${cur===R.id?"cur":""}"><button data-room="${R.id}" ${open?"":"disabled"}><span class="mn">${pad2(i)}</span><span class="mt"><b>${esc(hide?"Căn phòng bí mật":R.title)}</b><small>${esc(hide?"chưa mở":R.kick)}</small></span><span class="ms">${done?icons.check:open?"":icons.lock}</span></button></li>`}).join("")}
 function openMap(){if(locked)return;renderMap();resetArm=false;$("#mReset").textContent="Tham quan lại từ đầu";$("#map").classList.add("on");mapOn=true}
 function closeMap(){$("#map").classList.remove("on");mapOn=false}
