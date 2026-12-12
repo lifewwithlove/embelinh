@@ -365,8 +365,14 @@ const CONFIG = {
     bdayTitle: "HAPPY BIRTHDAY, MY LOVE!",
     bdaySub: "Today, tomorrow, and in every chapter yet to come."
   },
-  letter: ["Gửi em,","Anh không giỏi nói những lời hoa mỹ, nên anh viết ra đây. Cảm ơn em vì đã ở bên anh qua những ngày vui lẫn những ngày mệt.","Tuổi mới, anh mong em luôn khỏe, luôn cười, và luôn biết rằng có một người lúc nào cũng đứng về phía em.","Sinh nhật vui vẻ nhé."],
-  sign: "Anh của em"
+  letter: [
+    "Gửi mình,",
+    "Đầu tiên, anh muốn nói với em lời xin lỗi muộn màng. Anh đã dành thời gian để suy nghĩ và hiểu được rằng trong suốt nửa năm vừa qua, tình trạng tâm lý của anh không được ổn định khiến cho bản thân ra những quyết định sai lầm và làm ảnh hưởng không tốt đến cảm xúc của em. Vì vậy, anh làm và tặng em những món quà như này không chỉ là để chúc mừng sinh nhật của em mà còn giúp chính bản thân mình (làm một điều ý nghĩa cho người mình yêu).",
+    "Tiếp theo, những lời chúc em tuổi mới, anh đều đã chúc vào đúng ngày sinh nhật của em rồi. Bức thư này anh chỉ muốn dãi bày một vài tâm sự của mình với em. Trong khoảng thời gian gần đây, anh đã nhận ra em vị tha như thế nào, dù trong quá khứ anh đã đối xử tệ với em, nhưng em vẫn chọn tha thứ và bước tiếp với anh. Anh thực sự xin lỗi và cũng rất biết ơn khi em đã cho anh nhận ra những sai lầm khi suýt đánh mất người con gái thực sự thương và yêu mình. Anh mong rằng đây sẽ là mối tình cuối cùng của chính bản thân mình. Anh thực sự nghiêm túc với điều này. Tất nhiên để làm được việc này, anh sẽ phải thực sự thay đổi bản thân mình từ những điều nhỏ nhất để tiến tới mục tiêu cao cả nhất chính là làm chỗ dựa vững chắc cho em. Vậy nên, anh thực sự mong muốn rằng chúng mình cùng yêu nhau và cùng phát triển, cùng kỷ luật và cùng tiến bộ.",
+    "Cuối cùng, cảm ơn em, cảm ơn em đã đến bên anh, cảm ơn em vì tất cả xúc cảm đã mang tới cho anh, cảm ơn em đã dặt niềm tin vào anh, cảm ơn em đã cố gắng và hy sinh vì anh, cảm ơn em cho dù cảm thấy thất vọng cũng không rời bỏ anh mà chọn cách ở lại, cảm ơn em đã yêu anh, cảm ơn em vì tất cả mọi thứ.",
+    "ANH YÊU EM RẤT NHIỀU <3\nCON TIM CỦA ANH ĐÃ TRAO CHỌN CHO EM 🫀\nKÝ TÊN"
+  ],
+  sign: "MINH HIỆU - BẠN TRAI CỦA EM (ĐANG TRÊN CON ĐƯỜNG HIỆN THỰC HÓA MỤC TIÊU TRỞ THÀNH CHỒNG CỦA VỢ YÊU ÁNH LINH)"
 };
 /* =================================== */
 
@@ -1269,7 +1275,7 @@ function beep(f,d=.07,type="sine",v=.06,when=0){if(muted)return;try{AC=AC||new (
 const chime=()=>[880,1175,1568].forEach((f,i)=>beep(f,.5,"sine",.04,i*.12));
 
 /* ---------- giao diện ---------- */
-$("#paper").innerHTML=CONFIG.letter.map(t=>`<p>${esc(t)}</p>`).join("")+`<p class="sign">${esc(CONFIG.sign)}</p>`;
+$("#paper").innerHTML=CONFIG.letter.map(t=>`<p>${esc(t).replace(/\n/g,"<br>")}</p>`).join("")+`<p class="sign">${esc(CONFIG.sign)}</p>`;
 if(FINE){const oh=$("#outHint");oh.firstChild.textContent=tw(oh.firstChild.textContent);const lh=$("#letter .lh");lh.textContent=tw(lh.textContent)}
 $("#bdT").textContent=T.bdayTitle;$("#bdS").textContent=T.bdaySub;
 const placardEl=$("#placard"),hintEl=$("#hint"),toastEl=$("#toast"),topEl=$("#top");
