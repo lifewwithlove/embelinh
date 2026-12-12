@@ -260,7 +260,7 @@ body.drag:active{cursor:grabbing}
   <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></div>
   <h2>Cấp quyền truy cập</h2>
   <p id="prepMsg">Trang web cần quyền truy cập micro và loa để hoạt động đầy đủ.</p>
-  <p class="sm">Hãy bật âm lượng và tắt chế độ im lặng của điện thoại.</p>
+  <p class="sm" id="prepVol">Hãy bật âm lượng và tắt chế độ im lặng của điện thoại.</p>
   <button class="go" id="prepGo">Cho phép</button>
   <button class="skip" id="prepSkip">Để sau</button>
 </div></div>
@@ -361,6 +361,7 @@ const CONFIG = {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 /* laptop (chuột): đổi chữ "chạm" thành "nhấp"; điện thoại, iPad giữ nguyên */
 const FINE=matchMedia("(hover:hover) and (pointer:fine)").matches;
+if(FINE){const v=document.getElementById("prepVol");if(v)v.textContent="Hãy bật loa và tăng âm lượng của máy nhé."} /* laptop: không nói "điện thoại" */
 const tw=s=>FINE?String(s).replace(/chạm vào màn hình/gi,m=>m[0]==="C"?"Nhấp chuột":"nhấp chuột").replace(/chạm/gi,m=>m[0]==="C"?"Nhấp":"nhấp").replace(/micro điện thoại/g,"micro"):s;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const V=(x,y,z)=>new THREE.Vector3(x,y,z), UP=V(0,1,0);
@@ -1553,7 +1554,7 @@ addEventListener("lostpointercapture",e=>{if(portraitDrag?.id===e.pointerId)port
 addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("keydown",e=>{
   if(cinOn&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();seek(e.key==="ArrowRight"?5:-5);return}
-  if(fsEl())return;
+  if(fsEl()){if(e.key===" "){e.preventDefault();vid.paused?cinPlay():vid.pause()}return}
   if(stage==="out"){if([" ","Enter"].includes(e.key)){e.preventDefault();approachDoor()}return}
   if(locked){const k=/^\d$/.test(e.key)?e.key:(e.key==="Backspace"||e.key==="*")?"*":(e.key==="Enter"||e.key==="#")?"#":null;
     if(k){const b=$(`#pad button[data-k="${k}"]`);if(b){b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),130)}press(k)}return}
