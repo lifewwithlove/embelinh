@@ -4,14 +4,14 @@ Bảo tàng 3D chúc mừng sinh nhật. [Mở bảo tàng](https://lifewwithlov
 
 ## Bản website hiện tại
 
-Mã website trên `main` được đối chiếu tới [`cc8fe43`](https://github.com/lifewwithlove/embelinh/commit/cc8fe43c54a3e900a7c38d9cb84c20a56b493275). Đã xác nhận bản này lên GitHub Pages ngày 13/12/2026 theo giờ Việt Nam.
+Mã website trên `main` được đối chiếu tới [`713d836`](https://github.com/lifewwithlove/embelinh/commit/713d8368d0db0512b3ccfeaf8f37e133d5793634). Đã xác nhận bản này lên GitHub Pages ngày 13/12/2026 theo giờ Việt Nam.
 
 - **Chapter I · Little You** trưng bày bốn ảnh thời thơ ấu theo thứ tự 1, 2, 4, 3. Mỗi ảnh có lời chú thích riêng. Phòng dùng ảnh nhẹ trong [`photos/`](./photos/) để tải nhanh hơn và tự chỉnh khung theo tỉ lệ ảnh.
 - **Chapter II · The Hearts Around You** trưng bày ảnh kèm chú thích. **Chapter III · Two Hearts, One Story** cũng có ảnh kèm chú thích, với ảnh cuối đặt ở vị trí trung tâm. Chú thích dài có thể cuộn ngay trong bảng đọc. Ở cả ba chương, mỗi khung hiện dấu hỏi cho đến khi người xem tới trước ảnh.
 - **Memory Corridor** và bản đồ không hiển thị tổng số phòng. Bản đồ chỉ hiện các phòng đã đi qua và phòng kế tiếp.
-- **Private Cinema · Our Moving Memories** chiếu [`vid-chuan.mp4`](./vid-chuan.mp4). Nhạc nền tạm dừng trong phòng chiếu. Video bắt đầu tải sau khi rời khu vực mở đầu. Trên màn hình ngang, bố cục chừa chỗ cho các nút và dòng hướng dẫn. Có nút tua tới hoặc lùi 5 giây. Khi trình duyệt hỗ trợ thanh điều khiển của bảo tàng ở chế độ toàn màn hình, có thể phát hoặc tạm dừng, kéo thanh tua, bật hoặc tắt tiếng và thoát toàn màn hình. Trên máy có bàn phím, có thể dùng phím mũi tên để tua và phím cách để phát hoặc tạm dừng khi xem toàn màn hình.
+- **Private Cinema · Our Moving Memories** chiếu [`vid-chuan.mp4`](./vid-chuan.mp4). Nhạc nền giảm dần khi người xem bước vào phòng chiếu và tắt trước khi video phát. Trên iPhone, trang dùng Web Audio để giảm âm lượng nhạc nền. Video bắt đầu tải sau khi rời khu vực mở đầu. Trên màn hình ngang, bố cục chừa chỗ cho các nút và dòng hướng dẫn. Có nút tua tới hoặc lùi 5 giây. Khi trình duyệt hỗ trợ thanh điều khiển của bảo tàng ở chế độ toàn màn hình, có thể phát hoặc tạm dừng, kéo thanh tua, bật hoặc tắt tiếng và thoát toàn màn hình. Trên máy có bàn phím, có thể dùng phím mũi tên để tua và phím cách để phát hoặc tạm dừng khi xem toàn màn hình.
 - **Grand Hall · The Final Masterpiece** dùng 88 mảnh phối cảnh 3D. Kéo ngang để đổi góc nhìn. Người xem cần căn sát góc đúng hơn để các mảnh khớp, ảnh chân dung hiện trọn và lối vào phòng bí mật mở ra.
-- **Secret Chamber · Happy Birthday** có bánh kem, nến và lá thư. Micro đo tiếng ồn nền trong khoảng 1,2 giây trước khi bắt đầu nhận hơi thổi. Cần thổi liên tục khoảng nửa giây để tắt nến. Có thể chạm màn hình hoặc nhấp chuột để thổi nến khi micro không dùng được.
+- **Secret Chamber · Happy Birthday** có bánh kem, nến và lá thư. Nhạc nền hạ xuống rất nhẹ lúc ước và tắt khi chuyển sang thổi nến. Micro đo tiếng ồn nền trong khoảng 1,2 giây trước khi bắt đầu nhận hơi thổi. Cần thổi liên tục khoảng nửa giây để tắt nến. Có thể chạm màn hình hoặc nhấp chuột để thổi nến khi micro không dùng được.
 
 ## Chỉnh nội dung
 
