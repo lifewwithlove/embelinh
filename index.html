@@ -119,6 +119,10 @@ button:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
 .pt{margin:9px 0 6px;font:italic 500 clamp(19px,5.3vw,23px)/1.3 "Cormorant Garamond",serif;text-wrap:balance}
 .pt span{display:block}
 .pt.long{font-size:clamp(16.5px,4.5vw,19px);line-height:1.38;text-wrap:pretty}
+.pt.xlong{font:500 clamp(16px,4.3vw,18px)/1.45 "Cormorant Garamond",serif;text-wrap:pretty;max-height:min(38vh,340px);overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(199,167,119,.5) transparent}
+.pt.xlong.more{-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+#placard.wide{max-width:36rem;pointer-events:auto}
 .pt.big{font:500 clamp(29px,8.6vw,35px)/1.06 "Cormorant Garamond",serif}
 .pn{font-size:12.5px;color:var(--soft);font-weight:300;line-height:1.55}
 .pn:empty{display:none}
@@ -310,15 +314,15 @@ const CONFIG = {
     {src:"photos/anh-02.jpg", caption:"Nhìn cái mặt em Linh sún răng đã thấy nghịch như quỷ rồi (đúng là điềm báo cho tương lai).", note:""},
     {src:"photos/anh-04.jpg", caption:"Nhìn khuôn mặt ngây thơ vô số tội này làm anh lại nhớ đến có đứa được mẹ sắm cho cái váy công chúa mới toanh, xong đi nghịch bẩn với bạn rồi bị đánh đòn. Không hổ danh là Cinderella trong lòng anh.", note:""},
     {src:"photos/anh-03.jpg", caption:"ÔI, NGƯỜI YÊU TÔI HỒI BÉ CUTIE ĐÁNG YÊU GHÊ, NGẮM MÃI KHÔNG THẤY CHÁN. IU THÍ KHÔNG BIẾT <3", note:""},
-    /* Chapter II · The Hearts Around You (chưa có ảnh: đang hiện khung mẫu) */
-    {src:"", caption:"", note:""},
-    {src:"", caption:"", note:""},
-    {src:"", caption:"", note:""},
-    {src:"", caption:"", note:""},
-    /* Chapter III · Two Hearts, One Story (chưa có ảnh: đang hiện khung mẫu) */
-    {src:"", caption:"", note:""},
-    {src:"", caption:"", note:""},
-    {src:"", caption:"", note:""}
+    /* Chapter II · The Hearts Around You */
+    {src:"photos/anh-06.jpg", caption:"Em Na iu dấu cụa chị Linh nè. Mặc dù thời gian gắn bó của em Na với Linh không quá lâu nhưng vẫn mang lại cho em một tình cảm sâu sắc. Thông qua album với hơn 400 chiếc ảnh của em với Na, anh cũng hiểu được phần nào tình cảm đó. Anh tin rằng em Na ở trên thiên đàng sẽ luôn dõi theo và chúc phúc cho chị Linh.", note:""},
+    {src:"photos/anh-07.jpg", caption:"Thành viên mới của gia đình - John Lee, giai đoạn đầu nhận nuôi em John gặp rất nhiều biến cố, trắc trở khiến em mệt mỏi, stress nhưng em vẫn không bỏ cuộc, kiên cường (My future wife is badass 😎). Anh sẽ ở bên cạnh em chia sẻ, giúp đỡ mỗi khi em gặp khó khăn, rồi một ngày không xa John cũng sẽ lớn và hiểu chuyển. (Biết đâu một ngày nào đó trong tương lai, em John lại đóng vai trò quan trọng trên lễ đường như Ring Bearer hay Maid of honor chẳng hạn).", note:""},
+    {src:"photos/anh-05.jpg", caption:"Cuối cùng, quan trọng nhất chính là gia đình - những người thân yêu của em. Anh biết dù có bị phàn nàn, trách móc, em vẫn luôn cố gắng giúp đỡ, chia sẻ khó khăn với bố mẹ. Điều này khiến anh rất tự hào và nể phục em. Có đôi lúc, gia đình mang lại cho mình những cảm giác không hề dễ chịu, có chút ngột ngạt nhưng cũng chính thứ cảm xúc, tình yêu ấy lại nuôi dưỡng nên chúng ta của ngày hôm nay. Suy cho cùng, bố, mẹ và em trai của em luôn luôn và mãi mãi là điểm tựa vững chắc nhất của em. Mong rằng gia đình em luôn có sức khỏe thật tốt để đồng hành cùng những cột mốc quan trọng của Linh trong tương lai.", note:""},
+    /* Chapter III · Two Hearts, One Story (ảnh cuối là ảnh trung tâm) */
+    {src:"photos/anh-08.jpg", caption:"Nhìn ảnh này, anh lại nhớ đến hồi mình mới quen nhau. Ấn tượng đầu tiên của anh về em là da em trắng thật ấy (như bạch tuyết vậy), xong ngồi học lớp Toán Cao Cấp, em với Thanh Trang ngồi sau cứ nheo nhéo sau tai anh, bảo anh học chăm thế, xong bảo phải nhờ thầy Hiệu dạy kèm thôi (lúc thấy anh thấy hài vì anh có hiểu gì đâu). Lại nhớ đến cái hồi, lần đầu tiên anh nhận lời chở em, em cảm ơn anh rối rít, xong sáng hôm đấy anh qua nhà em rồi đi nhầm đường, mãi mới tới nhà em (cũng may chưa đi lên cầu Thăng Long) -.- . Nhớ ghê. (Mà anh bảo, nghĩ lại mới thấy hồi trước em nhuộm nhiều màu tóc sáng thật ấy, thui từ giờ có nhuộm mình nhuộm màu tối thui em nhé, cho đỡ phải tẩy tóc, đỡ hại da đầu, đỡ hại sức khỏe, em nhá).", note:""},
+    {src:"photos/anh-09.jpg", caption:"Em hỏi anh: \"Tại sao anh lại thích ảnh này của em ?\". <CẢNH BÁO: ĐOẠN NÀY HƠI SẾN NHA>. Chỉ đơn giản anh thích nhìn ánh mắt này của em. Không biết nữa, đôi mắt mang chút buồn man mác, mang chút suy tư khiến cho anh cảm giác muốn được che chở cho em. Anh đã ngắm ảnh này rất lâu, rất nhiều lần và cho đến tận bây giờ, anh vẫn thích tấm ảnh này nhất.", note:""},
+    {src:"photos/anh-10.jpg", caption:"Tấm này chụp như kiểu anh mắt nổ mắt xịt í (trông như nghẹo, người nghẹo sống tình cảm), nhưng mà nhìn em quá cutieeeeeeeeeeeeeeeeeeeeeeeee, trắng trẻo, núng nính như cái bánh bao, môi trề trề trông đáng eo nên anh đã quyết định đóng khung tấm này treo ở bảo tàng tình yêu cụa đôi ta.", note:""},
+    {src:"photos/anh-11.jpg", caption:"Ôi, bức ảnh đôi ta mà anh ưng nhất đó mình, chả hiểu sao anh cứ vừa nhìn ảnh vừa cười tủm tỉm, chẳng biết viết gì về bức ảnh này (bí văn time). Anh chả biết viết gì nữa, anh thích tấm này lứm (Save the best for last). Anh yêu em bé thơm cụa anh. MOA MOA 😘💋", note:""}
   ],
   text: {
     intro: "Some stories are too beautiful to be forgotten.\nWelcome to a place where our memories live forever.",
@@ -834,10 +838,9 @@ bench(-6.4,-11,Math.PI/2,2);chandelier(-6.5,4.3,-11,.85);[-8.3,-13.7].forEach(z=
 /* ---------- Gallery II ---------- */
 zone("g2");
 rectRoom({x0:2.5,x1:11.5,z0:-15,z1:-23,h:5.5,wallO:{panel:K.blush,low:K.cream},doors:{l:[{z:-19,w:2.2,hr:3.2}]}});
-FR[4]=artFrame(4,V(7,2.1,-22.99),V(0,0,1),{maxD:7});
-FR[5]=artFrame(5,V(11.49,2.2,-19),V(-1,0,0),{maxW:1.8,maxH:2.2,maxD:7.6});
-FR[6]=artFrame(6,V(7,2.1,-15.01),V(0,0,-1),{maxD:7});
-FR[7]=artFrame(7,V(2.51,2.05,-21.75),V(1,0,0),{maxW:.8,maxH:1,maxD:7.6});
+FR[4]=artFrame(4,V(7,2.15,-22.99),V(0,0,1),{maxW:1.6,maxH:2,maxD:7});
+FR[5]=artFrame(5,V(7,2.15,-15.01),V(0,0,-1),{maxW:1.6,maxH:2,maxD:7});
+FR[6]=artFrame(6,V(11.49,2.25,-19),V(-1,0,0),{maxW:2.5,maxH:2,maxD:7.6});
 bench(6.6,-19,Math.PI/2,2.1);chandelier(7,4.3,-19,.85);sideTable(10.7,-16);sideTable(10.7,-22);
 pedestal(3.45,-15.95,1,.28);
 {const h=new THREE.Mesh(new THREE.ExtrudeGeometry(heartShape(.24),{depth:.07,bevelEnabled:true,bevelThickness:.03,bevelSize:.025,bevelSegments:2}),IM.gold);h.geometry.center();h.position.set(3.45,1.32,-15.95);h.rotation.y=-.6;IN.add(h);var loveH=h}
@@ -848,8 +851,9 @@ rectRoom({x0:-10.5,x1:-2.5,z0:-23,z1:-31,h:7,wallO:{panel:K.lav,low:K.cream},doo
 ip(3.5,5.1,lam(K.rose),-10.49,2.6,-27,Math.PI/2);
 [-1,1].forEach(s=>{ib(.12,5,.34,IM.pearl,-10.43,2.5,-27+s*1.9);ib(.14,.12,.4,IM.gold,-10.42,5.02,-27+s*1.9)});
 {const a=new THREE.Mesh(new THREE.TorusGeometry(1.9,.07,8,40,Math.PI),IM.gold);a.position.set(-10.42,5.08,-27);a.rotation.y=Math.PI/2;IN.add(a)}
-FR[8]=artFrame(8,V(-6.5,2.2,-23.01),V(0,0,-1),{maxD:7,h:7});
-FR[9]=artFrame(9,V(-6.5,2.2,-30.99),V(0,0,1),{maxD:7,h:7});
+FR[7]=artFrame(7,V(-4.9,2.2,-23.01),V(0,0,-1),{maxW:1.3,maxH:1.9,maxD:7,h:7});
+FR[8]=artFrame(8,V(-8.1,2.2,-23.01),V(0,0,-1),{maxW:1.3,maxH:1.9,maxD:7,h:7});
+FR[9]=artFrame(9,V(-6.5,2.2,-30.99),V(0,0,1),{maxW:1.6,maxH:2.1,maxD:7,h:7});
 FR[10]=artFrame(10,V(-10.4,2.55,-27),V(1,0,0),{maxW:2.1,maxH:2.5,maxD:6.8,h:7});
 bench(-6.3,-27,Math.PI/2,2);chandelier(-6.5,5.5,-27,1);
 
@@ -1228,9 +1232,12 @@ if(FINE){const oh=$("#outHint");oh.firstChild.textContent=tw(oh.firstChild.textC
 $("#bdT").textContent=T.bdayTitle;$("#bdS").textContent=T.bdaySub;
 const placardEl=$("#placard"),hintEl=$("#hint"),toastEl=$("#toast"),topEl=$("#top");
 function placard({k="",k2="",t="",n="",h="chạm để đi tiếp",big=false}){
-  $("#pk1").textContent=k;$("#pk2").textContent=k2;const pt=$("#pt");pt.className="pt"+(big?" big":t.length>90?" long":"");
-  pt.innerHTML=t.split("\n").map(x=>`<span>${esc(x)}</span>`).join("");$("#pn").innerHTML=esc(n).replace(/\n/g,"<br>");$("#ph").textContent=tw(h);placardEl.classList.add("on");
+  $("#pk1").textContent=k;$("#pk2").textContent=k2;const pt=$("#pt");const xl=!big&&t.length>260;pt.className="pt"+(big?" big":xl?" xlong":t.length>90?" long":"");placardEl.classList.toggle("wide",xl);
+  pt.innerHTML=t.split("\n").map(x=>`<span>${esc(x)}</span>`).join("");$("#pn").innerHTML=esc(n).replace(/\n/g,"<br>");$("#ph").textContent=tw(h);placardEl.classList.add("on");pt.scrollTop=0;requestAnimationFrame(ptMore);
 }
+/* lời nhắn quá dài thì cuộn trong bảng; mờ dần ở dưới khi còn chữ */
+function ptMore(){const pt=$("#pt");pt.classList.toggle("more",pt.scrollHeight-pt.clientHeight-pt.scrollTop>4)}
+$("#pt").addEventListener("scroll",ptMore,{passive:true});
 const hint=(a,b="")=>{hintEl.innerHTML=esc(tw(a))+(b?`<small>${esc(tw(b))}</small>`:"");hintEl.classList.add("on")};
 let toastT=0;const toast=s=>{toastEl.textContent=tw(s);toastEl.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove("on"),2800)};
 const hideUI=()=>{placardEl.classList.remove("on");hintEl.classList.remove("on");FR.forEach(f=>f.act=0)};
@@ -1246,14 +1253,15 @@ const ROOMS=[
   {id:"gh",need:5,kick:"Grand Hall",title:"The Final Masterpiece"},
   {id:"bd",need:6,kick:"Secret Chamber",title:"Happy Birthday"}];
 const RIDX={hall:0,back:0,g1:1,g2:2,g3:3,cin:4,gh:5,bd:6};
-const pb=(i,chap)=>({cam:()=>focusCam(FR[i].focus),arrive(){FR[i].act=1;const p=PH[i]||{};placard({k:"N° "+pad2(i+1),k2:chap,t:p.caption||"",n:p.note||""})}});
+const capLen=i=>((PH[i]||{}).caption||"").length;
+const pb=(i,chap)=>({cam:()=>focusCam(FR[i].focus,capLen(i)>260?.5:.6), /* lời nhắn dài: ảnh nằm cao hơn để bảng không che */arrive(){FR[i].act=1;const p=PH[i]||{};placard({k:"N° "+pad2(i+1),k2:chap,t:p.caption||"",n:p.note||""})}});
 const BEATS={
   hall:[{cam:VIEW.entry,arrive(){hint("chạm để bắt đầu tham quan","kéo để nhìn xung quanh")}},
         {arrive(){placard({k:"Entrance Hall",k2:"dành riêng cho "+CONFIG.name,t:T.intro,h:"chạm để vào Hành lang Ký ức"})}}],
   back:[{cam:VIEW.entry,arrive(){placard({k:"Entrance Hall",k2:"dành riêng cho "+CONFIG.name,t:"Welcome back.",n:"Bảo tàng vẫn giữ nguyên chỗ em dừng lại lần trước.",h:"chạm để đi tiếp"})}}],
   g1:[{cam:VIEW.g1,arrive(){placard({k:"Chapter I",k2:"04 hiện vật",t:"Little You",n:T.ch1,big:true})}},pb(0,"Chapter I"),pb(1,"Chapter I"),pb(2,"Chapter I"),pb(3,"Chapter I")],
-  g2:[{cam:VIEW.g2,arrive(){placard({k:"Chapter II",k2:"04 hiện vật",t:"The Hearts\nAround You",n:T.ch2,big:true})}},pb(4,"Chapter II"),pb(5,"Chapter II"),pb(6,"Chapter II"),pb(7,"Chapter II")],
-  g3:[{cam:VIEW.g3,arrive(){placard({k:"Chapter III",k2:"03 hiện vật",t:"Two Hearts,\nOne Story",n:T.ch3,big:true})}},pb(8,"Chapter III"),pb(9,"Chapter III"),pb(10,"Chapter III · Centerpiece"),
+  g2:[{cam:VIEW.g2,arrive(){placard({k:"Chapter II",k2:"03 hiện vật",t:"The Hearts\nAround You",n:T.ch2,big:true})}},pb(4,"Chapter II"),pb(5,"Chapter II"),pb(6,"Chapter II")],
+  g3:[{cam:VIEW.g3,arrive(){placard({k:"Chapter III",k2:"04 hiện vật",t:"Two Hearts,\nOne Story",n:T.ch3,big:true})}},pb(7,"Chapter III"),pb(8,"Chapter III"),pb(9,"Chapter III"),pb(10,"Chapter III · Centerpiece"),
       {cam:VIEW.g3end,arrive(){placard({k:"Chapter III",k2:"Lời kết",t:T.ch3end})}}],
   cin:[{cam:VIEW.cin,arrive(){placard({k:"Private Cinema",k2:"Our Moving Memories",t:T.cinBefore,n:hasVideo?"":"Thước phim của hai đứa sẽ sớm được chiếu tại đây.",h:hasVideo?"chạm để vào ghế":"chạm để đi tiếp"})}},
        {skip:()=>!hasVideo,arrive(){startCinema()}},
@@ -1264,6 +1272,7 @@ const BEATS={
   bd:[{cam:VIEW.bd,dur:3,arrive(){reveal()}},{arrive(){startWish()}}]
 };
 
+let pTxt=false;
 let stage="out",here="out",room=null,bi=0,busy=true,locked=true,mode="tour",pendK=1,curCam=null;
 const P_=(x,z)=>V(x,EYE,z);
 function outPath(id){switch(id){
@@ -1481,9 +1490,9 @@ addEventListener("pointerdown",e=>{if(cinOn&&vid.muted&&!muted&&!vid.paused)vid.
     }
     return;
   }
-  pDown=true;lx=e.clientX;ly=e.clientY;moved=0});
+  pDown=true;pTxt=!!e.target.closest(".pt.xlong");lx=e.clientX;ly=e.clientY;moved=0});
 addEventListener("pointermove",e=>{if(mode==="portrait"){steerPortrait(e);return}if(!pDown)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
-  if(moved>10&&!locked&&!flight&&mode!=="letter"){look.yaw=clamp(look.yaw+dx*.004,-.75,.75);look.pitch=clamp(look.pitch+dy*.003,-.35,.35)}});
+  if(moved>10&&!pTxt&&!locked&&!flight&&mode!=="letter"){look.yaw=clamp(look.yaw+dx*.004,-.75,.75);look.pitch=clamp(look.pitch+dy*.003,-.35,.35)}});
 const up=e=>{if(mode==="portrait"){
   if(portraitDrag?.id===e.pointerId){
     portraitDrag=null;if(e.type==="pointerup")settlePortrait();
