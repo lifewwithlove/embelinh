@@ -781,6 +781,14 @@ function sideTable(x,z){ic(.32,.32,.04,IM.walnut,x,.66,z,24);ic(.03,.03,.64,IM.g
 
 /* khung ảnh (giữ đúng tỉ lệ ảnh) */
 const FRAMES=[];
+/* mặt "?" che ảnh cho tới khi người xem đi tới đúng bức đó */
+function mysteryCanvas(a){const W=a>=1?512:Math.round(512*a),H=a>=1?Math.round(512/a):512;
+  return cv(W,H,(q,w,h)=>{const g=q.createRadialGradient(w/2,h*.45,0,w/2,h/2,Math.hypot(w,h)*.62);g.addColorStop(0,"#fbf6f1");g.addColorStop(.6,K.rose);g.addColorStop(1,K.blush);
+    q.fillStyle=g;q.fillRect(0,0,w,h);const m=Math.min(w,h);
+    q.strokeStyle="rgba(199,167,119,.55)";q.lineWidth=Math.max(2,m*.008);const ins=m*.06;q.strokeRect(ins,ins,w-ins*2,h-ins*2);
+    q.fillStyle="rgba(199,167,119,.5)";[[ins,ins],[w-ins,ins],[ins,h-ins],[w-ins,h-ins]].forEach(([x,y])=>{q.beginPath();q.arc(x,y,m*.014,0,Math.PI*2);q.fill()});
+    q.textAlign="center";q.textBaseline="middle";q.font=`italic 500 ${Math.round(m*.62)}px "Cormorant Garamond", serif`;
+    q.shadowColor="rgba(156,123,78,.35)";q.shadowBlur=m*.04;q.fillStyle=K.gold;q.fillText("?",w/2,h/2+m*.02)})}
 function artFrame(i,c,n,{maxW=1.5,maxH=1.9,h=5.5,maxD=8.2}={}){
   const g=new THREE.Group();g.position.copy(c);g.rotation.y=Math.atan2(n.x,n.z);IN.add(g);
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:glowTex,color:0x000000,transparent:true,opacity:.3,depthWrite:false}));sh.position.set(.04,-.08,.006);g.add(sh);
@@ -788,16 +796,21 @@ function artFrame(i,c,n,{maxW=1.5,maxH=1.9,h=5.5,maxD=8.2}={}){
   const fr=new THREE.Mesh(new THREE.BoxGeometry(1,1,.07),IM.gold);fr.position.z=.035;g.add(fr);
   const mt=new THREE.Mesh(new THREE.PlaneGeometry(1,1),IM.pearl);mt.position.z=.072;g.add(mt);
   const ph=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:photos[i].tex,toneMapped:false}));ph.position.z=.074;g.add(ph);
+  const mq=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({toneMapped:false,transparent:true,depthWrite:false}));mq.position.z=.077;mq.renderOrder=2;g.add(mq);
   const tag=new THREE.Mesh(new THREE.PlaneGeometry(.36,.11),new THREE.MeshLambertMaterial({map:baseTex(cv(256,78,(q,w,hh)=>{q.fillStyle=K.pearl;q.fillRect(0,0,w,hh);q.strokeStyle=K.gold;q.lineWidth=3;q.strokeRect(4,4,w-8,hh-8);
     q.fillStyle=K.esp;q.font='italic 500 40px "Cormorant Garamond", serif';q.textAlign="center";q.textBaseline="middle";q.fillText("N° "+String(i+1).padStart(2,"0"),w/2,hh/2+2)}))}));g.add(tag);
   const bm=beamMat(0xfff1dc,.1),top=c.clone().addScaledVector(n,1.25);top.y=h-.04;const bt=ibeam(top,c.clone().addScaledVector(n,.08),.75,bm);ic(.07,.1,.12,IM.gold,top.x,h-.06,top.z,12);
   const pool=glowPlane(1.8,1.8,0xfff0d6,.16,c.x+n.x*.9,.008,c.z+n.z*.9,0,FLAT);
-  const F={i,g,ph,c,n,gm,bm,pool,focus:{c:c.clone(),n:n.clone(),w:1,h:1,off:n.clone().multiplyScalar(.3),fill:1.45,maxD},k:0,act:0,
+  const F={i,g,ph,mq,mw:1,mh:1,ma:0,r:0,rv:0,c,n,gm,bm,pool,focus:{c:c.clone(),n:n.clone(),w:1,h:1,off:n.clone().multiplyScalar(.3),fill:1.45,maxD},k:0,act:0,
     set(a){const MW=maxW+.4,MH=maxH+.4;let w=MW,hh=MW/a;if(hh>MH){hh=MH;w=MH*a}const fw=w+.16,fh=hh+.16; /* ảnh tràn sát viền khung vàng, không còn viền giấy trắng */
       ph.scale.set(w,hh,1);mt.scale.set(w,hh,1);fr.scale.set(fw,fh,1);sh.scale.set(fw*1.5,fh*1.4,1);gw.scale.set(fw*2.3,fh*2,1);tag.position.set(0,-fh/2-.16,.01);
+      F.mw=w;F.mh=hh;mq.scale.set(w,hh,1);if(Math.abs(F.ma-a)>.005){F.ma=a;F.paintQ()}
       F.focus.w=fw;F.focus.h=fh+.4;F.focus.c.copy(c).add(V(0,-.12,0))}};
+  F.paintQ=()=>{const old=mq.material.map,t=new THREE.CanvasTexture(mysteryCanvas(F.ma||1));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;mq.material.map=t;mq.material.needsUpdate=true;if(old)old.dispose()};
   F.set(photos[i].aspect);photos[i].cbs.push(o=>{ph.material.map=o.tex;F.set(o.aspect)});FRAMES.push(F);return F}
 
+
+if(document.fonts&&document.fonts.load)document.fonts.load('italic 500 120px "Cormorant Garamond"').then(()=>FR.forEach(f=>f&&f.paintQ())).catch(()=>{});
 
 /* ---------- sảnh đón ---------- */
 zone("hall");
@@ -1270,7 +1283,7 @@ const ROOMS=[
   {id:"bd",need:6,kick:"Secret Chamber",title:"Happy Birthday"}];
 const RIDX={hall:0,back:0,g1:1,g2:2,g3:3,cin:4,gh:5,bd:6};
 const capLen=i=>((PH[i]||{}).caption||"").length;
-const pb=(i,chap)=>({cam:()=>focusCam(FR[i].focus,capLen(i)>260?.5:.6), /* lời nhắn dài: ảnh nằm cao hơn để bảng không che */arrive(){FR[i].act=1;const p=PH[i]||{};placard({k:"N° "+pad2(i+1),k2:chap,t:p.caption||"",n:p.note||""})}});
+const pb=(i,chap)=>({cam:()=>focusCam(FR[i].focus,capLen(i)>260?.5:.6), /* lời nhắn dài: ảnh nằm cao hơn để bảng không che */arrive(){FR[i].act=1;FR[i].rv=1;const p=PH[i]||{};placard({k:"N° "+pad2(i+1),k2:chap,t:p.caption||"",n:p.note||""})}});
 const BEATS={
   hall:[{cam:VIEW.entry,arrive(){hint("chạm để bắt đầu tham quan","kéo để nhìn xung quanh")}},
         {arrive(){placard({k:"Entrance Hall",k2:"dành riêng cho "+CONFIG.name,t:T.intro,h:"chạm để vào Hành lang Ký ức"})}}],
@@ -1605,7 +1618,9 @@ function frame(){
   DOORS.forEach(o=>{o.k+=(o.open-o.k)*Math.min(1,dt*1.1);o.litK+=(o.lit-o.litK)*Math.min(1,dt*1.6);const e=o.k*o.k*(3-2*o.k);
     o.leaves.forEach(l=>{l.g.rotation.y=l.th0+l.sgn*e*1.62;const c=.7+.3*o.litK;l.lm.color.setRGB(c,c*.99,c*.97)});
     if(o.pm)o.pm.emissiveIntensity=.04+.5*o.litK;if(o.spill)o.spill.material.opacity=.32*o.litK;if(o.fan)o.fan.opacity=.12+.5*o.litK});
-  FR.forEach(f=>{f.k+=(f.act-f.k)*Math.min(1,dt*3);f.gm.opacity=.2*f.k;f.bm.uniforms.uO.value=.08+.1*f.k;f.pool.material.opacity=.12+.12*f.k});
+  FR.forEach(f=>{f.k+=(f.act-f.k)*Math.min(1,dt*3);
+    if(f.mq.visible&&f.rv){f.r=Math.min(1,f.r+dt/1.1);const e=f.r*f.r*(3-2*f.r);f.mq.material.opacity=1-e;const z=1+.1*e;f.mq.scale.set(f.mw*z,f.mh*z,1);if(f.r>=1)f.mq.visible=false}
+    f.gm.opacity=.2*f.k+.45*Math.sin(Math.PI*Math.min(1,f.r))*(f.mq.visible?1:0);f.bm.uniforms.uO.value=.08+.1*f.k;f.pool.material.opacity=.12+.12*f.k});
   if(loveH)loveH.rotation.y=t*.6;
   cinK+=(cinT-cinK)*Math.min(1,dt*1.4);
   if(spT)spP=Math.min(1,spP+dt/5.2);spK=spP;
