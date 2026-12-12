@@ -4,7 +4,7 @@ Bảo tàng 3D chúc mừng sinh nhật. [Mở bảo tàng](https://lifewwithlov
 
 ## Bản website hiện tại
 
-Mã website trên `main` được đối chiếu tới [`72e1d40`](https://github.com/lifewwithlove/embelinh/commit/72e1d40186bd53c9dda3de0d92c5ae7e8c99b989). Đã xác nhận bản này lên GitHub Pages ngày 13/12/2026 theo giờ Việt Nam.
+Mã website trên `main` được đối chiếu tới [`cc8fe43`](https://github.com/lifewwithlove/embelinh/commit/cc8fe43c54a3e900a7c38d9cb84c20a56b493275). Đã xác nhận bản này lên GitHub Pages ngày 13/12/2026 theo giờ Việt Nam.
 
 - **Chapter I · Little You** trưng bày bốn ảnh thời thơ ấu theo thứ tự 1, 2, 4, 3. Mỗi ảnh có lời chú thích riêng. Phòng dùng ảnh nhẹ trong [`photos/`](./photos/) để tải nhanh hơn và tự chỉnh khung theo tỉ lệ ảnh.
 - **Chapter II · The Hearts Around You** trưng bày ảnh kèm chú thích. **Chapter III · Two Hearts, One Story** cũng có ảnh kèm chú thích, với ảnh cuối đặt ở vị trí trung tâm. Chú thích dài có thể cuộn ngay trong bảng đọc. Ở cả ba chương, mỗi khung hiện dấu hỏi cho đến khi người xem tới trước ảnh.
