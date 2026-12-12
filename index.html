@@ -179,9 +179,22 @@ body.drag:active{cursor:grabbing}
 #cinUI.on{opacity:1;visibility:visible;transition:opacity .6s}
 #hint.up{bottom:calc(80px + env(safe-area-inset-bottom))} /* nằm trên hàng nút phòng chiếu */
 #cinUI .ib{width:46px;height:46px}
-#vid{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none}
-#vid:fullscreen{opacity:1;width:100%;height:100%}
-#vid:-webkit-full-screen{opacity:1;width:100%;height:100%}
+@media (max-width:420px){#cinUI{gap:7px;padding:0 8px}#cinUI .ib{width:42px;height:42px}}
+/* video ẩn (chỉ làm hình cho màn 3D); khi toàn màn hình thì hiện và bấm được */
+#vwrap{position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none}
+#vwrap #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#vwrap .fs{display:none}
+#vwrap:fullscreen{width:100%;height:100%;opacity:1;pointer-events:auto;background:#000}
+#vwrap:-webkit-full-screen{width:100%;height:100%;opacity:1;pointer-events:auto;background:#000}
+#vwrap:fullscreen .fs{display:grid;place-items:center;position:absolute;top:50%;width:64px;height:64px;margin-top:-32px;border:0;border-radius:50%;
+  background:rgba(0,0,0,.45);color:#fff;cursor:pointer;opacity:0;transition:opacity .3s}
+#vwrap:-webkit-full-screen .fs{display:grid;place-items:center;position:absolute;top:50%;width:64px;height:64px;margin-top:-32px;border:0;border-radius:50%;
+  background:rgba(0,0,0,.45);color:#fff;cursor:pointer;opacity:0;transition:opacity .3s}
+#vwrap .fs svg{width:34px;height:34px}
+#vwrap.show .fs{opacity:1!important}
+#fBack{left:6%}#fFwd{right:6%}
+#vid:fullscreen{opacity:1;pointer-events:auto}
+#vid:-webkit-full-screen{opacity:1;pointer-events:auto}
 
 /* sinh nhật, thư, kết */
 #bday{position:fixed;left:0;right:0;top:calc(60px + env(safe-area-inset-top));z-index:8;padding:0 18px;text-align:center;pointer-events:none;visibility:hidden;
@@ -276,12 +289,15 @@ body.drag:active{cursor:grabbing}
 </div>
 
 <div id="cinUI">
+  <button class="ib" id="cBack" aria-label="Tua lùi 5 giây"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/><text x="12.3" y="15.6" text-anchor="middle" font-size="8.5" font-family="Inter,sans-serif" font-weight="600" fill="currentColor" stroke="none">5</text></svg></button>
   <button class="ib" id="cPlay" aria-label="Phát video"></button>
+  <button class="ib" id="cFwd" aria-label="Tua tới 5 giây"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/><text x="11.7" y="15.6" text-anchor="middle" font-size="8.5" font-family="Inter,sans-serif" font-weight="600" fill="currentColor" stroke="none">5</text></svg></button>
   <button class="ib" id="cRe" aria-label="Xem lại từ đầu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
   <button class="ib" id="cFull" aria-label="Xem toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="pill gold" id="cNext">Tiếp tục</button>
 </div>
-<video id="vid" playsinline preload="none"></video>
+<div id="vwrap"><video id="vid" playsinline preload="none"></video>
+  <button class="fs" id="fBack" aria-label="Tua lùi 5 giây"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/><text x="12.3" y="15.6" text-anchor="middle" font-size="8.5" font-family="Inter,sans-serif" font-weight="600" fill="currentColor" stroke="none">5</text></svg></button><button class="fs" id="fFwd" aria-label="Tua tới 5 giây"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/><text x="11.7" y="15.6" text-anchor="middle" font-size="8.5" font-family="Inter,sans-serif" font-weight="600" fill="currentColor" stroke="none">5</text></svg></button></div>
 
 <div id="bday"><h1 id="bdT"></h1><p id="bdS"></p></div>
 <div id="wish"><p>Nhắm mắt lại và ước một điều nhé…</p><svg viewBox="0 0 50 50" aria-hidden="true"><circle class="bg" cx="25" cy="25" r="22"/><circle class="fg" id="wishRing" cx="25" cy="25" r="22"/></svg></div>
@@ -1339,9 +1355,23 @@ function cinPlay(){hintEl.classList.remove("on");setTrack(null);
    .catch(err=>{vidFails++;cinBtns();toast("Video chưa chạy được. Em bấm ▶ lần nữa nhé.")})}
 $("#cPlay").addEventListener("click",e=>{e.stopPropagation();if(vid.paused)cinPlay();else{vid.pause();cinT=.6;cinBtns()}});
 $("#cRe").addEventListener("click",e=>{e.stopPropagation();vid.currentTime=0;cinPlay()});
+const vwrap=$("#vwrap"),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 $("#cFull").addEventListener("click",e=>{e.stopPropagation();if(vid.paused)cinPlay();vid.controls=true;
-  if(vid.requestFullscreen&&document.fullscreenEnabled)vid.requestFullscreen().catch(()=>{});else if(vid.webkitEnterFullscreen)vid.webkitEnterFullscreen()});
-document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement){vid.controls=false;cinBtns()}});
+  if(vwrap.requestFullscreen&&document.fullscreenEnabled)vwrap.requestFullscreen().catch(()=>{});
+  else if(vwrap.webkitRequestFullscreen&&document.webkitFullscreenEnabled)vwrap.webkitRequestFullscreen();
+  else if(vid.webkitEnterFullscreen)vid.webkitEnterFullscreen()}); /* iPhone: trình phát gốc */
+const fsOff=()=>{if(!fsEl()){vid.controls=false;vwrap.classList.remove("show");cinBtns()}};
+document.addEventListener("fullscreenchange",fsOff);document.addEventListener("webkitfullscreenchange",fsOff);
+/* tua 5 giây: nút ở hàng nút, nút hai bên khi toàn màn hình, phím ← → */
+function seek(d,btn){if(!hasVideo)return;const D=isFinite(vid.duration)?vid.duration:1e9;vid.currentTime=clamp(vid.currentTime+d,0,Math.max(0,D-.05));
+  if(btn){btn.classList.add("hit");setTimeout(()=>btn.classList.remove("hit"),160)}cinBtns()}
+$("#cBack").addEventListener("click",e=>{e.stopPropagation();seek(-5)});
+$("#cFwd").addEventListener("click",e=>{e.stopPropagation();seek(5)});
+$("#fBack").addEventListener("click",e=>{e.stopPropagation();seek(-5);fsShow()});
+$("#fFwd").addEventListener("click",e=>{e.stopPropagation();seek(5);fsShow()});
+let fsT=0;const fsShow=()=>{vwrap.classList.add("show");clearTimeout(fsT);fsT=setTimeout(()=>vwrap.classList.remove("show"),2500)};
+vwrap.addEventListener("pointermove",fsShow);vwrap.addEventListener("pointerdown",fsShow);
+vid.addEventListener("play",cinBtns);vid.addEventListener("pause",cinBtns);
 vid.addEventListener("webkitendfullscreen",()=>{vid.controls=false;cinBtns()});
 vid.addEventListener("ended",()=>{cinT=.45;cinBtns();toast("Hết phim rồi. Em có thể xem lại, hoặc bấm Tiếp tục.")});
 vid.addEventListener("pause",cinBtns);vid.addEventListener("play",cinBtns);
@@ -1483,6 +1513,7 @@ async function openMuseum(){
 /* ---------- chạm + kéo ---------- */
 const look={yaw:0,pitch:0};let pDown=false,lx=0,ly=0,moved=0;
 addEventListener("pointerdown",e=>{if(cinOn&&vid.muted&&!muted&&!vid.paused)vid.muted=false; /* bật tiếng video nếu phải phát không tiếng */
+  if(fsEl()){pDown=false;return} /* đang xem toàn màn hình: để nút của trình phát hoạt động */
   if(mapOn||prepOn||e.target.closest("button,input,.paper,#lockUI,#map,#prep"))return;unlockAudio();if(room==="bd")audioCtx();
   if(mode==="portrait"){
     if(!portraitDrag&&!portraitSettling&&e.isPrimary&&e.button===0){
@@ -1508,6 +1539,8 @@ addEventListener("pointerup",up);addEventListener("pointercancel",up);
 addEventListener("lostpointercapture",e=>{if(portraitDrag?.id===e.pointerId)portraitDrag=null});
 addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("keydown",e=>{
+  if(cinOn&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();seek(e.key==="ArrowRight"?5:-5);return}
+  if(fsEl())return;
   if(stage==="out"){if([" ","Enter"].includes(e.key)){e.preventDefault();approachDoor()}return}
   if(locked){const k=/^\d$/.test(e.key)?e.key:(e.key==="Backspace"||e.key==="*")?"*":(e.key==="Enter"||e.key==="#")?"#":null;
     if(k){const b=$(`#pad button[data-k="${k}"]`);if(b){b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),130)}press(k)}return}
