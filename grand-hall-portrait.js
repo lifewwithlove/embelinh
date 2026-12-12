@@ -116,7 +116,7 @@ export function createGrandHallPortrait(THREE, texture, {width, height, distance
     );
   };
   function setViewAngle(angle) {
-    reveal.value = 1 - THREE.MathUtils.smoothstep(Math.abs(angle), 4, 16);
+    reveal.value = 1 - THREE.MathUtils.smoothstep(Math.abs(angle), 1.5, 9); // only clears very close to the right angle
   }
   const edges = new THREE.MeshStandardMaterial({
     color: 0x62402a, metalness: .47, roughness: .43, side: THREE.DoubleSide,

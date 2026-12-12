@@ -183,16 +183,21 @@ body.drag:active{cursor:grabbing}
 /* video ẩn (chỉ làm hình cho màn 3D); khi toàn màn hình thì hiện và bấm được */
 #vwrap{position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none}
 #vwrap #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-#vwrap .fs{display:none}
+/* thanh điều khiển riêng khi xem toàn màn hình (laptop, iPad): luôn bấm được, có nút thu nhỏ */
+#fbar{display:none}
 #vwrap:fullscreen{width:100%;height:100%;opacity:1;pointer-events:auto;background:#000}
 #vwrap:-webkit-full-screen{width:100%;height:100%;opacity:1;pointer-events:auto;background:#000}
-#vwrap:fullscreen .fs{display:grid;place-items:center;position:absolute;top:50%;width:64px;height:64px;margin-top:-32px;border:0;border-radius:50%;
-  background:rgba(0,0,0,.45);color:#fff;cursor:pointer;opacity:0;transition:opacity .3s}
-#vwrap:-webkit-full-screen .fs{display:grid;place-items:center;position:absolute;top:50%;width:64px;height:64px;margin-top:-32px;border:0;border-radius:50%;
-  background:rgba(0,0,0,.45);color:#fff;cursor:pointer;opacity:0;transition:opacity .3s}
-#vwrap .fs svg{width:34px;height:34px}
-#vwrap.show .fs{opacity:1!important}
-#fBack{left:6%}#fFwd{right:6%}
+#vwrap:fullscreen #fbar{display:flex}
+#vwrap:-webkit-full-screen #fbar{display:flex}
+#fbar{position:absolute;left:0;right:0;bottom:0;z-index:2;align-items:center;gap:6px;padding:28px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.72));color:#fff;font:500 13px/1 Inter,system-ui,sans-serif;opacity:0;transition:opacity .3s}
+#vwrap.show #fbar{opacity:1}
+#vwrap.idle{cursor:none}
+#fbar .fb{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;padding:0}
+#fbar .fb:hover,#fbar .fb:focus-visible{background:rgba(255,255,255,.16);outline:none}
+#fbar .fb svg{width:26px;height:26px}
+#fbar .ft{flex:none;min-width:2.6em;text-align:center;font-variant-numeric:tabular-nums;opacity:.92}
+#fSeek{flex:1;min-width:60px;height:24px;margin:0 4px;accent-color:var(--gold);cursor:pointer}
 #vid:fullscreen{opacity:1;pointer-events:auto}
 #vid:-webkit-full-screen{opacity:1;pointer-events:auto}
 
@@ -296,8 +301,15 @@ body.drag:active{cursor:grabbing}
   <button class="ib" id="cFull" aria-label="Xem toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="pill gold" id="cNext">Tiếp tục</button>
 </div>
-<div id="vwrap"><video id="vid" playsinline preload="none"></video>
-  <button class="fs" id="fBack" aria-label="Tua lùi 5 giây"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/><text x="12.3" y="15.6" text-anchor="middle" font-size="8.5" font-family="Inter,sans-serif" font-weight="600" fill="currentColor" stroke="none">5</text></svg></button><button class="fs" id="fFwd" aria-label="Tua tới 5 giây"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/><text x="11.7" y="15.6" text-anchor="middle" font-size="8.5" font-family="Inter,sans-serif" font-weight="600" fill="currentColor" stroke="none">5</text></svg></button></div>
+<div id="vwrap"><video id="vid" playsinline preload="none" controlslist="nodownload noplaybackrate" disablepictureinpicture></video>
+  <div id="fbar">
+    <button class="fb" id="fBack" aria-label="Tua lùi 5 giây"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/><text x="12.3" y="15.6" text-anchor="middle" font-size="8.5" font-family="Inter,sans-serif" font-weight="600" fill="currentColor" stroke="none">5</text></svg></button>
+    <button class="fb" id="fPlay" aria-label="Phát video"></button>
+    <button class="fb" id="fFwd" aria-label="Tua tới 5 giây"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/><text x="11.7" y="15.6" text-anchor="middle" font-size="8.5" font-family="Inter,sans-serif" font-weight="600" fill="currentColor" stroke="none">5</text></svg></button>
+    <span class="ft" id="fCur">0:00</span><input type="range" id="fSeek" min="0" max="1000" step="1" value="0" aria-label="Thanh tua video"><span class="ft" id="fDur">0:00</span>
+    <button class="fb" id="fMute" aria-label="Tắt tiếng"></button>
+    <button class="fb" id="fExit" aria-label="Thu nhỏ, thoát toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+  </div></div>
 
 <div id="bday"><h1 id="bdT"></h1><p id="bdS"></p></div>
 <div id="wish"><p>Nhắm mắt lại và ước một điều nhé…</p><svg viewBox="0 0 50 50" aria-hidden="true"><circle class="bg" cx="25" cy="25" r="22"/><circle class="fg" id="wishRing" cx="25" cy="25" r="22"/></svg></div>
@@ -312,7 +324,7 @@ body.drag:active{cursor:grabbing}
 <script type="module">
 import * as THREE from "three";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {createGrandHallPortrait} from "./grand-hall-portrait.js";
+import {createGrandHallPortrait} from "./grand-hall-portrait.js?v=2"; /* đổi số khi sửa file để trình duyệt tải bản mới */
 
 /* ======= CHỈNH NỘI DUNG Ở ĐÂY ======= */
 const CONFIG = {
@@ -1013,7 +1025,7 @@ function puff(c){const wp=c.f.getWorldPosition(V(0,0,0));for(let i=0;i<4;i++){co
 inZone("gh");
 const PORTRAIT_CENTER=V(0,2.72,GHZ+.5),PORTRAIT_RADIUS=3.23;
 const PORTRAIT_WIDTH=1.26,PORTRAIT_HEIGHT=1.89;
-const PORTRAIT_START=-37,PORTRAIT_MIN=-43,PORTRAIT_MAX=38,PORTRAIT_SNAP=5;
+const PORTRAIT_START=-37,PORTRAIT_MIN=-43,PORTRAIT_MAX=38,PORTRAIT_SNAP=1.6; /* phải căn gần như đúng góc mới khớp (trước là 5°, quá dễ) */
 const portraitCanvas=cv(768,1152,()=>{}),portraitTexture=mkTex(portraitCanvas);
 const portrait=createGrandHallPortrait(THREE,portraitTexture,{
   width:PORTRAIT_WIDTH,height:PORTRAIT_HEIGHT,distance:PORTRAIT_RADIUS,glowTexture:glowTex
@@ -1083,7 +1095,7 @@ function endPortrait(){
 }
 function steerPortrait(e){
   if(!portraitDrag||portraitDrag.id!==e.pointerId||mapOn||portraitSettling)return;
-  const travel=Math.max(260,innerWidth*.64);
+  const travel=clamp(innerWidth*1.1,420,900); /* kéo chậm hơn để căn được chính xác */
   setPortraitTarget(portraitDrag.angle+(e.clientX-portraitDrag.x)*(PORTRAIT_MAX-PORTRAIT_MIN)/travel);
 }
 function settlePortrait(){
@@ -1370,21 +1382,40 @@ function cinPlay(){hintEl.classList.remove("on");setTrack(null);
 $("#cPlay").addEventListener("click",e=>{e.stopPropagation();if(vid.paused)cinPlay();else{vid.pause();cinT=.6;cinBtns()}});
 $("#cRe").addEventListener("click",e=>{e.stopPropagation();vid.currentTime=0;cinPlay()});
 const vwrap=$("#vwrap"),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-$("#cFull").addEventListener("click",e=>{e.stopPropagation();if(vid.paused)cinPlay();vid.controls=true;
-  if(vwrap.requestFullscreen&&document.fullscreenEnabled)vwrap.requestFullscreen().catch(()=>{});
-  else if(vwrap.webkitRequestFullscreen&&document.webkitFullscreenEnabled)vwrap.webkitRequestFullscreen();
-  else if(vid.webkitEnterFullscreen)vid.webkitEnterFullscreen()}); /* iPhone: trình phát gốc */
-const fsOff=()=>{if(!fsEl()){vid.controls=false;vwrap.classList.remove("show");cinBtns()}};
+$("#cFull").addEventListener("click",e=>{e.stopPropagation();if(vid.paused)cinPlay();
+  if(vwrap.requestFullscreen&&document.fullscreenEnabled)vwrap.requestFullscreen().then(fsShow).catch(()=>{});
+  else if(vwrap.webkitRequestFullscreen&&document.webkitFullscreenEnabled){vwrap.webkitRequestFullscreen();fsShow()}
+  else if(vid.webkitEnterFullscreen){vid.controls=true;vid.webkitEnterFullscreen()}}); /* iPhone: trình phát gốc */
+const fsExit=()=>{if(document.exitFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(document.webkitExitFullscreen)document.webkitExitFullscreen()};
+const fsOff=()=>{if(!fsEl()){vid.controls=false;vwrap.classList.remove("show","idle");cinBtns()}else{fsShow();fsSync()}};
 document.addEventListener("fullscreenchange",fsOff);document.addEventListener("webkitfullscreenchange",fsOff);
 /* tua 5 giây: nút ở hàng nút, nút hai bên khi toàn màn hình, phím ← → */
 function seek(d,btn){if(!hasVideo)return;const D=isFinite(vid.duration)?vid.duration:1e9;vid.currentTime=clamp(vid.currentTime+d,0,Math.max(0,D-.05));
   if(btn){btn.classList.add("hit");setTimeout(()=>btn.classList.remove("hit"),160)}cinBtns()}
 $("#cBack").addEventListener("click",e=>{e.stopPropagation();seek(-5)});
 $("#cFwd").addEventListener("click",e=>{e.stopPropagation();seek(5)});
-$("#fBack").addEventListener("click",e=>{e.stopPropagation();seek(-5);fsShow()});
-$("#fFwd").addEventListener("click",e=>{e.stopPropagation();seek(5);fsShow()});
-let fsT=0;const fsShow=()=>{vwrap.classList.add("show");clearTimeout(fsT);fsT=setTimeout(()=>vwrap.classList.remove("show"),2500)};
+/* thanh toàn màn hình */
+const fmt=t=>{t=Math.max(0,Math.floor(isFinite(t)?t:0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>';
+const SPK_ON=SPK+'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',SPK_OFF=SPK+'<path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+let fsT=0,seeking=false;
+function fsSync(){const D=vid.duration;$("#fPlay").innerHTML=vid.paused?icons.play:icons.pause;$("#fPlay").setAttribute("aria-label",vid.paused?"Phát video":"Tạm dừng");
+  $("#fMute").innerHTML=vid.muted?SPK_OFF:SPK_ON;$("#fMute").setAttribute("aria-label",vid.muted?"Bật tiếng":"Tắt tiếng");
+  $("#fCur").textContent=fmt(vid.currentTime);$("#fDur").textContent=fmt(D);if(!seeking&&isFinite(D)&&D>0)$("#fSeek").value=Math.round(vid.currentTime/D*1000)}
+const fsShow=()=>{if(!fsEl())return;vwrap.classList.add("show");vwrap.classList.remove("idle");clearTimeout(fsT);
+  fsT=setTimeout(()=>{if(!vid.paused&&!seeking&&!$("#fbar").matches(":hover")){vwrap.classList.remove("show");vwrap.classList.add("idle")}else fsShow()},2600)};
 vwrap.addEventListener("pointermove",fsShow);vwrap.addEventListener("pointerdown",fsShow);
+const fsBtn=(id,f)=>$(id).addEventListener("click",e=>{e.stopPropagation();f();fsSync();fsShow()});
+fsBtn("#fBack",()=>seek(-5));fsBtn("#fFwd",()=>seek(5));
+fsBtn("#fPlay",()=>{vid.paused?cinPlay():vid.pause()});
+fsBtn("#fMute",()=>{vid.muted=!vid.muted});
+fsBtn("#fExit",fsExit);
+vid.addEventListener("click",e=>{if(!fsEl())return;e.stopPropagation();vid.paused?cinPlay():vid.pause();fsShow()}); /* bấm vào hình: dừng/phát */
+vid.addEventListener("dblclick",e=>{if(!fsEl())return;e.preventDefault();fsExit()}); /* nhấp đúp: thu nhỏ */
+const fSeek=$("#fSeek");
+fSeek.addEventListener("input",()=>{seeking=true;const D=vid.duration;if(isFinite(D)&&D>0){vid.currentTime=fSeek.value/1000*D;$("#fCur").textContent=fmt(vid.currentTime)}fsShow()});
+fSeek.addEventListener("change",()=>{seeking=false;fsSync()});
+["timeupdate","durationchange","loadedmetadata","volumechange","play","pause","ended","seeked"].forEach(t=>vid.addEventListener(t,()=>{if(!fsEl())return;fsSync();if(t==="pause"||t==="ended")fsShow()}));
 vid.addEventListener("play",cinBtns);vid.addEventListener("pause",cinBtns);
 vid.addEventListener("webkitendfullscreen",()=>{vid.controls=false;cinBtns()});
 vid.addEventListener("ended",()=>{cinT=.45;cinBtns();toast("Hết phim rồi. Em có thể xem lại, hoặc bấm Tiếp tục.")});
@@ -1526,8 +1557,8 @@ async function openMuseum(){
 
 /* ---------- chạm + kéo ---------- */
 const look={yaw:0,pitch:0};let pDown=false,lx=0,ly=0,moved=0;
-addEventListener("pointerdown",e=>{if(cinOn&&vid.muted&&!muted&&!vid.paused)vid.muted=false; /* bật tiếng video nếu phải phát không tiếng */
-  if(fsEl()){pDown=false;return} /* đang xem toàn màn hình: để nút của trình phát hoạt động */
+addEventListener("pointerdown",e=>{if(fsEl()){pDown=false;return} /* đang xem toàn màn hình: để thanh điều khiển tự lo */
+  if(cinOn&&vid.muted&&!muted&&!vid.paused)vid.muted=false; /* bật tiếng video nếu phải phát không tiếng */
   if(mapOn||prepOn||e.target.closest("button,input,.paper,#lockUI,#map,#prep"))return;unlockAudio();if(room==="bd")audioCtx();
   if(mode==="portrait"){
     if(!portraitDrag&&!portraitSettling&&e.isPrimary&&e.button===0){
@@ -1560,7 +1591,7 @@ document.addEventListener("keydown",e=>{
     if(k){const b=$(`#pad button[data-k="${k}"]`);if(b){b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),130)}press(k)}return}
   if(e.key==="Escape"&&mapOn){closeMap();return}
   if(mode==="portrait"&&!mapOn&&!portraitSettling&&e.target!==portraitAngleInput&&["ArrowLeft","ArrowRight"].includes(e.key)){
-    e.preventDefault();setPortraitTarget(portraitTarget+(e.key==="ArrowRight"?4:-4));settlePortrait();return;
+    e.preventDefault();setPortraitTarget(portraitTarget+(e.key==="ArrowRight"?2:-2));settlePortrait();return;
   }
   if(mode==="letter"&&[" ","Enter","Escape"].includes(e.key)){e.preventDefault();closeLetter();return}
   if([" ","Enter","ArrowRight"].includes(e.key)&&mode==="tour"&&!mapOn){e.preventDefault();next()}});
