@@ -859,6 +859,10 @@ ic(.92,.98,.4,marbleM,0,.2,-3.76,48);ic(.95,.95,.035,IM.gold,0,.4,-3.76,48);ic(.
 [-2.3,2.3].forEach(x=>{pedestal(x,-6.4,1.05,.3,false);roses(x,1.05,-6.4,.85)});
 ip(2.5,1.27,new THREE.MeshLambertMaterial({map:baseTex(TITLEC),transparent:true}),0,5.4,-6.98);
 sconce(-3.98,2.9,-3.76,Math.PI/2);sconce(3.98,2.9,-3.76,-Math.PI/2);
+/* mặt trong của tường cửa chính (đã vào trong thì cửa đóng lại): để xoay 360 độ không thấy khoảng trống. Chỉ hiện khi đã qua cửa */
+const HALLBACK=new THREE.Group();{const keep=IN;IN=HALLBACK;wall({x:-4,z:-.54},{x:4,z:-.54},7,wallMat(7));
+  ib(2.7,4.15,.04,IM.trim,0,2.07,-.56);[-1,1].forEach(sd=>{ib(1.17,3.88,.02,lam(0xf3ece1),sd*.6,1.94,-.585);ib(.9,2.9,.01,IM.trim,sd*.6,2.05,-.6);ib(.04,.5,.02,IM.gold,sd*.1,1.55,-.605)});
+  IN=keep;IN.add(HALLBACK)}
 
 /* ---------- hành lang ký ức ---------- */
 zone("cor");
@@ -1167,11 +1171,13 @@ const ZL={hall:V(0,4.7,-3.76),g1:V(-6.5,4.2,-11),g2:V(7,4.2,-19),g3:V(-6.5,5.3,-
 const cam={pos:V(0,1,20),yaw:0,pitch:0};
 const TV=()=>Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
 const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a)),lerpA=(a,b,t)=>a+wrapA(b-a)*t;
+/* góc em tự xoay để nhìn quanh: gộp vào camera trước khi đi tiếp, để camera quay về hướng mới thật mượt */
+function foldLook(){if(!look.yaw&&!look.pitch)return;cam.yaw=wrapA(cam.yaw+look.yaw);cam.pitch=clamp(cam.pitch+look.pitch,-1.1,1.1);look.yaw=look.pitch=0}
 const aim=(pos,t)=>{const d=t.clone().sub(pos);return {pos,yaw:Math.atan2(-d.x,-d.z),pitch:Math.atan2(d.y,Math.hypot(d.x,d.z))}};
 const aimAt=(pos,t,ny=0)=>{const c=aim(pos.clone(),t);c.pitch-=Math.atan(ny*TV());return c};
 const setCam=c=>{cam.pos.copy(c.pos);cam.yaw=c.yaw;cam.pitch=c.pitch};
 let flight=null;
-function flyTo(c,dur,{via=[],ease=easeIO,along=false}={}){
+function flyTo(c,dur,{via=[],ease=easeIO,along=false}={}){foldLook();
   return new Promise(res=>{
     const p0=cam.pos.clone(),y0=cam.yaw,pi0=cam.pitch,pts=[p0,...via.filter(v=>v.distanceTo(p0)>.35&&v.distanceTo(c.pos)>.35),c.pos.clone()];
     const curve=pts.length>2?new THREE.CatmullRomCurve3(pts,false,"centripetal"):null,TG=V(0,0,0);
@@ -1189,7 +1195,7 @@ function roundPath(raw,R){const out=[raw[0].clone()];
     const p1=B.clone().addScaledVector(A.clone().sub(B).normalize(),r),p2=B.clone().addScaledVector(C.clone().sub(B).normalize(),r);
     for(let j=0;j<=10;j++){const u=j/10,q=V(0,0,0);q.addScaledVector(p1,(1-u)*(1-u)).addScaledVector(B,2*u*(1-u)).addScaledVector(p2,u*u);out.push(q)}}
   out.push(raw[raw.length-1].clone());return out}
-function walkTo(c,via=[]){return new Promise(res=>{
+function walkTo(c,via=[]){foldLook();return new Promise(res=>{
   const raw=[cam.pos.clone()];[...via,c.pos].forEach(p=>{if(p.distanceTo(raw[raw.length-1])>.3)raw.push(p.clone())});
   if(raw.length===1||raw[raw.length-1].distanceTo(c.pos)>.001)raw.push(c.pos.clone());
   const P=roundPath(raw,1.2),S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+P[i].distanceTo(P[i-1]));
@@ -1375,11 +1381,11 @@ function travel(from,to,c){let pts;
 function stopModes(){stopWish();if(mode==="portrait")endPortrait();if(mode==="cinema"||cinOn)stopCinema();if(mode==="letter")$("#letter").classList.remove("on");
   $("#endUI").classList.remove("on");if(room==="bd"){$("#bday").classList.remove("on");petalT=0;nightT=0}mode="tour"}
 async function enter(id){busy=true;if(!["hall","back","g1"].includes(id)&&vid.preload==="none"&&vid.getAttribute("src")){vid.preload="auto";try{vid.load()}catch(e){}} /* video chỉ tải từ phòng 2 trở đi, để ảnh và nhạc tải trước */
-  hideUI();stopModes();setTrack(trackFor(id));look.yaw=look.pitch=0;const B=BEATS[id];room=id;bi=0;curCam=B[0].cam;
+  hideUI();stopModes();setTrack(trackFor(id));foldLook();const B=BEATS[id];room=id;bi=0;curCam=B[0].cam;
   await travel(here,id,curCam());here=id==="back"?"hall":id;busy=false;B[0].arrive()}
 async function nextBeat(){const B=BEATS[room];let j=bi+1;while(j<B.length&&B[j].skip&&B[j].skip())j++;
   if(j>=B.length)return finishRoom();
-  busy=true;hideUI();bi=j;const b=B[j];if(b.cam){curCam=b.cam;look.yaw=look.pitch=0;await (b.fly?flyTo(b.cam(),b.fly):walkTo(b.cam()))}busy=false;b.arrive()}
+  busy=true;hideUI();bi=j;const b=B[j];if(b.cam){curCam=b.cam;foldLook();await (b.fly?flyTo(b.cam(),b.fly):walkTo(b.cam()))}busy=false;b.arrive()}
 async function finishRoom(){
   if(room==="back"){const k=Math.min(state,6);return k>=6?enter("bd"):toDoor(Math.max(1,k))}
   const r=RIDX[room];if(state<r+1){state=r+1;save();bar()}
@@ -1534,7 +1540,7 @@ function paperMore(){const p=$("#paper");p.classList.toggle("more",p.scrollHeigh
 $("#paper").addEventListener("scroll",paperMore,{passive:true});addEventListener("resize",()=>{if(mode==="letter")paperMore()});
 function openLetter(back){letterBack=back;mode="letter";hideUI();$("#letter").classList.add("on");$("#paper").scrollTop=0;paperMore()}
 function closeLetter(){$("#letter").classList.remove("on");mode="tour";if(letterBack){mode="end";return}nextBeat()}
-function showEnd(){mode="end";$("#endUI").classList.add("on");if(room==="bd"){$("#bday").classList.add("on");curCam=VIEW.bd;look.yaw=look.pitch=0;flyTo(curCam(),2.4)}} /* đưa bánh về dưới dòng chữ */
+function showEnd(){mode="end";$("#endUI").classList.add("on");if(room==="bd"){$("#bday").classList.add("on");curCam=VIEW.bd;flyTo(curCam(),2.4)}} /* đưa bánh về dưới dòng chữ */
 $("#eLetter").addEventListener("click",e=>{e.stopPropagation();openLetter(true)});
 $("#eMap").addEventListener("click",e=>{e.stopPropagation();openMap()});
 
@@ -1615,7 +1621,7 @@ addEventListener("pointerdown",e=>{if(fsEl()){pDown=false;return} /* đang xem t
   }
   pDown=true;{const pt=e.target.closest(".pt");pTxt=!!pt&&pt.scrollHeight>pt.clientHeight+2} /* kéo trong bảng chữ đang cuộn: chỉ cuộn chữ */lx=e.clientX;ly=e.clientY;moved=0});
 addEventListener("pointermove",e=>{if(mode==="portrait"){steerPortrait(e);return}if(!pDown)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
-  if(moved>10&&!pTxt&&!locked&&!flight&&mode!=="letter"&&!(room==="bd"&&mode!=="tour")){ /* lúc ước/thổi nến: khung hình đứng yên */look.yaw=clamp(look.yaw+dx*.004,-.75,.75);look.pitch=clamp(look.pitch+dy*.003,-.35,.35)}});
+  if(moved>10&&!pTxt&&!locked&&!flight&&mode!=="letter"&&!(room==="bd"&&mode!=="tour")){ /* lúc ước/thổi nến: khung hình đứng yên */const sp=e.pointerType==="touch"?.0075:.005;look.yaw=wrapA(look.yaw+dx*sp);look.pitch=clamp(look.pitch+dy*sp*.75,-.6,.6)} /* xoay 360 độ */});
 const up=e=>{if(mode==="portrait"){
   if(portraitDrag?.id===e.pointerId){
     portraitDrag=null;if(e.type==="pointerup")settlePortrait();
@@ -1684,7 +1690,7 @@ function frame(){
   hemi.color.lerpColors(HEMI.so,HEMI.si,inside);hemi.groundColor.lerpColors(HEMI.go,HEMI.gi,inside);
   scene.fog.color.lerpColors(FOG_OUT,FOG_IN,inside);scene.fog.near=42+(fogIn.near-42)*inside;scene.fog.far=175+(fogIn.far-175)*inside;
   renderer.toneMappingExposure=1.05+.1*inside;
-  OUT.visible=cam.pos.z>-.3;DEEP.visible=cam.pos.z>3;ROOT.visible=doorK>.02||cam.pos.z<3.5;
+  OUT.visible=cam.pos.z>-.3;HALLBACK.visible=cam.pos.z<-.64;DEEP.visible=cam.pos.z>3;ROOT.visible=doorK>.02||cam.pos.z<3.5;
   const outV=OUT.visible&&inside<.97;snowPts.forEach(p=>p.visible=outV);snowMats.forEach(m=>{m.uniforms.uT.value=t;m.uniforms.uO.value=1-inside});
   if(outV){fallTex.offset.y=(fallTex.offset.y+dt*.85)%1;keepHeart.rotation.y=t*.7;
     flMats[0].opacity=.62+.38*Math.sin(t*2.1);flMats[1].opacity=.62-.38*Math.sin(t*2.1);
@@ -1725,7 +1731,6 @@ function frame(){
   hemi.intensity=zn==="bd"?1.75-inside*(1.5-.35*bdK*(1-nightK)+.16*nightK):1.75+inside*.75*dimC;scene.environmentIntensity=zn==="bd"?.55*(1-inside*(.8-.45*bdK*(1-nightK)+.12*nightK)):.55;
   roomL.intensity=inside*26*dimC*dimB;follow.intensity=inside*7*dimC*(zn==="bd"?.1:1);screenL.intensity=zn==="cin"?9*cinK:0;
   screen.material.color.setScalar(.75+.25*Math.max(cinK,.4));
-  if(!pDown){const k=Math.exp(-dt*3.2);look.yaw*=k;look.pitch*=k}
   let yaw=cam.yaw,pitch=cam.pitch;P.copy(cam.pos);
   if(!flight&&mode!=="portrait"&&!RM){P.x+=Math.sin(t*.31)*.035;P.y+=Math.sin(t*.47)*.022;yaw+=Math.sin(t*.23)*.005}
   yaw+=look.yaw;pitch+=look.pitch;
