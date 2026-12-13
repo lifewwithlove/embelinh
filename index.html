@@ -1287,7 +1287,9 @@ const mute=$("#mute"),vid=$("#vid");mute.innerHTML=icons.on;
 /* Nhạc theo phòng: a = musicTour (00–03), b = musicUrl (05–06), null = im lặng (04 có video).
    Đổi bài: bài cũ nhỏ dần, bài mới to dần. iPhone không cho chỉnh âm lượng nên đổi ngay. */
 const TR={a:new Audio(CONFIG.musicTour),b:new Audio(CONFIG.musicUrl)};
-const volRO=(()=>{const t=new Audio();t.volume=.5;return Math.abs(t.volume-.5)>.01})();
+/* iPhone/iPad bỏ qua a.volume (có máy vẫn đọc lại được số đã đặt nên phải nhận diện thẳng) */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const volRO=IOS||(()=>{const t=new Audio();t.volume=.5;return Math.abs(t.volume-.5)>.01})();
 for(const k in TR){const a=TR[k];a.loop=true;a.preload="metadata";if(!volRO)a.volume=0}
 let want=null,duck=1;
 function startTr(a){if(a._pend||Date.now()<(a._retry||0))return;if(volRO)for(const k in TR)if(TR[k]!==a&&!TR[k].paused)TR[k].pause();a._pend=1;a.muted=muted;const p=a.play();
@@ -1302,12 +1304,13 @@ function setTrack(k){if(k===want)return;want=k;if(k==="b"&&TR.b.paused&&!TR.b._p
 const trackFor=id=>id==="cin"?(hasVideo||vid.getAttribute("src")?null:"a"):id==="gh"||id==="bd"?"b":id==="back"?(state>=5?"b":"a"):"a";
 function setDuck(v){duck=v}
 function hushAll(){duck=0;for(const k in TR){const a=TR[k];a.pause();if(!volRO)a.volume=0;if(GN)GN[k].gain.value=0}} /* tắt ngay, để micro chỉ nghe hơi thổi */
-setInterval(()=>{for(const k in TR){const a=TR[k],tgt=k===want?duck:0;
+setInterval(()=>{const now=Date.now();for(const k in TR){const a=TR[k],tgt=k===want?duck:0;
+  if(tgt>0||a.paused)a._off=0;else if(!a._off)a._off=now; /* lúc bài này bắt đầu không còn cần */
   if(tgt>0&&a.paused)startTr(a);
   const G=GN&&GN[k];
   if(G){const v=G.gain.value,t=muted?0:tgt;if(Math.abs(t-v)>.001)G.gain.value=Math.max(0,Math.min(1,v+Math.sign(t-v)*Math.min(t<v?.015:.025,Math.abs(t-v)))) /* giảm chậm, êm */}
   else if(!volRO){const v=a.volume;if(Math.abs(tgt-v)>.001)a.volume=Math.max(0,Math.min(1,v+Math.sign(tgt-v)*Math.min(.025,Math.abs(tgt-v))))}
-  if(tgt===0&&!a.paused&&(G?G.gain.value<=.02||muted:(volRO||a.volume<=.02))){a.pause();if(!volRO)a.volume=0}}},60);
+  if(tgt===0&&!a.paused&&(G?G.gain.value<=.02||muted:(volRO||a.volume<=.02||now-a._off>3000))){ /* chốt an toàn: không bao giờ để bài cũ phát quá 3 giây */a.pause();if(!volRO)a.volume=0}}},60);
 mute.addEventListener("click",e=>{e.stopPropagation();muted=!muted;mute.innerHTML=muted?icons.off:icons.on;for(const k in TR)TR[k].muted=muted;vid.muted=muted});
 function beep(f,d=.07,type="sine",v=.06,when=0){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
   const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);
