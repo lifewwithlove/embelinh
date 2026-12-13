@@ -1292,11 +1292,15 @@ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="Mac
 const volRO=IOS||(()=>{const t=new Audio();t.volume=.5;return Math.abs(t.volume-.5)>.01})();
 for(const k in TR){const a=TR[k];a.loop=true;a.preload="metadata";if(!volRO)a.volume=0}
 let want=null,duck=1;
-function startTr(a){if(a._pend||Date.now()<(a._retry||0))return;if(volRO)for(const k in TR)if(TR[k]!==a&&!TR[k].paused)TR[k].pause();a._pend=1;a.muted=muted;const p=a.play();
-  if(p)p.then(()=>{a._pend=0;const k=a===TR.a?"a":"b";if(!(k===want&&duck>0))a.pause()}).catch(()=>{a._pend=0;a._retry=Date.now()+1500});else a._pend=0}
-/* iPhone/iPad không cho đổi a.volume: chỉ phát một bài mỗi lúc, đổi bài là dừng bài cũ ngay (không qua Web Audio, vì nó làm iPhone kẹt tiếng khi micro/phim chạy) */
-const GN=null;
-function unlockAudio(){for(const k in TR){const a=TR[k];
+function startTr(a){if(a._pend||Date.now()<(a._retry||0))return;if(volRO&&!GN)for(const k in TR)if(TR[k]!==a&&!TR[k].paused)TR[k].pause();a._pend=1;a.muted=muted;const p=a.play();
+  if(p)p.then(()=>{a._pend=0;const k=a===TR.a?"a":"b";if(!(k===want&&(duck>0||GN)))a.pause()}).catch(()=>{a._pend=0;a._retry=Date.now()+1500});else a._pend=0}
+/* iPhone/iPad không cho đổi a.volume: cho nhạc đi qua bộ khuếch đại Web Audio để nhỏ dần/to dần được.
+   Nếu không dựng được thì quay về cách cũ: mỗi lúc một bài, đổi bài là dừng bài cũ ngay. */
+let GN=null;
+function routeAudio(){if(!volRO||GN)return;try{const ac=audioCtx();const g={};for(const k in TR){const n=ac.createMediaElementSource(TR[k]),G=ac.createGain();G.gain.value=!TR[k].paused&&k===want&&!muted?duck:0;n.connect(G);G.connect(ac.destination);g[k]=G}GN=g}catch(e){GN=null}}
+function wakeAC(){if(GN&&AC&&AC.state!=="running")audioCtx()} /* iPhone có thể tạm ngắt Web Audio (sau phim, cuộc gọi): bật lại ở lần chạm sau */
+addEventListener("click",wakeAC,true);addEventListener("touchend",wakeAC,{capture:true,passive:true});
+function unlockAudio(){routeAudio();wakeAC();for(const k in TR){const a=TR[k];
   if(k===want&&duck>0){a._retry=0;if(a.paused)startTr(a)}
   else if(!a._ok&&!a._pend){a._ok=1;a._pend=1;a.muted=true;const p=a.play();
     if(p)p.then(()=>{a._pend=0;a.muted=muted;if(!(k===want&&duck>0))a.pause()}).catch(()=>{a._pend=0;a._ok=0;a.muted=muted});else a._pend=0}}}
@@ -1305,12 +1309,12 @@ const trackFor=id=>id==="cin"?(hasVideo||vid.getAttribute("src")?null:"a"):id===
 function setDuck(v){duck=v}
 function hushAll(){duck=0;for(const k in TR){const a=TR[k];a.pause();if(!volRO)a.volume=0;if(GN)GN[k].gain.value=0}} /* tắt ngay, để micro chỉ nghe hơi thổi */
 setInterval(()=>{const now=Date.now();for(const k in TR){const a=TR[k],tgt=k===want?duck:0;
-  if(tgt>0||a.paused)a._off=0;else if(!a._off)a._off=now; /* lúc bài này bắt đầu không còn cần */
+  if(tgt>0||a.paused||k===want)a._off=0;else if(!a._off)a._off=now; /* lúc bài này bắt đầu không còn cần */
   if(tgt>0&&a.paused)startTr(a);
   const G=GN&&GN[k];
   if(G){const v=G.gain.value,t=muted?0:tgt;if(Math.abs(t-v)>.001)G.gain.value=Math.max(0,Math.min(1,v+Math.sign(t-v)*Math.min(t<v?.015:.025,Math.abs(t-v)))) /* giảm chậm, êm */}
   else if(!volRO){const v=a.volume;if(Math.abs(tgt-v)>.001)a.volume=Math.max(0,Math.min(1,v+Math.sign(tgt-v)*Math.min(.025,Math.abs(tgt-v))))}
-  if(tgt===0&&!a.paused&&(G?G.gain.value<=.02||muted:(volRO||a.volume<=.02||now-a._off>3000))){ /* chốt an toàn: không bao giờ để bài cũ phát quá 3 giây */a.pause();if(!volRO)a.volume=0}}},60);
+  if(tgt===0&&!a.paused&&!(G&&k===want)&&(G?G.gain.value<=.02||muted||now-a._off>5000:(volRO||a.volume<=.02||now-a._off>3000))){ /* chốt an toàn: không bao giờ để bài cũ phát quá 3 giây */a.pause();if(!volRO)a.volume=0}}},60);
 mute.addEventListener("click",e=>{e.stopPropagation();muted=!muted;mute.innerHTML=muted?icons.off:icons.on;for(const k in TR)TR[k].muted=muted;vid.muted=muted});
 function beep(f,d=.07,type="sine",v=.06,when=0){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
   const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);
@@ -1422,7 +1426,7 @@ function stopCinema(){cinOn=false;hintEl.classList.remove("up");vid.pause();$("#
    lần 2 nhả micro đang giữ (phòng khi iPhone không cho phát lúc micro mở) và tải lại video, lần 3 phát không tiếng để chắc chắn có hình. */
 let vidFails=0;
 function cinPlay(){hintEl.classList.remove("on");setTrack(null);
-  if(volRO){for(const k in TR)TR[k].pause();if(micStream)stopMic(true)} /* iPhone: không để nhạc nền hay micro giữ loa khi phát phim */
+  if(volRO)for(const k in TR)TR[k].pause(); /* iPhone: dừng nhạc nền khi phát phim; giữ micro để lúc thổi nến không phải hỏi lại quyền */
   if(vidFails>=1){if(micStream)stopMic(true);try{if(vid.readyState<2)vid.load()}catch(e){}}
   vid.muted=vidFails>=2?true:muted;
   const p=vid.play();
@@ -1483,7 +1487,7 @@ async function reveal(){busy=true;$("#bday").classList.remove("on");cakeT=cakeK=
 const WISH_S=15;
 async function startWish(){busy=true;mode="wish";hideUI();$("#bday").classList.remove("on"); /* để lộ rõ ngọn nến */
   const ring=$("#wishRing");ring.style.transition="none";ring.style.strokeDashoffset="0";ring.getBoundingClientRect();
-  $("#wish").classList.add("on");setDuck(volRO?0:.06); /* gần như im lặng để em ước (iPhone không chỉnh nhỏ được nên dừng hẳn) */
+  $("#wish").classList.add("on");setDuck(volRO&&!GN?0:.06); /* gần như im lặng để em ước (iPhone không chỉnh nhỏ được nên dừng hẳn) */
   requestAnimationFrame(()=>{ring.style.transition=`stroke-dashoffset ${WISH_S}s linear`;ring.style.strokeDashoffset="138.2"});
   await wait(WISH_S*1000);if(mode!=="wish")return;
   $("#wish").classList.remove("on");await wait(500);if(mode!=="wish")return;startBlow()}
@@ -1492,7 +1496,7 @@ function audioCtx(){AC=AC||new (window.AudioContext||window.webkitAudioContext)(
 const resumeT=ms=>Promise.race([AC.resume().catch(()=>{}),wait(ms)]);
 const HOLD=.5; /* giây thổi liên tục để tắt nến */
 async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").classList.remove("tap");$("#blowHint").textContent=tw("Thổi nhẹ vào micro điện thoại nhé");$("#blowLvl").style.width="0";
-  $("#blowUI").classList.add("on");beep(660,.25,"sine",.03);hushAll();
+  $("#blowUI").classList.add("on");beep(660,.25,"sine",.03);setDuck(0); /* nhạc nhỏ dần rồi tắt, micro chỉ nghe hơi thổi */
   const hint=x=>{if(mode==="blow")$("#blowHint").textContent=tw(x)};
   const tapLater=setTimeout(()=>{if(mode==="blow"&&!blowTap){blowTap=true;hint("Thổi mạnh vào micro, hoặc chạm vào màn hình nhé")}},10000);
   if(micPerm!=="ok"||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){clearTimeout(tapLater);return blowFallback()} /* chỉ dùng micro khi đã cho phép từ đầu, không hỏi giữa chừng */
@@ -1533,7 +1537,7 @@ async function getMic(){
   try{micStream=await navigator.mediaDevices.getUserMedia(MIC_OPTS);return micStream}catch(e){return null}}
 function stopMic(done){if(mic){cancelAnimationFrame(mic.timer);try{mic.src.disconnect();mic.an.disconnect();mic.mute.disconnect()}catch(e){}mic=null}
   if(micStream)micStream.getTracks().forEach(t=>{if(done)t.stop();else t.enabled=false});if(done)micStream=null}
-async function blowOut(){if(mode!=="blow")return;mode="blown";busy=true;stopMic(true);blowTap=false;blowLv=0;$("#blowUI").classList.remove("on");
+async function blowOut(){if(mode!=="blow")return;mode="blown";busy=true;stopMic(); /* chỉ tạm ngắt, giữ quyền micro (thổi lại khi tham quan lại không bị hỏi) */blowTap=false;blowLv=0;$("#blowUI").classList.remove("on");
   candles.forEach((c,i)=>setTimeout(()=>{if(c.on){c.on=0;puff(c)}},i*70));beep(240,.5,"triangle",.025);
   await wait(2600);if(mode!=="blown")return;setDuck(1);
   busy=false;openLetter(false)}
