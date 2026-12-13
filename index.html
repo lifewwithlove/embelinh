@@ -1351,7 +1351,7 @@ const BEATS={
   gh:[{cam:VIEW.gh,arrive(){placard({k:"Grand Hall",k2:"The Final Masterpiece",t:T.ghIntro,h:"chạm để đến gần tác phẩm"})}},
       {cam:VIEW.portrait,dur:2.4,arrive(){startPortrait()}},
       {cam:VIEW.ghOpen,dur:2.6,arrive(){openSecret();placard({k:"The Final Masterpiece",k2:"Grand Hall",t:T.puzzleDone,h:"chạm để bước vào"})}}],
-  bd:[{cam:VIEW.bd,dur:3,arrive(){reveal()}},{cam:()=>{$("#bday").classList.remove("on");return VIEW.bdWish()},arrive(){startWish()}}]
+  bd:[{cam:VIEW.bd,dur:3,arrive(){reveal()}},{cam:()=>{$("#bday").classList.remove("on");return VIEW.bdWish()},fly:2.4,arrive(){startWish()}} /* lướt êm tại chỗ, không "đi bộ" (đi bộ làm máy quay ngoảnh theo hướng bước) */]
 };
 
 let pTxt=false;
@@ -1379,7 +1379,7 @@ async function enter(id){busy=true;if(!["hall","back","g1"].includes(id)&&vid.pr
   await travel(here,id,curCam());here=id==="back"?"hall":id;busy=false;B[0].arrive()}
 async function nextBeat(){const B=BEATS[room];let j=bi+1;while(j<B.length&&B[j].skip&&B[j].skip())j++;
   if(j>=B.length)return finishRoom();
-  busy=true;hideUI();bi=j;const b=B[j];if(b.cam){curCam=b.cam;look.yaw=look.pitch=0;await walkTo(b.cam())}busy=false;b.arrive()}
+  busy=true;hideUI();bi=j;const b=B[j];if(b.cam){curCam=b.cam;look.yaw=look.pitch=0;await (b.fly?flyTo(b.cam(),b.fly):walkTo(b.cam()))}busy=false;b.arrive()}
 async function finishRoom(){
   if(room==="back"){const k=Math.min(state,6);return k>=6?enter("bd"):toDoor(Math.max(1,k))}
   const r=RIDX[room];if(state<r+1){state=r+1;save();bar()}
@@ -1534,7 +1534,7 @@ function paperMore(){const p=$("#paper");p.classList.toggle("more",p.scrollHeigh
 $("#paper").addEventListener("scroll",paperMore,{passive:true});addEventListener("resize",()=>{if(mode==="letter")paperMore()});
 function openLetter(back){letterBack=back;mode="letter";hideUI();$("#letter").classList.add("on");$("#paper").scrollTop=0;paperMore()}
 function closeLetter(){$("#letter").classList.remove("on");mode="tour";if(letterBack){mode="end";return}nextBeat()}
-function showEnd(){mode="end";$("#endUI").classList.add("on");if(room==="bd"){$("#bday").classList.add("on");curCam=VIEW.bd;walkTo(curCam())}} /* đưa bánh về dưới dòng chữ */
+function showEnd(){mode="end";$("#endUI").classList.add("on");if(room==="bd"){$("#bday").classList.add("on");curCam=VIEW.bd;look.yaw=look.pitch=0;flyTo(curCam(),2.4)}} /* đưa bánh về dưới dòng chữ */
 $("#eLetter").addEventListener("click",e=>{e.stopPropagation();openLetter(true)});
 $("#eMap").addEventListener("click",e=>{e.stopPropagation();openMap()});
 
@@ -1615,7 +1615,7 @@ addEventListener("pointerdown",e=>{if(fsEl()){pDown=false;return} /* đang xem t
   }
   pDown=true;{const pt=e.target.closest(".pt");pTxt=!!pt&&pt.scrollHeight>pt.clientHeight+2} /* kéo trong bảng chữ đang cuộn: chỉ cuộn chữ */lx=e.clientX;ly=e.clientY;moved=0});
 addEventListener("pointermove",e=>{if(mode==="portrait"){steerPortrait(e);return}if(!pDown)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
-  if(moved>10&&!pTxt&&!locked&&!flight&&mode!=="letter"){look.yaw=clamp(look.yaw+dx*.004,-.75,.75);look.pitch=clamp(look.pitch+dy*.003,-.35,.35)}});
+  if(moved>10&&!pTxt&&!locked&&!flight&&mode!=="letter"&&!(room==="bd"&&mode!=="tour")){ /* lúc ước/thổi nến: khung hình đứng yên */look.yaw=clamp(look.yaw+dx*.004,-.75,.75);look.pitch=clamp(look.pitch+dy*.003,-.35,.35)}});
 const up=e=>{if(mode==="portrait"){
   if(portraitDrag?.id===e.pointerId){
     portraitDrag=null;if(e.type==="pointerup")settlePortrait();
