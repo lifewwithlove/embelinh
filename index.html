@@ -1311,7 +1311,7 @@ function routeAudio(){if(!volRO||GN||room!=="bd")return;const ac=audioCtx();if(a
   try{const n=ac.createMediaElementSource(TR.b),G=ac.createGain();G.gain.value=!TR.b.paused&&want==="b"&&!muted?duck:0;n.connect(G);G.connect(ac.destination);GN={b:G}}catch(e){GN=null}}
 function wakeAC(){if(GN&&AC&&AC.state!=="running")audioCtx()} /* iPhone có thể tạm ngắt Web Audio (sau phim, cuộc gọi): bật lại ở lần chạm sau */
 addEventListener("click",wakeAC,true);addEventListener("touchend",()=>{if(!prepOn)unlockAudio()},{capture:true,passive:true}); /* chạm cả vào nút cũng bật lại nhạc */
-function unlockAudio(){if(volRO&&(room==="gh"||room==="bd"))audioCtx();routeAudio();wakeAC();for(const k in TR){const a=TR[k];
+function unlockAudio(){if(volRO&&(room==="gh"||room==="bd"))audioCtx();wakeAC();for(const k in TR){const a=TR[k];
   if(k===want&&duck>0){a._retry=0;if(a.paused)startTr(a)}
   else if(!a._ok&&!a._pend){a._ok=1;a._pend=1;a.muted=true;const p=a.play();
     if(p)p.then(()=>{a._pend=0;a.muted=muted;if(!(k===want&&duck>0))a.pause()}).catch(()=>{a._pend=0;a._ok=0;a.muted=muted});else a._pend=0}}}
@@ -1319,8 +1319,7 @@ function setTrack(k){if(k===want)return;want=k;if(k==="b"&&TR.b.paused&&!TR.b._p
 const trackFor=id=>id==="cin"?(hasVideo||vid.getAttribute("src")?null:"a"):id==="gh"||id==="bd"?"b":id==="back"?(state>=5?"b":"a"):"a";
 function setDuck(v){duck=v}
 function hushAll(){duck=0;for(const k in TR){const a=TR[k];a.pause();if(!volRO)a.volume=0;if(GN&&GN[k])GN[k].gain.value=0}} /* tắt ngay, để micro chỉ nghe hơi thổi */
-setInterval(()=>{const now=Date.now();if(volRO&&!GN&&room==="bd"&&AC&&AC.state==="running")routeAudio(); /* nối sẵn trước lúc ước để nhạc nhỏ dần được */
-  for(const k in TR){const a=TR[k],tgt=k===want?duck:0;
+setInterval(()=>{const now=Date.now();for(const k in TR){const a=TR[k],tgt=k===want?duck:0;
   if(tgt>0||a.paused||k===want)a._off=0;else if(!a._off)a._off=now; /* lúc bài này bắt đầu không còn cần */
   if(tgt>0&&a.paused)startTr(a);
   const G=GN&&GN[k];
@@ -1504,7 +1503,8 @@ async function reveal(){busy=true;$("#bday").classList.remove("on");cakeT=cakeK=
 const WISH_S=15;
 async function startWish(){busy=true;mode="wish";hideUI();$("#bday").classList.remove("on"); /* để lộ rõ ngọn nến */
   const ring=$("#wishRing");ring.style.transition="none";ring.style.strokeDashoffset="0";ring.getBoundingClientRect();
-  $("#wish").classList.add("on");setDuck(volRO&&!(GN&&GN.b)?0:.06); /* gần như im lặng để em ước (iPhone không chỉnh nhỏ được nên dừng hẳn) */
+  $("#wish").classList.add("on");routeAudio(); /* iPhone: nối nhạc vào Web Audio đúng lúc bắt đầu nhỏ dần, không nối lúc đang bước vào phòng */
+  setDuck(volRO&&!(GN&&GN.b)?0:.06); /* gần như im lặng để em ước (iPhone không chỉnh nhỏ được nên dừng hẳn) */
   requestAnimationFrame(()=>{ring.style.transition=`stroke-dashoffset ${WISH_S}s linear`;ring.style.strokeDashoffset="138.2"});
   await wait(WISH_S*1000);if(mode!=="wish")return;
   $("#wish").classList.remove("on");await wait(500);if(mode!=="wish")return;startBlow()}
@@ -1513,7 +1513,7 @@ function audioCtx(){AC=AC||new (window.AudioContext||window.webkitAudioContext)(
 const resumeT=ms=>Promise.race([AC.resume().catch(()=>{}),wait(ms)]);
 const HOLD=.5; /* giây thổi liên tục để tắt nến */
 async function startBlow(){mode="blow";blowTap=false;blowLv=0;$("#blowUI").classList.remove("tap");$("#blowHint").textContent=tw("Thổi nhẹ vào micro điện thoại nhé");$("#blowLvl").style.width="0";
-  $("#blowUI").classList.add("on");beep(660,.25,"sine",.03);setDuck(0); /* nhạc nhỏ dần rồi tắt, micro chỉ nghe hơi thổi */
+  $("#blowUI").classList.add("on");beep(660,.25,"sine",.03);routeAudio();setDuck(0); /* nhạc nhỏ dần rồi tắt, micro chỉ nghe hơi thổi */
   const hint=x=>{if(mode==="blow")$("#blowHint").textContent=tw(x)};
   const tapLater=setTimeout(()=>{if(mode==="blow"&&!blowTap){blowTap=true;hint("Thổi mạnh vào micro, hoặc chạm vào màn hình nhé")}},10000);
   if(micPerm!=="ok"||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){clearTimeout(tapLater);return blowFallback()} /* chỉ dùng micro khi đã cho phép từ đầu, không hỏi giữa chừng */
@@ -1778,6 +1778,11 @@ function warmUp(){const hidden=[];scene.traverse(o=>{if(!o.visible){hidden.push(
   try{renderer.compile(scene,camera)}catch(e){}
   const seen=new Set(),up=v=>{if(v&&v.isTexture&&!v.isVideoTexture&&!seen.has(v)){seen.add(v);try{renderer.initTexture(v)}catch(e){}}};
   scene.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{for(const k in m)up(m[k]);if(m.uniforms)for(const k in m.uniforms)up(m.uniforms[k].value)})});
+  /* vẽ thử 1 lần MỌI vật (kể cả ngoài khung hình), chỉ tô 1 điểm ảnh: máy nạp sẵn mọi hình khối lên card đồ họa ngay lúc tải.
+     Không có bước này, lúc cửa bí mật mở iPhone phải nạp hơn 100 vật của phòng cuối trong 1 khung hình nên hình bị khựng */
+  const nc=[];scene.traverse(o=>{if(o.frustumCulled){nc.push(o);o.frustumCulled=false}});
+  try{renderer.setScissorTest(true);renderer.setScissor(0,0,1,1);renderer.render(scene,camera)}catch(e){}
+  renderer.setScissorTest(false);nc.forEach(o=>o.frustumCulled=true);
   hidden.forEach(o=>o.visible=false)}
 warmUp();
 setCam(exteriorCam());
