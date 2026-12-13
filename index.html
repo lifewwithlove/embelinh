@@ -2,6 +2,16 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>
+/* GitHub Pages cho trình duyệt giữ trang cũ tới 10 phút. Mở trang là hỏi máy chủ có bản mới không;
+   có thì tải lại ngay (chỉ khi người xem chưa chạm gì, tối đa 1 lần mỗi phút) */
+(()=>{try{const cur=Date.parse(document.lastModified);if(!cur)return;let touched=false;
+  addEventListener("pointerdown",()=>{touched=true},{once:true,capture:true});
+  fetch(location.pathname+"?nc="+Date.now(),{method:"HEAD",cache:"no-store"}).then(r=>{
+    const lm=Date.parse(r.headers.get("last-modified")||"");if(!lm||lm<=cur+2000||touched)return;
+    const last=+sessionStorage.getItem("mou-upd")||0;if(Date.now()-last<60000)return;sessionStorage.setItem("mou-upd",String(Date.now()));
+    const u=new URL(location.href);u.searchParams.set("v",String(lm/1000|0));location.replace(u.href)}).catch(()=>{})}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1636">
 <title>The Museum of Us</title>
@@ -1300,7 +1310,7 @@ let GN=null;
 function routeAudio(){if(!volRO||GN||room!=="bd")return;const ac=audioCtx();if(ac.state!=="running")return; /* chỉ bài 2, chỉ ở phòng bánh, chỉ khi Web Audio đang chạy */
   try{const n=ac.createMediaElementSource(TR.b),G=ac.createGain();G.gain.value=!TR.b.paused&&want==="b"&&!muted?duck:0;n.connect(G);G.connect(ac.destination);GN={b:G}}catch(e){GN=null}}
 function wakeAC(){if(GN&&AC&&AC.state!=="running")audioCtx()} /* iPhone có thể tạm ngắt Web Audio (sau phim, cuộc gọi): bật lại ở lần chạm sau */
-addEventListener("click",wakeAC,true);addEventListener("touchend",wakeAC,{capture:true,passive:true});
+addEventListener("click",wakeAC,true);addEventListener("touchend",()=>{if(!prepOn)unlockAudio()},{capture:true,passive:true}); /* chạm cả vào nút cũng bật lại nhạc */
 function unlockAudio(){if(volRO&&(room==="gh"||room==="bd"))audioCtx();routeAudio();wakeAC();for(const k in TR){const a=TR[k];
   if(k===want&&duck>0){a._retry=0;if(a.paused)startTr(a)}
   else if(!a._ok&&!a._pend){a._ok=1;a._pend=1;a.muted=true;const p=a.play();
@@ -1309,7 +1319,8 @@ function setTrack(k){if(k===want)return;want=k;if(k==="b"&&TR.b.paused&&!TR.b._p
 const trackFor=id=>id==="cin"?(hasVideo||vid.getAttribute("src")?null:"a"):id==="gh"||id==="bd"?"b":id==="back"?(state>=5?"b":"a"):"a";
 function setDuck(v){duck=v}
 function hushAll(){duck=0;for(const k in TR){const a=TR[k];a.pause();if(!volRO)a.volume=0;if(GN&&GN[k])GN[k].gain.value=0}} /* tắt ngay, để micro chỉ nghe hơi thổi */
-setInterval(()=>{const now=Date.now();for(const k in TR){const a=TR[k],tgt=k===want?duck:0;
+setInterval(()=>{const now=Date.now();if(volRO&&!GN&&room==="bd"&&AC&&AC.state==="running")routeAudio(); /* nối sẵn trước lúc ước để nhạc nhỏ dần được */
+  for(const k in TR){const a=TR[k],tgt=k===want?duck:0;
   if(tgt>0||a.paused||k===want)a._off=0;else if(!a._off)a._off=now; /* lúc bài này bắt đầu không còn cần */
   if(tgt>0&&a.paused)startTr(a);
   const G=GN&&GN[k];
@@ -1358,7 +1369,7 @@ const BEATS={
   g1:[{cam:VIEW.g1,arrive(){placard({k:"Chapter I",k2:"",t:"Little You",n:T.ch1,big:true})}},pb(0,"Chapter I"),pb(1,"Chapter I"),pb(2,"Chapter I"),pb(3,"Chapter I")],
   g2:[{cam:VIEW.g2,arrive(){placard({k:"Chapter II",k2:"",t:"The Hearts\nAround You",n:T.ch2,big:true})}},pb(4,"Chapter II"),pb(5,"Chapter II"),pb(6,"Chapter II")],
   g3:[{cam:VIEW.g3,arrive(){placard({k:"Chapter III",k2:"",t:"Two Hearts,\nOne Story",n:T.ch3,big:true})}},pb(7,"Chapter III"),pb(8,"Chapter III"),pb(9,"Chapter III"),pb(10,"Chapter III · Centerpiece"),
-      {cam:VIEW.g3end,arrive(){placard({k:"Chapter III",k2:"Lời kết",t:T.ch3end})}}],
+      {cam:VIEW.g3end,arrive(){placard({k:"Chapter III",k2:"",t:T.ch3end})}}],
   cin:[{cam:VIEW.cin,arrive(){placard({k:"Private Cinema",k2:"Our Moving Memories",t:T.cinBefore,n:hasVideo?"":"Thước phim của hai đứa sẽ sớm được chiếu tại đây.",h:hasVideo?"chạm để vào ghế":"chạm để đi tiếp"})}},
        {skip:()=>!hasVideo,arrive(){startCinema()}},
        {arrive(){stopCinema();placard({k:"Private Cinema",k2:"Our Moving Memories",t:T.cinAfter})}}],
@@ -1477,7 +1488,10 @@ vid.addEventListener("play",cinBtns);vid.addEventListener("pause",cinBtns);
 vid.addEventListener("webkitendfullscreen",()=>{vid.controls=false;cinBtns()});
 vid.addEventListener("ended",()=>{cinT=.45;cinBtns();toast("Hết phim rồi. Em có thể xem lại, hoặc bấm Tiếp tục.")});
 vid.addEventListener("pause",cinBtns);vid.addEventListener("play",cinBtns);
-$("#cNext").addEventListener("click",e=>{e.stopPropagation();if(busy)return;nextBeat()});
+let filmSeen=false,skipAsk=-1e9;vid.addEventListener("playing",()=>{if(cinOn)filmSeen=true});
+$("#cNext").addEventListener("click",e=>{e.stopPropagation();if(busy)return;
+  if(hasVideo&&!filmSeen&&performance.now()-skipAsk>6000){skipAsk=performance.now();toast("Em chưa xem phim mà. Bấm ▶ để xem nhé, hoặc bấm Tiếp tục lần nữa để đi tiếp.");return} /* tránh lỡ tay bỏ qua phim */
+  nextBeat()});
 
 /* ---------- cửa bí mật + phòng sinh nhật ---------- */
 let nightT=0,nightK=0,litK=0,blowLv=0,blowTap=false,mic=null,spT=0,spK=0,spP=0,cakeT=0,cakeK=0,petalT=0,petalK=0,bdT=0,bdK=0;
@@ -1632,17 +1646,23 @@ addEventListener("pointerdown",e=>{if(fsEl()){pDown=false;return} /* đang xem t
   pDown=true;{const pt=e.target.closest(".pt");pTxt=!!pt&&pt.scrollHeight>pt.clientHeight+2} /* kéo trong bảng chữ đang cuộn: chỉ cuộn chữ */lx=e.clientX;ly=e.clientY;moved=0});
 addEventListener("pointermove",e=>{if(mode==="portrait"){steerPortrait(e);return}if(!pDown)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   if(moved>10&&!pTxt&&!locked&&!flight&&mode!=="letter"&&!(room==="bd"&&mode!=="tour")){ /* lúc ước/thổi nến: khung hình đứng yên */const sp=e.pointerType==="touch"?.0075:.005;look.yaw=wrapA(look.yaw+dx*sp);look.pitch=clamp(look.pitch+dy*sp*.75,-.6,.6)} /* xoay 360 độ */});
+let tapT=-1e9; /* lúc vừa chạm màn hình để đi tiếp */
 const up=e=>{if(mode==="portrait"){
   if(portraitDrag?.id===e.pointerId){
     portraitDrag=null;if(e.type==="pointerup")settlePortrait();
   }
   return;
 }if(!pDown)return;pDown=false;if(moved>=10||e.type!=="pointerup")return;
+  if(e.pointerType!=="mouse"&&mode!=="cinema"&&!fsEl())tapT=performance.now();
   if(stage==="out"){approachDoor();return}
   if(mode==="letter"){if(!(e.target.closest&&e.target.closest(".paper")))closeLetter();return}
   if(mode==="blow"){if(AC&&AC.state!=="running")audioCtx();if(blowTap)blowOut();return}
   next()};
 addEventListener("pointerup",up);addEventListener("pointercancel",up);
+/* iPhone: sau mỗi lần chạm, máy còn tự gửi thêm 1 cú "click" vào đúng chỗ ngón tay. Nếu cú chạm vừa làm hiện nút
+   (nút Tiếp tục ở phòng phim, nút cuối thư...) thì nút đó bị bấm nhầm, ví dụ bỏ qua cả bộ phim. Chặn cú click thừa này. */
+addEventListener("touchend",e=>{if(performance.now()-tapT<150&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+addEventListener("click",e=>{if(performance.now()-tapT<800&&e.target.closest&&e.target.closest("button,a,input,label,#map,#endUI,#cinUI,#lockUI")){e.stopImmediatePropagation();e.preventDefault()}},true);
 addEventListener("lostpointercapture",e=>{if(portraitDrag?.id===e.pointerId)portraitDrag=null});
 addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("keydown",e=>{
