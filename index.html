@@ -1284,12 +1284,11 @@ const TR={a:new Audio(CONFIG.musicTour),b:new Audio(CONFIG.musicUrl)};
 const volRO=(()=>{const t=new Audio();t.volume=.5;return Math.abs(t.volume-.5)>.01})();
 for(const k in TR){const a=TR[k];a.loop=true;a.preload="metadata";if(!volRO)a.volume=0}
 let want=null,duck=1;
-function startTr(a){if(a._pend||Date.now()<(a._retry||0))return;a._pend=1;a.muted=muted;const p=a.play();
+function startTr(a){if(a._pend||Date.now()<(a._retry||0))return;if(volRO)for(const k in TR)if(TR[k]!==a&&!TR[k].paused)TR[k].pause();a._pend=1;a.muted=muted;const p=a.play();
   if(p)p.then(()=>{a._pend=0;const k=a===TR.a?"a":"b";if(!(k===want&&duck>0))a.pause()}).catch(()=>{a._pend=0;a._retry=Date.now()+1500});else a._pend=0}
-/* iPhone không cho đổi a.volume: cho nhạc đi qua bộ khuếch đại Web Audio để giảm dần được thay vì tắt cụt */
-let GN=null;
-function routeAudio(){if(!volRO||GN)return;try{const ac=audioCtx();const g={};for(const k in TR){const n=ac.createMediaElementSource(TR[k]),G=ac.createGain();G.gain.value=!TR[k].paused&&k===want&&!muted?duck:0;n.connect(G);G.connect(ac.destination);g[k]=G}GN=g}catch(e){GN=null}}
-function unlockAudio(){routeAudio();if(GN&&AC&&AC.state!=="running")audioCtx();for(const k in TR){const a=TR[k];
+/* iPhone/iPad không cho đổi a.volume: chỉ phát một bài mỗi lúc, đổi bài là dừng bài cũ ngay (không qua Web Audio, vì nó làm iPhone kẹt tiếng khi micro/phim chạy) */
+const GN=null;
+function unlockAudio(){for(const k in TR){const a=TR[k];
   if(k===want&&duck>0){a._retry=0;if(a.paused)startTr(a)}
   else if(!a._ok&&!a._pend){a._ok=1;a._pend=1;a.muted=true;const p=a.play();
     if(p)p.then(()=>{a._pend=0;a.muted=muted;if(!(k===want&&duck>0))a.pause()}).catch(()=>{a._pend=0;a._ok=0;a.muted=muted});else a._pend=0}}}
@@ -1414,6 +1413,7 @@ function stopCinema(){cinOn=false;hintEl.classList.remove("up");vid.pause();$("#
    lần 2 nhả micro đang giữ (phòng khi iPhone không cho phát lúc micro mở) và tải lại video, lần 3 phát không tiếng để chắc chắn có hình. */
 let vidFails=0;
 function cinPlay(){hintEl.classList.remove("on");setTrack(null);
+  if(volRO){for(const k in TR)TR[k].pause();if(micStream)stopMic(true)} /* iPhone: không để nhạc nền hay micro giữ loa khi phát phim */
   if(vidFails>=1){if(micStream)stopMic(true);try{if(vid.readyState<2)vid.load()}catch(e){}}
   vid.muted=vidFails>=2?true:muted;
   const p=vid.play();
@@ -1474,7 +1474,7 @@ async function reveal(){busy=true;$("#bday").classList.remove("on");cakeT=cakeK=
 const WISH_S=15;
 async function startWish(){busy=true;mode="wish";hideUI();$("#bday").classList.remove("on"); /* để lộ rõ ngọn nến */
   const ring=$("#wishRing");ring.style.transition="none";ring.style.strokeDashoffset="0";ring.getBoundingClientRect();
-  $("#wish").classList.add("on");setDuck(.06); /* gần như im lặng để em ước */
+  $("#wish").classList.add("on");setDuck(volRO?0:.06); /* gần như im lặng để em ước (iPhone không chỉnh nhỏ được nên dừng hẳn) */
   requestAnimationFrame(()=>{ring.style.transition=`stroke-dashoffset ${WISH_S}s linear`;ring.style.strokeDashoffset="138.2"});
   await wait(WISH_S*1000);if(mode!=="wish")return;
   $("#wish").classList.remove("on");await wait(500);if(mode!=="wish")return;startBlow()}
