@@ -226,6 +226,11 @@ body.drag:active{cursor:grabbing}
 .paper p{margin:0 0 12px}
 @media (min-width:820px) and (min-height:600px){.paper{width:min(60vw,500px);max-height:76vh;padding:40px 38px 30px;font-size:1.12em}}
 .paper .sign{text-align:right;margin:18px 0 0;white-space:pre-line}
+/* còn chữ bên dưới: mờ dần ở mép dưới để biết cần kéo xuống đọc tiếp */
+.paper::after{content:"";display:block;position:sticky;bottom:-24px;height:56px;margin-top:-56px;background:linear-gradient(rgba(250,248,243,0),var(--pearl));opacity:0;transition:opacity .4s;pointer-events:none}
+.paper.more::after{opacity:1}
+/* iPhone xoay ngang: khung thư rộng và cao hơn để đọc được nhiều dòng */
+@media (orientation:landscape) and (max-height:560px){#letter{padding:12px 24px 46px}.paper{width:min(80vw,660px);max-height:calc(100vh - 84px);padding:20px 30px 18px;font-size:19px}.paper::after{bottom:-18px}}
 #letter .lh{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--ivory)}
 #endUI{position:fixed;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));z-index:9;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 16px;
   opacity:0;visibility:hidden;transition:opacity 1s,visibility 0s 1s}
@@ -1525,7 +1530,9 @@ async function blowOut(){if(mode!=="blow")return;mode="blown";busy=true;stopMic(
   busy=false;openLetter(false)}
 function stopWish(){if(mode==="wish"||mode==="blow"||mode==="blown"){stopMic();blowLv=0;blowTap=false;$("#wish").classList.remove("on");$("#blowUI").classList.remove("on");setDuck(1)}}
 let letterBack=false;
-function openLetter(back){letterBack=back;mode="letter";hideUI();$("#letter").classList.add("on");$("#paper").scrollTop=0}
+function paperMore(){const p=$("#paper");p.classList.toggle("more",p.scrollHeight-p.clientHeight-p.scrollTop>6)}
+$("#paper").addEventListener("scroll",paperMore,{passive:true});addEventListener("resize",()=>{if(mode==="letter")paperMore()});
+function openLetter(back){letterBack=back;mode="letter";hideUI();$("#letter").classList.add("on");$("#paper").scrollTop=0;paperMore()}
 function closeLetter(){$("#letter").classList.remove("on");mode="tour";if(letterBack){mode="end";return}nextBeat()}
 function showEnd(){mode="end";$("#endUI").classList.add("on");if(room==="bd"){$("#bday").classList.add("on");curCam=VIEW.bd;walkTo(curCam())}} /* đưa bánh về dưới dòng chữ */
 $("#eLetter").addEventListener("click",e=>{e.stopPropagation();openLetter(true)});
